@@ -47,7 +47,7 @@ Wanwu.on('presence', ({userId,x,y,state}) => {});
 
 
 ## 公屏与提醒
-`Wanwu.chat.send(text, options)` 与 `Wanwu.notifications.send(text, options)` 支持业务关键事件的加密公屏消息和成员提醒。先检查 `context.messaging`；请求 ID、收件人、授权、限频和在线限制见 [公屏与提醒](messages.md)。
+`Wanwu.chat.send(text, options)` 与 `Wanwu.notifications.send(text, options)` 支持业务关键事件的加密公屏消息和成员提醒。独立推送可用 `Wanwu.notifications.push`（检查 `context.canvasPush`），同步助手公屏和私聊可用 `Wanwu.assistant.send`（检查 `context.assistantMessages`）。原有公屏接口先检查 `context.messaging`；请求 ID、收件人、授权、限频和在线限制见 [公屏与提醒](messages.md)。
 
 ## 用外部浏览器打开链接
 从万物 1.2.474 起，检查 `(await Wanwu.ready).externalLinks` 后，可在**用户点击事件内直接**调用 `Wanwu.browser.open(url)`。桌面端打开系统默认浏览器，Web/手机打开浏览器新页；保留当前画布和数据。仅允许无用户名/密码的 HTTP(S) URL，不能在初始化、定时器中自动弹窗，也不要先 await 网络请求再打开。
@@ -57,3 +57,20 @@ openButton.disabled = !context.externalLinks;
 openButton.onclick = () => Wanwu.browser.open(videoUrl).catch(error => showError(error.message));
 ```
 TikTok 等「打开原视频」「访问官网」按钮使用此接口，配外链图标；不要把这些 URL 当成画布入口。普通 `<a href="https://www.tiktok.com/..." target="_blank" rel="noopener noreferrer">打开原视频 ↗</a>` 和点击时的 `window.open(url, '_blank')` 也兼容已有桌面画布。下载附件继续使用 `Wanwu.files.download`，画布内跳会话继续使用 `Wanwu.sessions.open`。失败可提供「复制链接」，不自动重复弹窗。
+
+## 主题和语言
+
+万物在自有页面加载时注入 SDK。宿主握手完成后，`Wanwu.environment.get()` 同步返回最新的 `{theme, language}`。握手完成前可能为 `null`。主题取值为 `light` 或 `dark`，语言为 `zh-CN` 或 `en`。也可从 `await Wanwu.ready` 的 `environment` 字段读取初值，或用 `await Wanwu.context()` 获取当时的值。跟随系统时传递当前实际主题。每个查看者有自己的偏好。
+
+`subscribe` 在已有快照时立即回调，随后仅在值变化时回调，返回取消函数。SDK 同步设置根元素的 `data-wanwu-theme`、`lang` 和 `color-scheme`。使用主题变量定义正文、输入框、图表和状态色。用词典更新标签、提示、校验错误和无障碍名称，保留用户数据、焦点和表单状态。
+
+```js
+const env = window.Wanwu?.environment
+function renderLabels({ language }) {
+  document.querySelector('[data-save]').textContent = language === 'en' ? 'Save' : '保存'
+}
+const unsubscribe = env?.subscribe(renderLabels)
+// 组件卸载时调用 unsubscribe?.()
+```
+
+旧宿主可能没有环境接口或快照。为首帧提供默认文案和系统配色，设置默认 CSS 变量，再用 `html[data-wanwu-theme="dark"]` 等选择器覆盖。验证亮、暗主题与中、英文四种组合，切换时既有输入和滚动位置应保留。第三方网页不注入此协议。

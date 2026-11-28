@@ -13,6 +13,7 @@ test('authenticated recovery coalesces reconnects, honors cooldown and stops on 
     calls++;
     assert.equal(url.pathname,'/api/devices/restore');
     assert.equal(options.headers['X-Wanwu-Client-Version'],version);
+    assert.equal(options.headers['X-Wanwu-Restore-Protocol'],'1');
     assert.equal(options.headers['X-Wanwu-Reported-User-Id'],store.userId);
     return Response.json(status===200?{deviceBinding:{device:{userId:'account'},deviceToken:'new-device'}}:{error:'fixture'},{status,headers:{'Retry-After':'1200'}});
   });
@@ -34,4 +35,21 @@ test('bridge queues only a reason and replays a failed report once',async()=>{
     assert.deepEqual([method,body,device],['POST',{reason:'private-file-read'},true]);
   };
   await retrySecurityReports(bridge);await retrySecurityReports(bridge);assert.equal(calls,1);
+});
+
+test('a required protocol upgrade stops forced and automatic recovery until restart',async()=>{
+  const store={endpoint:'https://example.org',installation:'install',userId:'account',token:'first',deviceToken:'bound'};
+  let calls=0,notices=0,now=0;
+  const request=createRequest(store,async()=>{
+    calls++;
+    return new Response(null,{status:426});
+  },{onUpdateRequired:error=>{notices++;assert.equal(error.code,'DEVICE_UPDATE_REQUIRED');}});
+  const restore=createBindingRecovery({store,request,save(){},notify(){},isCurrent:()=>true,now:()=>now});
+  await assert.rejects(restore(),{status:426,message:/升级完整版 Omni CLI/});
+  now+=86400000;
+  await assert.rejects(restore(true),{status:426});
+  await assert.rejects(restore(),{status:426});
+  assert.equal(calls,1);
+  assert.equal(notices,1);
+  assert.equal(store.deviceToken,'bound');
 });

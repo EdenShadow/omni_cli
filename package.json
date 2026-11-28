@@ -1,6 +1,6 @@
 {
   "name": "@edenshadow/omni-cli",
-  "version": "0.3.26",
+  "version": "0.3.27",
   "description": "Headless Wanwu device bridge for Codex, Claude Code and DeepSeek Harness",
   "type": "module",
   "license": "MIT",

@@ -96,31 +96,37 @@ async function chooseProject(state){
 }
 async function run(state,once=false){
   bound(state.store);bootstrap(state.store.device.runtimes);
-  const bridge=client(state,notifier());
+  const stopped=Promise.withResolvers();
+  const notify=notifier();
+  let updateError;
+  const bridge=client(state,event=>{if(!updateError)notify(event);},error=>{
+    updateError=error;
+    stopped.resolve();
+  });
   if(once){
     // A maintenance command must not claim queued AI work while syncing skills.
     bridge.pump=async()=>{};bridge.workbench.pump=async()=>{};bridge.scheduler.tick=async()=>{};
   }
   const keepAlive=setInterval(()=>{},60000);
-  const stopped=new Promise(resolve=>{
-    const stop=()=>resolve();process.once('SIGINT',stop);process.once('SIGTERM',stop);
-    bridge.removeSignalHandlers=()=>{process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);};
-  });
+  const stop=()=>stopped.resolve();
+  process.once('SIGINT',stop);process.once('SIGTERM',stop);
   try{
-    await bridge.start().catch(e=>{if(once)throw e;console.log('暂时无法连接，保留任务并自动重试 / Connection unavailable; retrying');});
+    await bridge.start().catch(e=>{if(once||updateError)throw e;console.log('暂时无法连接，保留任务并自动重试 / Connection unavailable; retrying');});
     if(once){
       const deadline=Date.now()+1800000;
       while(!bridge.skillUpdates.available){
         await bridge.skillUpdates.tick();
         if(bridge.skillUpdates.state.status==='error')throw Error(bridge.skillUpdates.state.error);
         if(Date.now()>deadline)throw Error('Skill sync timed out; run omni start to retry');
-        const stop=await Promise.race([stopped.then(()=>true),new Promise(r=>setTimeout(()=>r(false),250))]);if(stop)return;
+        const finished=await Promise.race([stopped.promise.then(()=>true),new Promise(r=>setTimeout(()=>r(false),250))]);
+        if(finished){if(updateError)throw updateError;return;}
       }
       console.log('团队技能已同步 / Team skills synchronized');return;
     }
     console.log('Omni CLI 正在运行，支持项目协作与公屏 @会话。Ctrl+C 停止。');
-    await stopped;
-  }finally{bridge.stopped=true;bridge.stop();bridge.removeSignalHandlers();clearInterval(keepAlive);}
+    await stopped.promise;
+    if(updateError)throw updateError;
+  }finally{bridge.stopped=true;bridge.stop();process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);clearInterval(keepAlive);}
 }
 export async function main(args){
   const command=args[0]||'help';

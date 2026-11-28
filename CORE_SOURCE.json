@@ -159,6 +159,15 @@
         "bundled-skills/wanwu-skills-sync/references/app-market.md",
         "bundled-skills/wanwu-skills-sync/references/app-icon-example.svg"
       ]
+    },
+    {
+      "commit": "ebb69fde6d880340621577b98e3fb2ee18bd772c",
+      "paths": [
+        "desktop/binding-recovery.mjs",
+        "bundled-skills/wanwu-canvas/SKILL.md",
+        "bundled-skills/wanwu-canvas/references/messages.md",
+        "bundled-skills/wanwu-canvas/references/protocol.md"
+      ]
     }
   ]
 }
