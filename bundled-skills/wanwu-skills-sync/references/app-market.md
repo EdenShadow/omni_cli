@@ -2,7 +2,7 @@
 
 应用包含至少一个项目技能，可选网页画布。新建技能用本技能的发布流程，标记为当前用户创作。新建网页或外链用万物画布的发布流程。所有市场操作继承本轮项目和发起人的权限。
 
-运行 `node scripts/sync.mjs market-sources` 获取可以公开提交的资源。将用户选中的技能和画布 ID 按展示顺序写入 JSON 文件。第一个画布是主页。项目的密码、成员名单、运行数据和会话内容不属于应用包。发布前检查静态程序、展示图片和说明适合公开。
+运行 `node scripts/sync.mjs market-sources` 获取可以公开提交的资源。将用户选中的技能和画布 ID 按展示顺序写入 JSON 文件。第一个画布是主页。用户打开应用画布时，宿主会按主页、当前画布的 AI 编辑权限和设备访问权限复用或建立个人编辑会话。在右下角浮窗点置顶的金色会话名称即可开始编辑。项目的密码、成员名单、运行数据和会话内容不属于应用包。发布前检查静态程序、展示图片和说明适合公开。
 
 绘图前先看[本项目的 Skills 图标规则](skill-publish.md)、[十二款应用图标参考](app-icon-style.webp)和[可编辑的邮箱图标示例](app-icon-example.svg)。应用继承某个技能的品牌且用户希望沿用时，使用已获准发布的那个技能自己的原图。组合多个技能时，为应用的主要用途设计独立图形。
 
@@ -23,3 +23,20 @@
 首次上架会在允许安装的来源项目自动关联原始技能和画布。卸载来源安装后仍可迭代原稿。维护已有应用时，用 market-detail 的 {"id":"应用 UUID","view":"project"} 读取最新项目版本。用户仅要求修改、试用或更新项目时，market-publish 传 release=project、该项目版本号和完整清单，可传 reuseIcon=true 沿用图标。市场用户继续使用最近上架的版本。用户明确要求上架已保存版本时，传 {"id":"应用 UUID","version":项目版本号,"publishSaved":true}，原样上架该版本。明确要求直接发布新改动时传 release=market。使用 draft 时沿用草稿中指定的范围，按回执的 release 和 version 报告结果。
 
 用 market-list 查询，输入可含 tab（recommended、new、installed）、query 和 offset。market-detail 查看清单。market-install、market-update、market-status、market-repair、market-uninstall 均接受 {"id":"应用 UUID"}；只有明确要求卸载时才执行卸载。技能运行时为应用新建画布，在万物画布的 publish 清单中传 appId（当前安装的应用 UUID），新画布会随应用卸载。已有画布可以用 market-attach 绑定，传 {"id":"当前项目已安装的应用 UUID","canvasId":"当前项目画布 UUID"}。它会成为应用的新标签页。不要猜测目标应用，先查已安装列表。以上操作均支持 --input JSON文件。
+
+## 主题和语言
+
+所有自有应用页，包括主画布和后续生成的标签页，都遵循万物画布协议。在页面中用 `Wanwu.environment?.subscribe(({theme, language}) => …)` 接收初值和变更，或用 `Wanwu.environment?.get()` 读取快照。主题为 `light` 或 `dark`，语言为 `zh-CN` 或 `en`。根元素的 `data-wanwu-theme` 可用于 CSS。为旧宿主提供默认配色和文案，切换时局部更新界面，验证四种组合并保留输入和标签状态。
+
+打开应用需要当前用户可访问本项目安装的主页画布。通过 AI 更新或扩展应用时检查发起人对主页和目标画布的编辑权限。收到权限拒绝时告知用户联系画布创建者。发布市场新版后该版本回到待审核，推荐也需重新设置。仅保存项目版时市场中的已发布版本及其审核状态保持有效。
+
+
+## 多语言发布资料
+
+发布时保留原始名称和简介，并为中英文提供面向用户的译名和说明。协议字段示例：
+
+```json
+{"translations":{"zh":{"name":"科学计算器","description":"计算科学算式。"},"en":{"name":"Scientific Calculator","description":"Evaluate scientific expressions."}}}
+```
+
+画布发布清单、元数据 patch 和应用发布计划均接受此字段。省略整个字段可保留已有译文，传入对象时替换整套译文。更新其中一种语言前先读取已有数据。界面随当前语言逐字段选择，缺译时显示原文。原始画布字段是 title、note，应用字段是 name、note。

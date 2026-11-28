@@ -49,3 +49,13 @@ chat --to team --request UUID --text-file /absolute/message.txt --mention MEMBER
 ## 只交付到当前 AI 会话
 
 只有明确要求把附件交付到当前 AI 会话中时才使用 `conversation-files --request UUID --file /absolute/file.zip`，重复 `--file` 可交付多个附件。它不发公屏，不指定别的会话或收件人；失败时不能擅自改发公屏。明确要求公屏／群聊／团队通知时继续使用上面的 `chat` 流程。原生客户端外的会话需要先导入万物。新功能要求万物客户端与服务端 1.2.488。
+
+
+### 会话交付与收件人
+
+用户要求“发公屏／群聊／通知全团队”用 `chat --to team`；“发给我／私聊我”用 `chat --to self`，收件人是本轮任务发起账号；“发给 Link”用 `chat --to Link`（可用唯一用户名或项目成员 ID）。要求发送但未指明对象时用 `chat`，投递至发起人在当前项目上次选择的聊天。公屏 @成员用 `--to team --mention MEMBER_ID`。名字有歧义时询问，不转发到群。明确说“在本 AI 会话里交付附件”时使用 `conversation-files --request UUID --file /absolute/file.zip`。会话附件仅限当前已导入的 AI 会话。成功回执后才说明文件已交付；失败时不要自动改发公屏。附件在本机加密，经云端保存后直接显示在当前会话，可下载；不输出密钥或应用私有文件。重试保持同一 UUID。
+
+
+### 下载指定的媒体
+
+用户要求取回公开的 GIF、图片或视频时，在执行设备运行 `node <本技能目录>/scripts/download-media.mjs <完整URL> <本地目标文件>`。使用原链接（含查询参数），指定尚不存在的文件名。它保留原始字节，成功后返回文件路径和大小；GIF 会检查文件头。一次 Python urllib 请求被拒（403/1010）时，先用此命令实测，再告诉用户结果。若仍被拒，如实报告该次请求结果。仅发送网址或询问说明时不自行保存或转发。

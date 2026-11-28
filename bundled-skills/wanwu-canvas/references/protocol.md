@@ -74,3 +74,14 @@ const unsubscribe = env?.subscribe(renderLabels)
 ```
 
 旧宿主可能没有环境接口或快照。为首帧提供默认文案和系统配色，设置默认 CSS 变量，再用 `html[data-wanwu-theme="dark"]` 等选择器覆盖。验证亮、暗主题与中、英文四种组合，切换时既有输入和滚动位置应保留。第三方网页不注入此协议。
+
+
+## 多语言发布资料
+
+发布时保留原始名称和简介，并为中英文提供面向用户的译名和说明。协议字段示例：
+
+```json
+{"translations":{"zh":{"name":"科学计算器","description":"计算科学算式。"},"en":{"name":"Scientific Calculator","description":"Evaluate scientific expressions."}}}
+```
+
+画布发布清单、元数据 patch 和应用发布计划均接受此字段。省略整个字段可保留已有译文，传入对象时替换整套译文。更新其中一种语言前先读取已有数据。界面随当前语言逐字段选择，缺译时显示原文。原始画布字段是 title、note，应用字段是 name、note。

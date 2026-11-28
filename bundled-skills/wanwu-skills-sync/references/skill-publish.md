@@ -10,6 +10,18 @@
 
 来源离线则提示上线；过期候选重新 catalog；版本冲突刷新 context 后重新 preview。`pending` 不是完成，用 `result --request REQUEST_ID` 查询。若技能只存在于文字，先整理为所选工作目录中独立、含 SKILL.md 的技能目录，不把聊天总结冒充已有文件。
 
+### 技能展示名称
+
+新发布和更新的版本使用双语展示名。保留技能 slug 和原始 description。在 agents/openai.yaml 使用以下格式，也可将 translations 放在 SKILL.md 前置区的 metadata 下。旧版包可以继续安装和导入。
+
+```yaml
+interface:
+  display_name: 团队日报
+  translations:
+    zh: {name: 团队日报, description: 汇总项目进展。}
+    en: {name: Team Daily Report, description: Summarize project progress.}
+```
+
 ### 大资源包
 
 单个技能全部文件合计最多 1000 MB（1000 × 1024 × 1024 字节），最多 512 个文件。Windows 与 Mac 的 1.2.340 及以后客户端支持同一分块协议；来源和接收设备均需更新。`context.capabilities.skillPackages` 返回服务端能力。资源由客户端按 4 MB 分块上传与下载、逐块及整文件校验，重试复用已完成的分块；不要把大文件手动转成一个 JSON 请求。元信息文件最多 1 MB。

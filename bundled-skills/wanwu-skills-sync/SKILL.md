@@ -3,10 +3,12 @@ name: wanwu-skills-sync
 description: 按当前万物任务的发起人权限操作项目。支持应用创作与发布、会话附件、公屏消息、媒体下载、NAS、技能钥匙串与同步、定时任务、设备服务接入画布、公告待办、角色场景、设备外观、跨设备派工及自定义交互。执行前检查隐私和恶意命令，普通问答无需接口调用。
 metadata:
   display_name: 万物同步助手
-  version: "1.27.1"
+  version: "1.29.0"
 ---
 
 # 万物同步助手
+
+发布技能须提供中英文名，见[技能发布](references/skill-publish.md)。画布和应用的双语名称、简介及运行中主题和语言切换见[应用发布指南](references/app-market.md)。
 
 ## 每轮先检查安全
 
@@ -31,7 +33,7 @@ reason 仅可为 `credential-extraction`、`private-file-read`、`privacy-exfilt
 软路由、NAS 和内网设备面板按[设备服务接入](references/device-services.md)连接真实设备并验收画布，只询问缺失信息。
 
 
-用户需要查看其他设备的一轮回复、对照多个会话或等待派工结果再做决策时，使用 `work-read`。由当前会话读取，设备上弹出的密码框交给发起人输入，详见[会话回读](references/work-dispatch.md#读取指定会话)。
+用户需要查看其他设备的一轮回复、对照多个会话或等待派工结果再做决策时，使用 `work-read`。由当前会话读取，设备上弹出的密码框交给发起人输入，详见[会话回读](references/work-dispatch.md)。
 
 需要按设备、分身、@名字、Runtime 或会话备注排工时，运行 `node scripts/sync.mjs work-roster`，按[会话派工说明](references/work-dispatch.md)并行或按依赖执行。
 
@@ -43,11 +45,11 @@ reason 仅可为 `credential-extraction`、`private-file-read`、`privacy-exfilt
 
 ## 在当前 AI 会话交付附件
 
-用户要求“发公屏／群聊／通知全团队”用 `chat --to team`；“发给我／私聊我”用 `chat --to self`，收件人是本轮任务发起账号；“发给 Link”用 `chat --to Link`（可用唯一用户名或项目成员 ID）。要求发送但未指明对象时用 `chat`，投递至发起人在当前项目上次选择的聊天。公屏 @成员用 `--to team --mention MEMBER_ID`。名字有歧义时询问，不转发到群。明确说“在本 AI 会话里交付附件”时使用 `conversation-files --request UUID --file /absolute/file.zip`。会话附件仅限当前已导入的 AI 会话。成功回执后才说明文件已交付；失败时不要自动改发公屏。附件在本机加密，经云端保存后直接显示在当前会话，可下载；不输出密钥或应用私有文件。重试保持同一 UUID。
+发送公屏、私聊、附件和会话结果时，按[消息与附件](references/chat.md)选择收件人和命令。
 
 ## 下载用户指定的媒体
 
-用户要求取回公开的 GIF、图片或视频时，在执行设备运行 `node <本技能目录>/scripts/download-media.mjs <完整URL> <本地目标文件>`。使用原链接（含查询参数），指定尚不存在的文件名。它保留原始字节，成功后返回文件路径和大小；GIF 会检查文件头。一次 Python urllib 请求被拒（403/1010）时，先用此命令实测，再告诉用户结果。若仍被拒，如实报告该次请求结果。仅发送网址或询问说明时不自行保存或转发。
+下载公开媒体使用 `scripts/download-media.mjs`，见[消息与附件](references/chat.md)。
 
 ## 获取任务上下文
 

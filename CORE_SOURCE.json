@@ -168,6 +168,21 @@
         "bundled-skills/wanwu-canvas/references/messages.md",
         "bundled-skills/wanwu-canvas/references/protocol.md"
       ]
+    },
+    {
+      "commit": "df5bed76e233e6f0e83970d6ae9f8da7768071ed",
+      "paths": [
+        "bundled-skills/wanwu-canvas/SKILL.md",
+        "bundled-skills/wanwu-canvas/agents/openai.yaml",
+        "bundled-skills/wanwu-canvas/references/protocol.md",
+        "bundled-skills/wanwu-skills-sync/SKILL.md",
+        "bundled-skills/wanwu-skills-sync/agents/openai.yaml",
+        "bundled-skills/wanwu-skills-sync/references/app-market.md",
+        "bundled-skills/wanwu-skills-sync/references/chat.md",
+        "bundled-skills/wanwu-skills-sync/references/skill-publish.md",
+        "desktop/skills/service.mjs",
+        "shared/skill-presentation.mjs"
+      ]
     }
   ]
 }
