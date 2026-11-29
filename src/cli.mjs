@@ -1,3 +1,4 @@
+import {PROVIDERS} from '../lib/shared/providers.mjs';
 import {workCommand} from './work-command.mjs';
 import {nasCommand} from './nas-command.mjs';
 import {login} from './login.mjs';
@@ -23,7 +24,7 @@ omni nas bind <project-id>    绑定本设备为 NAS 主机（无需 AI 终端�
 omni nas status <project-id>  查看 NAS 配置端口、实际地址和状态
 omni start              前台运行设备；Ctrl+C 停止
 omni status             显示当前账号和设备（不显示凭据）
-omni runtimes           检测 Codex / Claude Code / DeepSeek Harness
+omni runtimes           检测 Codex / Claude Code / Antigravity / Cursor / DeepSeek Harness
 omni runtimes order     查看 @Bot 优先级；order --help 查看修改命令
 omni projects          查看已加入的项目及项目 ID
 omni projects join <code>  用项目 ID / 邀请码加入团队（当前账号）
@@ -62,13 +63,13 @@ async function access(state){
   const permission=await ask('AI 命令执行：1=需要时请求授权，2=允许完整执行（当前系统用户权限）','1');
   if(!['1','2'].includes(permission))throw Error('Choose 1 or 2');
   const account=JSON.stringify([store.endpoint,store.userId]);
-  store.creationPermissions={...store.creationPermissions,[account]:Object.fromEntries(['codex','claude','dsh'].map(p=>[p,permission==='2']))};
+  store.creationPermissions={...store.creationPermissions,[account]:Object.fromEntries(PROVIDERS.map(p=>[p,permission==='2']))};
   save();
 }
 async function bind(state){
   logged(state.store);
   const found=detectRuntimes().filter(r=>r.available);
-  if(!found.length)throw Error('未找到已安装的 Codex / Claude Code / DeepSeek Harness，请先安装并登录');
+  if(!found.length)throw Error('未找到已安装的 Codex / Claude Code / Antigravity / Cursor / DeepSeek Harness，请先安装并登录');
   console.log('已检测到 / Detected: '+found.map(r=>r.provider).join(', '));
   const selected=(await ask('选择绑定的终端，逗号分隔',found.map(r=>r.provider).join(','))).split(',').map(s=>s.trim());
   if(!selected.length||selected.some(p=>!found.some(r=>r.provider===p)))throw Error('选择了不可用的终端 / Unavailable runtime');

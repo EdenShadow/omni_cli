@@ -2,7 +2,7 @@
   <a href="https://wanwu321.com/"><img src="docs/images/omni-logo.png" width="88" height="88" alt="万物 AI Logo"></a>
 </p>
 
-完整版 0.3.28 支持技能双语展示名，并内置画布和应用的多语言发布规范。[发布说明](docs/release-0.3.28.md)
+完整版 0.3.29 新增 Antigravity 手动会话和 Cursor Fast 支持。[发布说明](docs/release-0.3.29.md)
 
 <h1 align="center">Omni CLI · 万物命令行设备</h1>
 
@@ -20,7 +20,7 @@
 
 ## Omni CLI 是什么？
 
-Omni CLI 是万物 AI 的命令行设备客户端。它把机器上已有的 **Codex、Claude Code、DeepSeek Harness** 接入万物账号和项目，让团队能够调用这些会话、通过公屏分配任务，并共享技能与工作成果。
+Omni CLI 是万物 AI 的命令行设备客户端。它把机器上已有的 **Codex、Claude Code、Antigravity、Cursor、DeepSeek Harness** 接入万物账号和项目，让团队能够调用这些会话、通过公屏分配任务，并共享技能与工作成果。
 
 适合没有图形界面的 Linux 服务器，也适合希望减少界面开销的 Windows、Mac 电脑。CLI 不附带 Electron 界面、远程桌面服务或万物自有 AI runtime；它使用你已安装并登录的 AI 终端。
 
@@ -67,7 +67,7 @@ CLI 可以让本机 AI 使用已授权的脚本、工具和技能；实际控制
 
 ## 内网 NAS
 
-在 NAS 上准备 Node.js 24+，用 `npm install -g https://wanwu321.com/assets/omni-cli-0.3.28.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
+在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.29/edenshadow-omni-cli-0.3.29.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
 
 ```sh
 omni login
@@ -104,7 +104,7 @@ CLI 设备运行任务时，另一台已登录的万物客户端、H5 或 WebApp
 
 - 安装 **Node.js 24 或更新版本**，确保 `node` 和 `npm` 可用。
 - 安装 Git，供下面的 GitHub 安装方式使用。
-- 安装并登录至少一个 AI 终端：Codex、Claude Code 或 DeepSeek Harness。
+- 安装并登录至少一个 AI 终端：Codex、Claude Code、Antigravity、Cursor 或 DeepSeek Harness。Antigravity 使用独立的 `agy` CLI，运行 `agy acp --login` 登录后，设备主人可手动发起会话。
 - 准备已有的万物账号。还没有账号时，可从[万物官网](https://wanwu321.com/)了解产品并进入客户端注册。
 
 ```sh
@@ -118,7 +118,7 @@ git --version
 ### 2. 安装 CLI
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.28
+npm install -g github:EdenShadow/omni_cli#v0.3.29
 omni setup
 ```
 
@@ -291,16 +291,16 @@ omni start
 
 ### 调整公屏 @Bot 的 AI Runtime 顺序
 
-默认顺序是 **Codex → Claude Code → DeepSeek Harness**。可在另一终端执行：
+默认顺序是 **Codex → Claude Code → DeepSeek Harness → Cursor**。可在另一终端执行：
 
 ```sh
 omni runtimes order                        # 查看优先级和已绑定终端的有效顺序
-omni runtimes order set claude codex dsh    # 优先 Claude Code
-omni runtimes order set dsh,codex,claude    # 也支持逗号分隔
+omni runtimes order set claude codex dsh cursor    # 优先 Claude Code
+omni runtimes order set dsh,codex,claude,cursor    # 也支持逗号分隔
 omni runtimes order reset                  # 恢复默认
 ```
 
-修改前先 `omni login`；顺序按当前账号、服务器和这台 CLI 设备保存，重启后保留。三个终端都要填写且不能重复，未安装或未通过 `omni bind` 绑定的终端不会因此安装或启用。`boundOrder` 显示已绑定终端的选择顺序；用 `omni runtimes` 检查实际安装情况。
+修改前先 `omni login`；顺序按当前账号、服务器和这台 CLI 设备保存，重启后保留。四个终端各填写一次。沿用旧版三个终端的配置时，Cursor 自动排在末尾，未安装或未通过 `omni bind` 绑定的终端不会因此安装或启用。`boundOrder` 显示已绑定终端的选择顺序；用 `omni runtimes` 检查实际安装情况。
 
 **不用停止 `omni start`**，在线时下次状态上报（通常 5 秒内）生效；离线则重连后生效。只改变后续空闲设备接收 `@Bot` 时的运行时选择，正在执行的会话继续使用原运行时，直接 `@智能体` 仍使用指定会话的运行时和模型。
 
@@ -323,7 +323,7 @@ omni runtimes order reset                  # 恢复默认
 | `omni logout` | 清除 CLI 登录状态，保留工作文件和已安装技能 |
 | `omni --help` / `omni --version` | 查看帮助或版本 |
 
-`provider` 可选 `codex`、`claude`、`dsh`。每个配置目录只允许运行一个实例；修改登录、绑定、权限或执行维护命令前，请先停止常驻 CLI。`omni status` 展示的是本地配置，不是实时在线探测。退出登录前若仍有未同步的任务结果，CLI 会要求先运行 `omni start` 完成同步。
+`provider` 可选 `codex`、`claude`、`antigravity`、`cursor`、`dsh`。每个配置目录只允许运行一个实例；修改登录、绑定、权限或执行维护命令前，请先停止常驻 CLI。`omni status` 展示的是本地配置，不是实时在线探测。退出登录前若仍有未同步的任务结果，CLI 会要求先运行 `omni start` 完成同步。
 
 ## 配置和权限
 
@@ -335,6 +335,8 @@ omni runtimes order reset                  # 恢复默认
 | `OMNI_SERVER_URL` | 登录时选择服务端 HTTPS origin；默认与万物客户端一致 |
 | `WANWU_CODEX_PATH` | 指定 Codex 可执行文件 |
 | `WANWU_CLAUDE_PATH` | 指定 Claude Code 可执行文件 |
+| `WANWU_ANTIGRAVITY_PATH` | 指定 Antigravity CLI 可执行文件 |
+| `WANWU_CURSOR_PATH` | 指定 Cursor Agent 可执行文件 |
 | `WANWU_DSH_PATH` | 指定 DeepSeek Harness 可执行文件 |
 | `CODEX_HOME` | Codex 自己的配置目录，也影响技能安装位置 |
 | `CLAUDE_CONFIG_DIR` | Claude Code 的配置目录，也影响技能安装位置 |
@@ -404,10 +406,10 @@ journalctl --user -u omni-cli -f
 
 ## 升级、停止和卸载
 
-先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.28` 为例；未来更新时，把标签替换为已发布的新版本：
+先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.29` 为例；未来更新时，把标签替换为已发布的新版本：
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.28
+npm install -g github:EdenShadow/omni_cli#v0.3.29
 omni --version
 omni start
 ```

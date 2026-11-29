@@ -4,17 +4,22 @@ import {createHash,randomUUID} from 'node:crypto';
 import {groupChatState} from '../lib/desktop/group-chat.mjs';
 import {botProviderOrder} from '../lib/desktop/bot-provider-order.mjs';
 
-export const DEFAULT_RUNTIME_ORDER=Object.freeze(['codex','claude','dsh']);
-export const runtimeOrderHelp=`omni runtimes order                         查看 @Bot 运行时顺序
-omni runtimes order set claude codex dsh      修改顺序（也支持逗号分隔）
-omni runtimes order reset                    恢复 Codex > Claude Code > DeepSeek Harness
+import {DEFAULT_BOT_PROVIDER_ORDER} from '../lib/shared/bot-provider-order.mjs';
+import {supportsBackgroundTasks} from '../lib/shared/providers.mjs';
 
-使用 codex、claude、dsh，每种恰好一次。仅在本设备已绑定的运行时中选择。
+export const DEFAULT_RUNTIME_ORDER=Object.freeze(DEFAULT_BOT_PROVIDER_ORDER.filter(supportsBackgroundTasks));
+export const runtimeOrderHelp=`omni runtimes order                         查看 @Bot 运行时顺序
+omni runtimes order set claude codex dsh cursor      修改顺序（也支持逗号分隔）
+omni runtimes order reset                    恢复 Codex > Claude Code > DeepSeek Harness > Cursor
+
+使用 codex、claude、dsh、cursor，每种恰好一次。仅在本设备已绑定的运行时中选择。
 运行期间可修改；下次设备状态上报生效，不中断当前任务。
 `;
 export function validateRuntimeOrder(order){
-  if(!Array.isArray(order)||order.length!==3||new Set(order).size!==3||order.some(p=>!DEFAULT_RUNTIME_ORDER.includes(p)))
-    throw Error('顺序必须包含 codex、claude、dsh 各一次 / Include codex, claude and dsh exactly once');
+  // Preferences written by 0.3.28 cover three providers. Preserve their priority.
+  if(Array.isArray(order) && order.length===3 && !order.includes('cursor')) order=[...order,'cursor'];
+  if(!Array.isArray(order)||order.length!==DEFAULT_RUNTIME_ORDER.length||new Set(order).size!==order.length||order.some(p=>!DEFAULT_RUNTIME_ORDER.includes(p)))
+    throw Error('顺序必须包含 codex、claude、dsh、cursor 各一次 / Include codex, claude, dsh and cursor exactly once');
   return [...order];
 }
 function preferenceFile(state){

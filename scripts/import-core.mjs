@@ -12,11 +12,9 @@ function transform(name,s){
     s=s.slice(0,s.indexOf('  async generate({'))+s.slice(s.indexOf('  stop() {'));
     for(const module of ['builtin-runtime','remote-desktop','creation-models','creation-jobs','assets'])s=s.replace(new RegExp('^import .*?[\x27\x22]\\./'+module+'\\.mjs[\x27\x22];\\r?\\n','gm'),'');
     for(const module of ['character-actions','prop-animation','device-appearance','office-floorplan','office-furnishing','prop-interactions','project-scene','default-characters','character-context'])s=s.replace(new RegExp('^import .*?[\x27\x22]\\.\\./shared/'+module+'\\.mjs[\x27\x22];\\r?\\n','gm'),'');
+    // Drop the desktop-only adapter before stripping its remaining lifecycle hooks.
+    s=s.replace(/(this\.adapters\[provider\] = )provider==='wanwu'\r?\n[^\n]*this\.builtinRuntime[^\n]*\r?\n\s*: /,'$1');
     s=s.replace(/^.*this\.remoteDesktop.*\r?\n/gm,'').replace(/^.*this\.builtinRuntime.*\r?\n/gm,'').replace(/^.*this\.creations =.*\r?\n/gm,'');
-    // Remove the built-in branch in its entirety, leaving only installed providers.
-    s=s.replace("this.adapters[provider] = provider==='wanwu'\n",'');
-    s=s.replace(/this\.adapters\[provider\] = provider==='wanwu'\r?\n\s*: provider==='dsh'/,"this.adapters[provider] = provider==='dsh'");
-    s=s.replace(/\s*: provider==='dsh' \? new DshAdapter/,"\n      this.adapters[provider] = provider==='dsh' ? new DshAdapter");
     s=s.replace(",'remote-desktop-v1'",'');
     s=s.replace('this.skills = new DesktopSkills(this);',"this.skills = new DesktopSkills(this,{detect:()=>detectRuntimes().filter(r=>this.store.device?.runtimes?.includes(r.provider))});");
     s=s.replace('name: hostname(),','name: this.store.deviceName || hostname(),');
@@ -24,8 +22,7 @@ function transform(name,s){
   if(name==='shared/providers.mjs')s=s.replace("'wanwu',",'');
   if(name==='desktop/runtimes.mjs'){
     s=s.replace(/^import \{bundledDshEntry\}.*\r?\n/m,'');
-    s=s.replace(/return \[\{provider:'wanwu'.*?\.\.\.\["codex", "claude", "dsh"\]/,'return ["codex", "claude", "dsh"]');
-    s=s.replace('  })];','  });');
+    s=s.replace(/^.*if \(provider === 'wanwu'\) return .*bundledDshEntry.*\r?\n/m,'');
     s=s.replace('"announcement-designer", "wanwu-skills-sync"','"announcement-designer", "wanwu-skills-sync", "wanwu-canvas"');
   }
   if(name==='desktop/dsh-paths.mjs')return `import path from 'node:path';\nimport {homedir} from 'node:os';\nimport {fileURLToPath} from 'node:url';\nexport const dshHome=()=>process.env.DSH_HOME||path.join(homedir(),'.dsh');\nexport const dshHostPlugin=()=>fileURLToPath(new URL('./dsh-host-plugin.mjs',import.meta.url));\nexport const bundledNode=()=>{throw Error('Omni CLI does not bundle an AI runtime');};\n`;

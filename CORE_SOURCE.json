@@ -1,8 +1,11 @@
 {
   "repository": "EdenShadow/wanwu_ai",
-  "commit": "db94ff2a0640cf43975d3cef11221dbc79169ec8",
+  "commit": "617344dbbfd9492280a9fe2067649d2e18559ee7",
   "modules": [
+    "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",
+    "desktop/antigravity-adapter.mjs",
+    "desktop/antigravity-proxy.mjs",
     "desktop/approval-relay.mjs",
     "desktop/approvals.mjs",
     "desktop/binding-recovery.mjs",
@@ -14,6 +17,7 @@
     "desktop/chat-encryption.mjs",
     "desktop/codex-desktop.mjs",
     "desktop/command-security.mjs",
+    "desktop/cursor-adapter.mjs",
     "desktop/default-workspaces.mjs",
     "desktop/device-scheduler.mjs",
     "desktop/device-services.mjs",
@@ -128,61 +132,5 @@
     "yauzl",
     "yazl",
     "zod"
-  ],
-  "overrides": [
-    {
-      "commit": "6949dbff6987b906a0ceb185fc87f718d7261185",
-      "paths": [
-        "desktop/skills/credential-input.mjs",
-        "desktop/skills/exchange.mjs",
-        "desktop/workbench.mjs",
-        "bundled-skills/wanwu-skills-sync/SKILL.md",
-        "bundled-skills/wanwu-skills-sync/references/credentials.md",
-        "bundled-skills/wanwu-skills-sync/scripts/sync.mjs"
-      ]
-    },
-    {
-      "commit": "e41553140c59931fab09bbf385a04eac8f3713ed",
-      "paths": [
-        "desktop/skills/exchange.mjs",
-        "desktop/skills/work-session-read.mjs",
-        "shared/work-timing.mjs",
-        "shared/work-transcript.mjs",
-        "bundled-skills/wanwu-skills-sync",
-        "bundled-skills/wanwu-canvas"
-      ]
-    },
-    {
-      "commit": "0d15ee8626f1c773a174a3745e603e51f349269e",
-      "paths": [
-        "bundled-skills/wanwu-skills-sync/SKILL.md",
-        "bundled-skills/wanwu-skills-sync/references/app-market.md",
-        "bundled-skills/wanwu-skills-sync/references/app-icon-example.svg"
-      ]
-    },
-    {
-      "commit": "ebb69fde6d880340621577b98e3fb2ee18bd772c",
-      "paths": [
-        "desktop/binding-recovery.mjs",
-        "bundled-skills/wanwu-canvas/SKILL.md",
-        "bundled-skills/wanwu-canvas/references/messages.md",
-        "bundled-skills/wanwu-canvas/references/protocol.md"
-      ]
-    },
-    {
-      "commit": "df5bed76e233e6f0e83970d6ae9f8da7768071ed",
-      "paths": [
-        "bundled-skills/wanwu-canvas/SKILL.md",
-        "bundled-skills/wanwu-canvas/agents/openai.yaml",
-        "bundled-skills/wanwu-canvas/references/protocol.md",
-        "bundled-skills/wanwu-skills-sync/SKILL.md",
-        "bundled-skills/wanwu-skills-sync/agents/openai.yaml",
-        "bundled-skills/wanwu-skills-sync/references/app-market.md",
-        "bundled-skills/wanwu-skills-sync/references/chat.md",
-        "bundled-skills/wanwu-skills-sync/references/skill-publish.md",
-        "desktop/skills/service.mjs",
-        "shared/skill-presentation.mjs"
-      ]
-    }
   ]
 }

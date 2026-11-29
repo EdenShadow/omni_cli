@@ -2,7 +2,7 @@
   <a href="https://wanwu321.com/"><img src="docs/images/omni-logo.png" width="88" height="88" alt="Omni AI logo"></a>
 </p>
 
-Omni CLI 0.3.28 supports bilingual skill names and includes localized publishing instructions for canvases and apps. [Release notes](docs/release-0.3.28.md)
+Omni CLI 0.3.29 adds owner-driven Antigravity sessions and Cursor Fast support. [Release notes](docs/release-0.3.29.md)
 
 <h1 align="center">Omni CLI</h1>
 
@@ -20,7 +20,7 @@ Omni CLI 0.3.28 supports bilingual skill names and includes localized publishing
 
 ## What is Omni CLI?
 
-Omni CLI is the command-line device client for **Omni AI (万物 AI)**. It connects an existing **Codex, Claude Code or DeepSeek Harness** installation to your Omni account and projects, so your team can use shared sessions, assign work through team chat, and share skills and results.
+Omni CLI is the command-line device client for **Omni AI (万物 AI)**. It connects an existing **Codex, Claude Code, Antigravity, Cursor or DeepSeek Harness** installation to your Omni account and projects, so your team can use shared sessions, assign work through team chat, and share skills and results.
 
 Use it on a headless Linux server or a Windows/macOS computer where you do not need the desktop interface. It does not bundle an Electron UI, remote desktop service or Omni's own AI runtime. It uses AI terminals you have already installed and signed into.
 
@@ -28,7 +28,7 @@ Use it on a headless Linux server or a Windows/macOS computer where you do not n
 
 ## Read-only LAN access to a NAS
 
-On the NAS, install Node.js 24+ and the full package with `npm install -g https://wanwu321.com/assets/omni-cli-0.3.28.tgz`, then use `omni login` with the owner of the selected SMB credential. Stop the previous host, run `omni nas bind <project-id>` and keep `omni start` running. The host can also stage IM and session attachments as ordinary files in one Wanwu-Transfers/send-<request identifier>/ folder per send on a writable share. Public IM copies retain their encrypted format. NAS binding does not require an AI runtime. Use `omni nas status <project-id>` to see the actual LAN address. The device HTTP port defaults to 54758 and follows the project credential setting.
+On the NAS, install Node.js 24+ and the full package with `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.29/edenshadow-omni-cli-0.3.29.tgz`, then use `omni login` with the owner of the selected SMB credential. Stop the previous host, run `omni nas bind <project-id>` and keep `omni start` running. The host can also stage IM and session attachments as ordinary files in one Wanwu-Transfers/send-<request identifier>/ folder per send on a writable share. Public IM copies retain their encrypted format. NAS binding does not require an AI runtime. Use `omni nas status <project-id>` to see the actual LAN address. The device HTTP port defaults to 54758 and follows the project credential setting.
 
 In 0.3.5 the full CLI can host read-only HTTP access for project canvases while `omni start` is running. Configure the sync assistant’s NAS credential in the same account and project. An SMB host address lists readable shares, while a share path limits access to that directory. Save from the WebApp to let an eligible online device host it. Entries assigned to a specific desktop continue to use that desktop. Mini remains a chat client.
 
@@ -91,7 +91,7 @@ Files are encrypted on the executing device. Downloads enforce source-conversati
 
 - Install **Node.js 24 or later** with `node` and `npm` available.
 - Install Git for the GitHub installation commands below.
-- Install and sign into at least one supported terminal: Codex, Claude Code or DeepSeek Harness.
+- Install and sign into at least one supported terminal: Codex, Claude Code, Antigravity, Cursor or DeepSeek Harness. For Antigravity, install the standalone `agy` CLI and sign in with `agy acp --login` to start owner-driven sessions.
 - Have an existing Omni account. Visit the [Omni AI website](https://wanwu321.com/) to learn about the product and access a client to register.
 
 ```sh
@@ -105,7 +105,7 @@ Run as the ordinary OS user who owns your AI terminal configuration and working 
 ### 2. Install the CLI
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.28
+npm install -g github:EdenShadow/omni_cli#v0.3.29
 omni setup
 ```
 
@@ -276,16 +276,16 @@ Skills invoked through team chat use **the request initiator's project permissio
 
 ### Set the AI Runtime order for team-chat @Bot
 
-The default is **Codex → Claude Code → DeepSeek Harness**. Run in another terminal:
+The default is **Codex → Claude Code → DeepSeek Harness → Cursor**. Run in another terminal:
 
 ```sh
 omni runtimes order                        # Show preference and bound runtime order
-omni runtimes order set claude codex dsh    # Prefer Claude Code
-omni runtimes order set dsh,codex,claude    # Comma-separated input also works
+omni runtimes order set claude codex dsh cursor    # Prefer Claude Code
+omni runtimes order set dsh,codex,claude,cursor    # Comma-separated input also works
 omni runtimes order reset                  # Restore defaults
 ```
 
-Sign in with `omni login` first. Preferences persist per account, server and local CLI device. Include all three providers exactly once. This does not install or enable unbound runtimes: use `omni runtimes` to check installation and `omni bind` to select installed runtimes. `boundOrder` shows the order among currently bound runtimes.
+Sign in with `omni login` first. Preferences persist per account, server and local CLI device. Include all four providers exactly once. Legacy three-provider preferences keep their order with Cursor appended. This does not install or enable unbound runtimes: use `omni runtimes` to check installation and `omni bind` to select installed runtimes. `boundOrder` shows the order among currently bound runtimes.
 
 **Keep `omni start` running.** Changes apply on the next device status report (normally within five seconds while online), or after reconnection. They affect subsequent idle-device `@Bot` dispatches. Active conversations retain their runtime, and direct `@agent` mentions retain the selected session's runtime and model.
 
@@ -308,7 +308,7 @@ Sign in with `omni login` first. Preferences persist per account, server and loc
 | `omni logout` | Clear CLI login state while retaining work files and installed skills |
 | `omni --help` / `omni --version` | Show help or the version |
 
-Providers are `codex`, `claude` and `dsh`. Only one instance may use a configuration directory at a time. Stop the resident CLI before changing login, binding or permissions, or running maintenance commands. `omni status` reads local configuration; it is not a live connectivity probe. If results are still waiting to sync, logout asks you to run `omni start` before clearing credentials.
+Providers are `codex`, `claude`, `antigravity`, `cursor` and `dsh`. Only one instance may use a configuration directory at a time. Stop the resident CLI before changing login, binding or permissions, or running maintenance commands. `omni status` reads local configuration; it is not a live connectivity probe. If results are still waiting to sync, logout asks you to run `omni start` before clearing credentials.
 
 ## Configuration and permissions
 
@@ -320,6 +320,8 @@ Providers are `codex`, `claude` and `dsh`. Only one instance may use a configura
 | `OMNI_SERVER_URL` | HTTPS server origin selected at login; defaults to the same backend as the Omni client |
 | `WANWU_CODEX_PATH` | Explicit Codex executable path |
 | `WANWU_CLAUDE_PATH` | Explicit Claude Code executable path |
+| `WANWU_ANTIGRAVITY_PATH` | Explicit Antigravity CLI executable path |
+| `WANWU_CURSOR_PATH` | Explicit Cursor Agent executable path |
 | `WANWU_DSH_PATH` | Explicit DeepSeek Harness executable path |
 | `CODEX_HOME` | Codex configuration directory; also affects skill installation |
 | `CLAUDE_CONFIG_DIR` | Claude Code configuration directory; also affects skill installation |
@@ -389,10 +391,10 @@ The service must use the same user, HOME and configuration directory as the setu
 
 ## Updating, stopping and uninstalling
 
-Stop the running process before installing your target version. This example uses the current `v0.3.28` tag; replace it with a newly published tag when upgrading:
+Stop the running process before installing your target version. This example uses the current `v0.3.29` tag; replace it with a newly published tag when upgrading:
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.28
+npm install -g github:EdenShadow/omni_cli#v0.3.29
 omni --version
 omni start
 ```
