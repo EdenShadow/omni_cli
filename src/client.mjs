@@ -1,3 +1,4 @@
+import {englishDiagnostic} from './diagnostics.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {homedir} from 'node:os';
@@ -20,7 +21,7 @@ export function client(state,notify=()=>{},onUpdateRequired){
   installRuntimeOrderReporting(bridge,state);
   const recover=createBindingRecovery({store,request,save,notify,isCurrent:()=>!bridge.stopped});
   bridge.recoverBinding=(force=false)=>{
-    if(!store.token||!store.userId)throw Error('请先登录 / Sign in to reconnect this device');
+    if(!store.token||!store.userId)throw Error('Sign in to reconnect this device');
     return recover(force);
   };
   return bridge;
@@ -37,7 +38,7 @@ export async function importAll(bridge,projectId,providers){
       const usable=page.sessions.filter(s=>{try{return path.isAbsolute(s.cwd)&&fs.statSync(s.cwd).isDirectory();}catch{return false;}});
       for(let i=0;i<usable.length;i+=500){
         try{const imported=await bridge.importSessions({projectId,sessions:usable.slice(i,i+500)});count+=imported.length;}
-        catch(error){errors.push({provider,error:error.message});}
+        catch(error){errors.push({provider,error:englishDiagnostic(error.message)});}
       }
       cursor=page.cursor;
       if(cursor&&seen.has(cursor))throw Error('Runtime repeated its history cursor');

@@ -12,3 +12,9 @@ test('CLI preserves security status and prints uniform sign-in feedback without 
   assert.equal(formatCliError({code:'AUTH_RATE_LIMITED'}),text);
   assert.equal(formatCliError({signInRejected:true,message:'internal hint'}),text);
 });
+
+test('terminal diagnostics use English while retaining names and paths',()=>{
+  assert.equal(formatCliError(Error('你不是这个项目的成员')), 'Error: You are not a member of this project.');
+  assert.equal(formatCliError(Error('已有技能更新正在进行，请稍后重试 / An update is already in progress')), 'Error: An update is already in progress');
+  assert.equal(formatCliError(Error('File not found: /项目/文件')), 'Error: File not found: /项目/文件');
+});

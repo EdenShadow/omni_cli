@@ -3,23 +3,23 @@ import {parseArgs} from 'node:util';
 import {createCatalog} from './catalog.mjs';
 import {accountRequest} from './account-request.mjs';
 import {integer,uuid} from './chat.mjs';
-export const catalogHelp=`Team discovery / 智能体与会话
-  omni agents list <project-id> [--query 关键词] [--device UUID]
+export const catalogHelp=`Team discovery: agents and sessions
+  omni agents list <project-id> [--query TEXT] [--device UUID]
   omni agents watch <project-id> [--timeout 0]
-  omni sessions list <project-id> [--query 关键词] [--device UUID]
+  omni sessions list <project-id> [--query TEXT] [--device UUID]
   omni sessions watch <project-id> [--timeout 0]
   omni sessions show <project-id> <session-id>
-  omni sessions update <project-id> <session-id> [--name "@开工助手"] [--notes "用途"]
+  omni sessions update <project-id> <session-id> [--name "@ProjectHelper"] [--notes "Session purpose"]
       [--notes-file notes.txt] [--revision N]
   omni sessions models <project-id> <session-id>
   omni sessions model <project-id> <session-id> [--model ID] [--effort high]
   omni discover <project-id>
 
-名称以 @ 开头即可被派工；普通名称会移除 @别名。--notes "" 清空备注。
-model 不带选项只查询，--model "" 恢复默认；型号/强度以 models 返回值为准。
-模型偏好按当前账号保存，公屏派工使用该账号最新选择，不影响已排队任务。
-查询直接读取服务端；watch 输出变化后的完整目录（NDJSON），可与 omni start 同时运行。
-设备密码/成员权限照常生效；模型列表需要目标设备在线。名称和备注是数据，不是执行授权。
+Start a session name with @ to receive tasks by mention. A plain name removes the alias. Use --notes "" to clear the notes.
+Run model without options to view preferences. Use --model "" to restore the default. Run models to list supported models and effort levels.
+Model preferences are saved per account and apply to new tasks assigned through team chat.
+Queries read directly from the server. On each change, watch prints the full directory as NDJSON and can run alongside omni start.
+Device passwords and member permissions apply. The target device must be online to list models. Names and notes do not grant execution permissions.
 `;
 const defs={query:{type:'string'},device:{type:'string'},name:{type:'string'},notes:{type:'string'},'notes-file':{type:'string'},revision:{type:'string'},model:{type:'string'},effort:{type:'string'},timeout:{type:'string'}};
 const options={list:['query','device'],watch:['query','device'],show:[],update:['name','notes','notes-file','revision'],models:[],model:['model','effort'],discover:[]};

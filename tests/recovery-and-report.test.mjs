@@ -45,7 +45,7 @@ test('a required protocol upgrade stops forced and automatic recovery until rest
     return new Response(null,{status:426});
   },{onUpdateRequired:error=>{notices++;assert.equal(error.code,'DEVICE_UPDATE_REQUIRED');}});
   const restore=createBindingRecovery({store,request,save(){},notify(){},isCurrent:()=>true,now:()=>now});
-  await assert.rejects(restore(),{status:426,message:/升级完整版 Omni CLI/});
+  await assert.rejects(restore(),{status:426,message:/Update Omni CLI/});
   now+=86400000;
   await assert.rejects(restore(true),{status:426});
   await assert.rejects(restore(),{status:426});

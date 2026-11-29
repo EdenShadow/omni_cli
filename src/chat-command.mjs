@@ -5,20 +5,21 @@ import {accountRequest} from './account-request.mjs';
 import {chatStore} from './chat-store.mjs';
 import {createChat,uuid,integer} from './chat.mjs';
 
-export const chatHelp=`Public chat / 团队公屏（当前登录账号）
+export const chatHelp=`Team chat (signed-in account)
   omni chat list <project-id> [--limit 100] [--before seq | --after seq]
-  omni chat send <project-id> --text "@Bot 帮我整理项目" [--id UUID]
+  omni chat send <project-id> --text "@Bot organize this project" [--id UUID]
   omni chat send <project-id> --text-file request.txt [--bot | --session UUID] [--reply-to message-id]
       [--bot-mode continue|new] [--locale zh|en] [--wait] [--timeout 300]
   omni chat watch <project-id> [--after seq] [--timeout seconds]
   omni chat wait <project-id> <server-message-id> [--timeout 300]
 
-list/send 输出 JSON；watch/wait 输出逐行 JSON。watch 默认只看新消息。
-发送默认加密，不支持明文降级。--session 按 ID 派工，自动使用最新 @名称。
-自然文本中的唯一 @会话也会解析派工；同名必须使用 --session，不能和 @Bot 混用。
-首次聊天可能需已解锁的团队客户端在线共享密钥。
---wait 等待 Bot 任务结束；超时退出码 2，服务端任务继续运行。
-chat 命令可与 omni start 同时运行；无需本机绑定 AI。
+list and send print JSON. watch and wait print one JSON object per line. By default, watch follows new messages.
+Bot status messages default to English. Use --locale zh for Chinese.
+Messages are encrypted. Use --session to assign work by ID with the latest mention name.
+Mention a unique @session in your message to assign work. If names overlap, use --session. Choose either a session or @Bot.
+For your first message, an unlocked team client may need to be online to share the encryption key.
+Use --wait to wait for the bot. A timeout exits with code 2 while the task continues on the server.
+Chat commands can run alongside omni start. No local AI device binding is required.
 `;
 const definitions={
   text:{type:'string'},'text-file':{type:'string'},id:{type:'string'},'reply-to':{type:'string'},bot:{type:'boolean'},session:{type:'string'},'bot-mode':{type:'string'},locale:{type:'string'},wait:{type:'boolean'},timeout:{type:'string'},limit:{type:'string'},after:{type:'string'},before:{type:'string'},help:{type:'boolean',short:'h'},
@@ -31,7 +32,7 @@ export async function chatCommand(state,args){
   if(!allowed[action]||positionals.length!==(action==='wait'?3:2))throw Error('Invalid chat command. Run omni chat --help');
   for(const option of Object.keys(v))if(!allowed[action].includes(option))throw Error(`--${option} is not supported by chat ${action}`);
   uuid(project,'Project ID');
-  if(!state.store.token||!state.store.userId)throw Error('请先运行 omni login / Sign in first');
+  if(!state.store.token||!state.store.userId)throw Error('Sign in first using the login command');
   const seconds=v.timeout===undefined?(action==='watch'?0:action==='wait'||v.wait?300:90):integer(v.timeout,'timeout',0,86400);
   if(seconds===0&&action!=='watch')throw Error('Only watch supports --timeout 0');
   const controller=new AbortController();let timedOut=false;

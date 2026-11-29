@@ -8,18 +8,18 @@ import {DEFAULT_BOT_PROVIDER_ORDER} from '../lib/shared/bot-provider-order.mjs';
 import {supportsBackgroundTasks} from '../lib/shared/providers.mjs';
 
 export const DEFAULT_RUNTIME_ORDER=Object.freeze(DEFAULT_BOT_PROVIDER_ORDER.filter(supportsBackgroundTasks));
-export const runtimeOrderHelp=`omni runtimes order                         查看 @Bot 运行时顺序
-omni runtimes order set claude codex dsh cursor      修改顺序（也支持逗号分隔）
-omni runtimes order reset                    恢复 Codex > Claude Code > Cursor > DeepSeek Harness
+export const runtimeOrderHelp=`omni runtimes order                              Show @Bot runtime priority
+omni runtimes order set claude codex dsh cursor  Set priority (comma-separated IDs also work)
+omni runtimes order reset                        Restore the default: Codex > Claude Code > Cursor > DeepSeek Harness
 
-使用 codex、claude、dsh、cursor，每种恰好一次。仅在本设备已绑定的运行时中选择。
-运行期间可修改；下次设备状态上报生效，不中断当前任务。
+Include codex, claude, cursor and dsh exactly once. Only bound runtimes can receive tasks.
+Changes take effect with the next device status report. Active tasks keep their runtime.
 `;
 export function validateRuntimeOrder(order){
   // Preferences written by 0.3.28 cover three providers. Preserve their priority.
   if(Array.isArray(order) && order.length===3 && !order.includes('cursor')) order=[...order,'cursor'];
   if(!Array.isArray(order)||order.length!==DEFAULT_RUNTIME_ORDER.length||new Set(order).size!==order.length||order.some(p=>!DEFAULT_RUNTIME_ORDER.includes(p)))
-    throw Error('顺序必须包含 codex、claude、dsh、cursor 各一次 / Include codex, claude, dsh and cursor exactly once');
+    throw Error('Include codex, claude, dsh and cursor exactly once');
   return [...order];
 }
 function preferenceFile(state){
@@ -47,7 +47,7 @@ export function writeRuntimeOrder(state,order){
   return order;
 }
 export function runtimeOrderCommand(state,args){
-  if(!state.store.token||!state.store.userId)throw Error('请先运行 omni login / Sign in first');
+  if(!state.store.token||!state.store.userId)throw Error('Sign in first with omni login');
   let order;
   if(!args.length)order=readRuntimeOrder(state);
   else if(args[0]==='reset'&&args.length===1)order=writeRuntimeOrder(state,DEFAULT_RUNTIME_ORDER);
@@ -62,7 +62,7 @@ export function installRuntimeOrderReporting(bridge,state){
     try{order=readRuntimeOrder(state);failed=false;}
     catch{
       // A damaged preference must not terminate the device or interrupt tasks.
-      if(!failed)console.error('无法读取 @Bot 顺序，暂时保留上次顺序；运行 omni runtimes order reset 修复 / Invalid runtime order; retaining last order');
+      if(!failed)console.error('Invalid runtime order. Keeping the last order. Run omni runtimes order reset to restore the default.');
       failed=true;
     }
     bridge.ws.send(JSON.stringify({type:'group-chat-state',...groupChatState(bridge),botProviderOrder:[...order,'wanwu']}));

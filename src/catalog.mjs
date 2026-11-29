@@ -70,7 +70,7 @@ export function createCatalog({request,signal,sleep=(ms=1500)=>delay(ms,undefine
   }
   async function discover(project){
     const snapshot=await request(base(project)+'/snapshot');
-    return {projectId:project,bot:{token:'@Bot',notes:'按团队默认规则自动选择设备与可用 AI；使用 --session 精确派给已有智能体。'},agents:await list(project,{agents:true}),canvases:(snapshot.canvases||[]).map(c=>fields(c,['id','title','description','note','tags','kind','url','access'])),skills:snapshot.skills,canvasAccess:'Use bundled wanwu-canvas skill for API, resources and knowledge; permissions still apply.'};
+    return {projectId:project,bot:{token:'@Bot',notes:'Uses team defaults to select a device and an available AI runtime. Use --session to target a specific agent.'},agents:await list(project,{agents:true}),canvases:(snapshot.canvases||[]).map(c=>fields(c,['id','title','description','note','tags','kind','url','access'])),skills:snapshot.skills,canvasAccess:'Use bundled wanwu-canvas skill for API, resources and knowledge; permissions still apply.'};
   }
   return {list,show,update,models,model,watch,discover};
 }

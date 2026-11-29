@@ -57,9 +57,9 @@ export function createChat({request,storage,userId,signal,emit=()=>{},sleep=()=>
     const messages=await decode(project,page.messages);
     return {messages,hasMore:!!page.hasMore,cursor:messages.at(-1)?.seq??after??0,before:messages[0]?.seq??before??null,retentionDays:page.retentionDays};
   }
-  async function send(project,{text,id=randomUUID(),replyTo,bot=false,sessionId,requireBot=false,botMode='continue',locale='zh'}){
+  async function send(project,{text,id=randomUUID(),replyTo,bot=false,sessionId,requireBot=false,botMode='continue',locale}){
     base(project);uuid(id,'Request ID');if(replyTo)uuid(replyTo,'Reply ID');
-    if(!['continue','new'].includes(botMode)||!['zh','en'].includes(locale))throw Error('Invalid bot mode or locale');
+    if(!['continue','new'].includes(botMode)||(locale!==undefined&&!['zh','en'].includes(locale)))throw Error('Invalid bot mode or locale');
     if(typeof text!=='string'||!text.trim())throw Error('Message text is required');
     if(sessionId)uuid(sessionId,'Session ID');
     if(sessionId&&(bot||hasBotMention(text)))throw Error('Choose --session or @Bot, not both');
@@ -67,9 +67,12 @@ export function createChat({request,storage,userId,signal,emit=()=>{},sleep=()=>
     if(text.length>4000)throw Error('Message exceeds 4000 characters');
     let botRequest=bot||hasBotMention(text);
     let payload={...(replyTo?{replyTo}:{}),botRequest,botMode,kind:'text',text,mentions:botRequest?[{kind:'bot',id:BOT_ID,name:'Bot',token:'@Bot'}]:[],files:[]};
-    const hash=fingerprint([project,payload,locale,...(sessionId?[sessionId]:[])]),name=`request-${project}-${id}.json`;
+    const name=`request-${project}-${id}.json`;
     return storage.exclusive(async({ring,read,write})=>{
       let saved=read(name);
+      // An omitted locale on retry must match the original encrypted request.
+      const language=locale??saved?.body.locale??'en';
+      const hash=fingerprint([project,payload,language,...(sessionId?[sessionId]:[])]);
       if(saved&&saved.hash!==hash)throw Error('Request ID already used with different content; use a new --id');
       let sessionTarget;
       if(!saved&&(sessionId||(botRequest?text.replace(/@bot/ig,''):text).includes('@'))){
@@ -91,7 +94,7 @@ export function createChat({request,storage,userId,signal,emit=()=>{},sleep=()=>
         signal?.throwIfAborted();
         const key=await ring.key(project,secure.keyId);
         const secureExecution=botRequest?await seal(key,[project,userId,id],payload):undefined;
-        saved={hash,body:{id,...(replyTo?{replyTo}:{}),secure,...(secureExecution?{secureExecution}:{}),...(sessionTarget?{sessionTarget}:{}),attachments:[],botRequest,botMode,locale}};
+        saved={hash,body:{id,...(replyTo?{replyTo}:{}),secure,...(secureExecution?{secureExecution}:{}),...(sessionTarget?{sessionTarget}:{}),attachments:[],botRequest,botMode,locale:language}};
         write(name,saved);
       }
       if(!saved)await prepare();

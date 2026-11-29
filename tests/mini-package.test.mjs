@@ -10,7 +10,7 @@ test('standalone Mini installs offline with no AI dependencies and exposes only 
   assert.equal(manifest.dependencies,undefined);assert.equal(fs.existsSync(path.join(pkg,'lib/desktop')),false);assert.equal(fs.existsSync(path.join(pkg,'bundled-skills')),false);
   const entry=path.join(pkg,'bin/omni-mini.mjs'),env={...process.env,OMNI_MINI_HOME:path.join(dir,'state')};
   const run=(...args)=>execFileSync(process.execPath,[entry,...args],{encoding:'utf8',env,stdio:['ignore','pipe','pipe']});
-  assert.match(run('--help'),/Mini/);assert.match(run('chat','--help'),/--session/);assert.match(run('agents','--help'),/备注/);
+  assert.match(run('--help'),/Mini/);assert.match(run('chat','--help'),/--session/);assert.match(run('agents','--help'),/notes/);
   assert.throws(()=>run('start'),/Mini only/);assert.throws(()=>run('sessions','update'),/Mini only/);
   assert.throws(()=>run('chat','list','bad-id'),/UUID/);
   const status=JSON.parse(run('status'));assert.equal(status.mode,'mini');assert.equal(status.signedIn,false);

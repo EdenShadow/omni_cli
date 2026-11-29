@@ -7,7 +7,7 @@ export async function ask(label,fallback=''){
 }
 export function password(){
   if(!process.stdin.isTTY)throw Error('Enter the password in an interactive terminal; command-line passwords are not accepted');
-  process.stdout.write('密码 / Password (hidden): ');
+  process.stdout.write('Password (hidden): ');
   emitKeypressEvents(process.stdin);const prior=process.stdin.isRaw;process.stdin.setRawMode(true);process.stdin.resume();
   return new Promise((resolve,reject)=>{
     let value='';

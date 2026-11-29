@@ -45,7 +45,7 @@ test('encrypted @Bot send, stable retry, key rotation and private on-disk state'
   const f=await fixture(t),id=randomUUID(),input={id,text:'@Bot 帮我整理一个 PRIVATE_TEST_ONLY'};
   f.loseReply();await assert.rejects(f.chat.send(f.project,input),/Lost acknowledgement/);
   const result=await f.chat.send(f.project,input);assert.equal(f.messages.length,1);assert.equal(result.id,f.messages[0].id);assert.notEqual(result.id,id);
-  assert.deepEqual(f.bodies[0],f.bodies[1]);assert.equal(f.bodies[0].text,undefined);assert.equal(f.bodies[0].botRequest,true);
+  assert.equal(f.bodies[0].locale,'en');assert.deepEqual(f.bodies[0],f.bodies[1]);assert.equal(f.bodies[0].text,undefined);assert.equal(f.bodies[0].botRequest,true);
   const display=await open(f.key,[f.project,f.state.store.userId,id],f.bodies[0].secure);
   assert.equal(display.text,input.text);assert.equal(display.mentions[0].kind,'bot');
   assert.deepEqual(await open(f.key,[f.project,f.state.store.userId,id],f.bodies[0].secureExecution),display);
@@ -55,6 +55,16 @@ test('encrypted @Bot send, stable retry, key rotation and private on-disk state'
   if(process.platform!=='win32')assert.equal(fs.statSync(path.join(f.storage.directory,'keys.json')).mode&0o777,0o600);
   f.rotate();const second=await f.chat.send(f.project,{text:'普通消息'});assert.equal(second.botRequested,false);assert.equal(f.messages.length,2);
   assert.equal((await f.chat.list(f.project)).messages[1].text,'普通消息');
+});
+
+test('an omitted locale on retry preserves an older Chinese request',async t=>{
+  const f=await fixture(t),input={id:randomUUID(),text:'@Bot test'};
+  f.loseReply();
+  await assert.rejects(f.chat.send(f.project,{...input,locale:'zh'}),/Lost acknowledgement/);
+  await f.chat.send(f.project,input);
+  assert.equal(f.bodies[0].locale,'zh');
+  assert.deepEqual(f.bodies[1],f.bodies[0]);
+  await assert.rejects(f.chat.send(f.project,{...input,locale:'en'}),/different content/);
 });
 
 test('separate chat processes serialize keys without locking or rewriting the device state',async t=>{

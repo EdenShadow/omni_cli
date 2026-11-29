@@ -2,7 +2,7 @@ import {hostname} from 'node:os';
 import {createRequest} from './api.mjs';
 
 const planPath='/api/bridge/nas/plan';
-const conflict='当前已有设备托管。请先退出原来的万物客户端或 Omni CLI，待状态变为 waiting 后重试。';
+const conflict='Another device is hosting this share. Quit the previous Wanwu client or Omni CLI and retry when its status is waiting.';
 
 export async function nasCommand(state,action,project){
   const {store}=state;
@@ -11,12 +11,12 @@ export async function nasCommand(state,action,project){
   const catalog=await request(base+'/skill-credentials');
   const dependency=catalog.items.find(s=>s.name==='wanwu-skills-sync')?.dependencies.find(d=>d.id==='nas-smb');
   const entry=dependency?.entries.find(e=>e.id===dependency.currentEntryId);
-  if(!entry)throw Error('请在项目钥匙库选择 NAS 共享盘');
+  if(!entry)throw Error('Select a NAS share in the project credential library.');
   const assigned=async()=> (await request(planPath,'POST',{},true)).entries.some(e=>e.id===entry.id);
 
   if(action==='status')return {project,credential:entry.label,state:entry.nasWeb,port:entry.nasHttpPort,address:entry.nasHttpOrigin||null,eligibleOnThisDevice:store.deviceToken?await assigned():false};
-  if(entry.createdBy!==store.userId)throw Error('请使用创建这把 NAS 钥匙的账号登录');
-  if(!entry.ready || !Number.isInteger(entry.nasHttpPort))throw Error('请先在万物 1.2.442 或更高版本中配置有效的 NAS 钥匙');
+  if(entry.createdBy!==store.userId)throw Error('Sign in with the account that created this NAS credential.');
+  if(!entry.ready || !Number.isInteger(entry.nasHttpPort))throw Error('Configure a valid NAS credential in Wanwu 1.2.442 or later.');
   if(['ready','existing'].includes(entry.nasWeb) && (!store.deviceToken || !await assigned()))throw Error(conflict);
   if(!store.deviceToken){
     const deviceName=hostname()+' NAS';
