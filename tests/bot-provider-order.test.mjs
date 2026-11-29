@@ -4,8 +4,8 @@ import {normalizeBotProviderOrder} from '../lib/shared/bot-provider-order.mjs';
 import {botProviderOrder,saveBotProviderOrder} from '../lib/desktop/bot-provider-order.mjs';
 
 test('priority defaults and untrusted reports retain every known runtime once',()=>{
- assert.deepEqual(normalizeBotProviderOrder(null),['codex','claude','dsh','wanwu','cursor']);
- assert.deepEqual(normalizeBotProviderOrder(['dsh','antigravity','invalid','dsh','codex']),['dsh','codex','claude','wanwu','cursor']);
+ assert.deepEqual(normalizeBotProviderOrder(null),['codex','claude','cursor','dsh','wanwu']);
+ assert.deepEqual(normalizeBotProviderOrder(['dsh','antigravity','invalid','dsh','codex']),['dsh','codex','claude','cursor','wanwu']);
 });
 test('priority persists per account and endpoint and rolls back on save failure',()=>{
  const store={endpoint:'https://one.test',userId:'alice'},order=['claude','dsh','codex','wanwu','cursor'];let disk;

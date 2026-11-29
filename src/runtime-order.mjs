@@ -10,7 +10,7 @@ import {supportsBackgroundTasks} from '../lib/shared/providers.mjs';
 export const DEFAULT_RUNTIME_ORDER=Object.freeze(DEFAULT_BOT_PROVIDER_ORDER.filter(supportsBackgroundTasks));
 export const runtimeOrderHelp=`omni runtimes order                         查看 @Bot 运行时顺序
 omni runtimes order set claude codex dsh cursor      修改顺序（也支持逗号分隔）
-omni runtimes order reset                    恢复 Codex > Claude Code > DeepSeek Harness > Cursor
+omni runtimes order reset                    恢复 Codex > Claude Code > Cursor > DeepSeek Harness
 
 使用 codex、claude、dsh、cursor，每种恰好一次。仅在本设备已绑定的运行时中选择。
 运行期间可修改；下次设备状态上报生效，不中断当前任务。

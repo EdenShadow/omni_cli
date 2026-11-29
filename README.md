@@ -2,7 +2,7 @@
   <a href="https://wanwu321.com/"><img src="docs/images/omni-logo.png" width="88" height="88" alt="万物 AI Logo"></a>
 </p>
 
-完整版 0.3.29 新增 Antigravity 手动会话和 Cursor Fast 支持。[发布说明](docs/release-0.3.29.md)
+完整版 0.3.30 调整了公屏 @Bot 的默认优先级，保留已保存的顺序。[发布说明](docs/release-0.3.30.md)
 
 <h1 align="center">Omni CLI · 万物命令行设备</h1>
 
@@ -67,7 +67,7 @@ CLI 可以让本机 AI 使用已授权的脚本、工具和技能；实际控制
 
 ## 内网 NAS
 
-在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.29/edenshadow-omni-cli-0.3.29.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
+在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.30/edenshadow-omni-cli-0.3.30.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
 
 ```sh
 omni login
@@ -118,7 +118,7 @@ git --version
 ### 2. 安装 CLI
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.29
+npm install -g github:EdenShadow/omni_cli#v0.3.30
 omni setup
 ```
 
@@ -291,7 +291,7 @@ omni start
 
 ### 调整公屏 @Bot 的 AI Runtime 顺序
 
-默认顺序是 **Codex → Claude Code → DeepSeek Harness → Cursor**。可在另一终端执行：
+默认顺序是 **Codex → Claude Code → Cursor → DeepSeek Harness**。可在另一终端执行：
 
 ```sh
 omni runtimes order                        # 查看优先级和已绑定终端的有效顺序
@@ -406,10 +406,10 @@ journalctl --user -u omni-cli -f
 
 ## 升级、停止和卸载
 
-先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.29` 为例；未来更新时，把标签替换为已发布的新版本：
+先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.30` 为例；未来更新时，把标签替换为已发布的新版本：
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.29
+npm install -g github:EdenShadow/omni_cli#v0.3.30
 omni --version
 omni start
 ```
