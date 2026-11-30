@@ -93,18 +93,20 @@ try{
  }else if(action==='credentials-run'){if(!options.skill||!options.dependency||!options.input)throw Error('Use --skill NAME --dependency ID --input PLAN_JSON');result=await runWithCredentials(request,{skill:options.skill,dependency:options.dependency,entryId:options.entry,contextFile:options.context},JSON.parse(readFileSync(options.input,'utf8')));}
  else if(marketActions.includes(action)){
   const input=options.input?JSON.parse(readFileSync(options.input,'utf8')):{};
-  if(input.iconFile){
-   if(input.iconSvg!==undefined||input.iconImage!==undefined)throw Error('请选择一个图标 / Supply one icon');
-   const file=input.iconFile;
+  for(const field of ['icon','sidebarIcon']){
+   if(!input[field+'File'])continue;
+   if(input[field+'Svg']!==undefined||input[field+'Image']!==undefined)throw Error('请选择一个图标 / Supply one icon');
+   const file=input[field+'File'];
    const stats=statSync(file);
    if(!stats.isFile()||stats.size>8*1024*1024)throw Error('图标最大 8 MiB / Icon size limit is 8 MiB');
+   if(field==='sidebarIcon'&&stats.size>256*1024)throw Error('Sidebar outline limit is 256 KiB');
    const raw=readFileSync(file);
-   if(raw.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')))input.iconImage='data:image/png;base64,'+raw.toString('base64');
-   else if(raw[0]===0xff&&raw[1]===0xd8)input.iconImage='data:image/jpeg;base64,'+raw.toString('base64');
-   else if(raw.toString('ascii',0,4)==='RIFF'&&raw.toString('ascii',8,12)==='WEBP')input.iconImage='data:image/webp;base64,'+raw.toString('base64');
-   else if(raw.length<=160000&&raw.toString('utf8').trimStart().startsWith('<svg'))input.iconSvg=raw.toString('utf8');
+   if(raw.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')))input[field+'Image']='data:image/png;base64,'+raw.toString('base64');
+   else if(raw[0]===0xff&&raw[1]===0xd8)input[field+'Image']='data:image/jpeg;base64,'+raw.toString('base64');
+   else if(raw.toString('ascii',0,4)==='RIFF'&&raw.toString('ascii',8,12)==='WEBP')input[field+'Image']='data:image/webp;base64,'+raw.toString('base64');
+   else if(raw.length<=160000&&raw.toString('utf8').trimStart().startsWith('<svg'))input[field+'Svg']=raw.toString('utf8');
    else throw Error('图标支持静态 SVG、PNG、JPEG 或 WebP / Unsupported icon file');
-   delete input.iconFile;
+   delete input[field+'File'];
   }
   if(input.imageFiles){input.images=input.imageFiles.map(file=>{
    const data=readFileSync(file);if(data.length>1048576)throw Error('展示图请压缩到 1 MB 以内');
