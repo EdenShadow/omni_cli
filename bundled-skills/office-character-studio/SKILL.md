@@ -1,101 +1,72 @@
 ---
 name: office-character-studio
-description: 创建或编辑 AI 项目原创 Q 萌角色，支持不同比例和体型、穿衣换装、添加或移除配饰、局部造型调整、随机待机、疯狂/抓狂/emo 等随机工作表情、持续随机庆祝、坐下玩耍、跳舞与九状态动画，并接入展示网页。用户要求给已有角色加裙子、蝴蝶结、帽子、改表情、增删工作情绪或改动作时也使用。
+description: Create or edit expressive original characters for an Omni AI project. Use for distinct body proportions, outfits, accessories, local changes to an existing design, idle habits, emotional work, celebrations, playful sitting, dance and a nine-state animated web character.
 ---
 
-# AI 项目角色工坊
+# Project character studio
 
-交付可运行的角色包与网页预览。可爱程度要靠角色比例、表情和动作节奏建立，不能用装饰页面代替角色设计。
+Deliver a runnable character package and a web preview. Establish personality through proportion, expression and movement timing in the actual map.
 
-## 独立表情与动作
+## Choose the workflow
 
-如任务指定 `CUSTOM ACTION`、`kind:action` 或 `output/action.json`，先读 [独立动作契约](references/custom-actions.md)。在当前角色母版上增加一个可主动播放的动作，生成指定的 1–3 个随机动画变体；不要把它混进工作、待机或庆祝池，也不要走新建角色流程。宿主管理人物菜单、云端保存、随机选择和全员同步。火球飞行、喷火、魔法阵等大范围特效可以超出人物框；身体保持原尺寸，actionBounds 仅供预览完整取景。
+- For `CUSTOM ACTION`, `kind:action` or `output/action.json`, read [independent actions](references/custom-actions.md). Add one explicitly playable action to the current master with the requested 1–3 random variants. Keep it out of work, idle and celebration pools. The host manages menus, cloud saves, selection and sync. Fireballs, flames and magic circles can extend beyond the character box. Keep the body size and use actionBounds for a complete preview.
+- A request for a new character starts a new design. For an outfit, skirt, bow, hat, facial detail or other local change, use [editing and outfits](references/editing-characters.md) on the existing master. Retain identity, action pools and web integration.
+- Treat adding, adjusting or removing work emotions as an edit. Follow [emotional work](references/emotional-work.md) and update the face, pose, action pool and buttons together. Locate the specific track/joint for movement fixes. Redesign the silhouette only for a requested full makeover.
 
-## 判断新建还是编辑
+## Establish the design
 
-- “创建一只”“再造一个”进入新建流程。
-- “给橘子妹妹穿裙子”“加蝴蝶结”“换衣服”“去掉帽子”“眼睛小一点”等，进入 [编辑与换装](references/editing-characters.md)，在现有母版上局部修改，保留身份、动作池和网页接入。
-- “再加一个抓狂表情”“emo 再夸张一点”“删掉某种工作情绪”也属于编辑：读 [情绪工作](references/emotional-work.md)，同步五官、姿势、动作池和按钮。只要求修动作时定位相关轨道/关节，不重画角色。用户明确要求整体重做时再重新设计剪影。
+Read the target project's character types, loader, entry points and prior decisions. Preserve existing characters and user edits. Read SCENE_CONTEXT.json when available, otherwise use the project scene to find the palette, furniture, actual display sizes and cast. See [scene fit and cast](references/project-cast.md) when creating or expanding the default cast. Compare characters in the map at real size.
 
-## 开始时
+Choose a species or object, personality, job and one identifying feature. Explore three short concepts with distinct silhouettes, then implement the closest fit. Use image tools for exploration when appropriate and turn the design into editable layers. Moving a single static picture does not deliver articulated animation. Before choosing an engine, read [tool selection](references/tool-selection.md). Templates must work independently of other skills.
 
-- 读目标项目的角色类型、加载器、入口、已有设计决定；保留已有角色和用户修改。
-- 如有 `SCENE_CONTEXT.json`，先读它；否则从当前项目场景数据提取配色、家具、角色显示尺寸和现有阵容。新建或扩展默认角色时读 [场景适配与角色阵容](references/project-cast.md)。把角色放进实际地图尺寸比较，不只在大画板上看。
-- 提取物种/物品、性格、工作、一个识别符号。缺少细节时选择明确方向继续；不要把每个设计决定变成确认问题。
-- 默认只提供待机、左右行走、工作、困倦、搞定了、坐下、被整了、跳舞九个状态，不展示独立转身按钮。左右行走后切回 idle 或任意待机小动作，必须恢复正面，清除侧身缩放、面部偏移和远侧手臂透明度。
-- 选引擎前读 [技术选择与调研](references/tool-selection.md)。模板可独立使用，不依赖另一个 skill 已安装。
+- The default states are idle, left/right walk, working, tired, done, sitting, pranked and dancing. Omit a standalone turn button. On leaving either walk direction, restore the forward-facing master including scale, facial offsets and far-arm visibility.
+- An anthropomorphic object may itself form the head and body. Use custom Bézier contours, unequal masses and modest asymmetry. Do not impose uniform proportions, a fixed shape vocabulary or a 10–15 element ceiling.
+- Show limb attachment points and legible expressions. The reference style uses flat colors, dark hand-drawn outlines, small eyes and restrained details. Avoid gradients, glass highlights or soft lighting in that style. Allow boxy, round or slender shapes and respect requested alternatives.
+- Use main, secondary and expression accent colors plus light and dark neutrals. Choose props appropriate to the job. Check the silhouette at 64/96/160px on light and dark backgrounds. Reuse the same face, silhouette, palette and accessories across all states. 芽团 demonstrates the package contract. Design a new character's silhouette, face, accessories and signature movement independently.
+- Read [body proportions](references/body-proportions.md). Design anatomical proportions, size relative to other members and preview resolution separately. Short, wide, tall, merged head/body and long ears/tails need their own joints, stride, breathing and center of gravity. Different characters can have different viewBoxes and part counts. All states of one character share its master and coordinate system.
+- For a group of large, medium and small characters, give each its own silhouette, proportions, tools and signature action. Compare on one floor at one scene scale. For different display sizes of the same character reuse the master. Deliver just one character when requested.
+- Default new members to a complete standing silhouette roughly 85–100 world pixels tall in the 124×137 map frame, normally no higher than 105 including hair, ears and hats. For an oversized reference, first scale uniformly by about 12% smaller, then follow [scene sizing](references/body-proportions.md#默认场景体量). Honor explicit large builds. Resize an existing master only when requested. See [art direction](references/art-direction.md) for new or redesigned characters.
 
-## 先解决美术
+## Motion
 
-用三条简短概念描述探索不同**剪影**，选最贴合描述的一条实现，不默认停下来等选择。必要时用可用的图像生成工具探索美术，再做可编辑分层；不能把一张静态图的上下浮动称为完整角色动画。
-
-- 物品拟人：物品本身可以就是头和身体。避免在物品上再贴一个普通人头。
-- 用自定义 Bézier 轮廓、不同体块大小和少量不对称创造形象。不要强制圆形+矩形、统一头身比或 10–15 个元素上限。
-- 手脚有明确连接处，体块和表情清晰。本项目按用户参考默认采用平涂、深色手绘轮廓、小眼睛、克制细节；不使用渐变、玻璃高光或柔光塑形。体型可方可圆、可细长，不要求所有角色都是团子；用户指定其他风格时以新要求为准。
-- 主色、辅色、表情强调色加深浅中性色；道具服务职业和性格。轮廓在 64/96/160px、浅底/深底上都可辨认。
-- 定一套母版。各状态复用脸、轮廓、配色和配饰，不逐张独立生成导致换脸。
-- 示例芽团仅演示交付契约；新角色要重新设计剪影、脸、配饰和招牌动作，不只换颜色。
-
-## 不同比例与大中小角色
-
-读 [体型与多角色设计](references/body-proportions.md)，将三个维度分开：角色的结构比例、同一项目里的相对体型、网页显示分辨率。64/96/160px 只是显示尺寸样例，不能代替真正不同的体型设计。
-
-- 支持矮胖、细长、宽扁、大头小身、头身一体、长耳长尾等结构；不要把新角色都套进芽团的轮廓、关节坐标或正方形构图。
-- 生成一组大中小角色时，分别设计轮廓、比例、职业道具和招牌动作；在同一地面、同一场景比例中比较，不能只交付一张 SVG 的三个缩放版。
-- 各角色可以有不同 viewBox 宽高比和部件数量，同一角色的全部动作共用自己的坐标系和母版。关节锚点、步幅、呼吸和重心根据该角色重新调节。
-- 新建默认采用紧凑成员体量：在当前 124×137 地图画框内，站立完整轮廓高约 85–100 世界像素，默认不超过 105；头发、耳朵和帽子也计入。参考形象显得偏大时先等比缩小约 12%，再按 [体型与多角色设计](references/body-proportions.md#默认场景体量) 校准。用户明确要求大体型时按其要求；编辑已有母版时仅在用户要求调整大小时应用。
-- 用户要求单个角色时无需额外生成整组。用户只要求同一角色的大中小显示版本时，复用母版并检查小尺寸辨识度即可。
-
-更多美术约束见 [当前美术方向](references/art-direction.md)，在新建或重做角色时读取。
-
-## 动作表
-
-| 状态 | 必须看得见的行为 |
+| State | Visible behavior |
 |---|---|
-| idle | 呼吸和间歇眨眼为底层；至少三种该角色专属的小习惯，从职业、身体结构与配饰设计动作池；随机间隔、不连续重复，不是每帧随机 |
-| walk-right | 左右脚交替支撑、反相摆臂、身体轻起伏；不能只整体漂移；场景位移由宿主控制 |
-| walk-left | 必须交付以兼容现有网页；保持文字和非对称配饰合理 |
-| working | 默认至少五个工作动作随机切换，包含职业动作、疯狂赶工、抓狂返工、emo 工作；表情、姿势与节奏联动；道具接触明确，默认采用在地图小尺寸也看得清的大幅表演：挥臂、倾身、重心转换、蓄力和爆发停顿；不靠压扁身体或整体高速抖动 |
-| done | 独立的“搞定了”状态，持续随机轮换，默认至少三种夸张庆祝：喷彩带连跳、撒花摇摆、大跳欢呼；每轮完整播放后再抽下一种，连续不重复，直到显式切换状态，不进工作随机池，不自动返回工作或待机 |
-| sitting | 独立随机坐姿池，至少三种坐着玩耍/搞怪的小动作；弯腿、垂脚、臀部接触明确，保留各自体型；与工作和庆祝池分离 |
-| dancing | 跳舞 / Dance：读 [跳舞动作](references/dancing.md)，踏步、摆臂和重心变化配合节奏；持续循环，旧角色由宿主自动兼容 |
-| pranked | 被整了 / Pranked：读 [被整了表情](references/pranked.md)，为角色设计可辨认的倒霉反应，如焦黑含泪、坐地哭、石化或眼镜滑落；独立触发，离开后清理效果 |
-| tired | 半闭眼→头/身体下沉→恢复；慢于工作；不能只有漂浮 Z 字 |
+| idle | Base breathing and intermittent blinking plus at least three identity-specific habits drawn from the job, body or accessories. Schedule at random intervals without consecutive repeats. |
+| walk-right | Alternate planted feet and opposite arm swings with a slight body rise. The host supplies world movement. |
+| walk-left | Required for existing pages. Keep lettering and asymmetric accessories coherent. |
+| working | At least five randomized work actions including occupational work, frantic rushing, frustrated rework and dejected persistence. Coordinate pose, face and rhythm, with clear tool contact. Large arm sweeps, leans, weight changes, anticipation and held extremes must read at map size without whole-body jitter. |
+| done | Separate state with at least three emphatic celebrations, such as confetti hops, petal sways and a cheering leap. Play full clips and select another without consecutive repeats until explicitly switched. |
+| sitting | Separate pool of at least three playful seated habits. Bend legs, hang feet and show hip contact. Retain the character's proportions. |
+| dancing | For 跳舞 / Dance see [dance](references/dancing.md). Loop coordinated steps, arm swings and weight changes. The host handles older characters. |
+| pranked | For 被整了 / Pranked see [pranked](references/pranked.md). Design a distinct mishap, e.g. sooty tears, a seated cry, petrification or slipping glasses. Trigger independently and clear effects on exit. |
+| tired | Half-close eyes, lower head/body, recover slowly. Provide visible movement beyond a floating Z. |
 
-行走保持母版的身体宽度、脸型及配饰比例，不用横向 scaleX 压扁身体/脸来冒充侧身，也不用把远侧手臂变透明来代替遮挡。轻微视线偏移配合方向对应的反相摆臂；步态区分贴地后蹬与离地前摆，避免脚掌不断摇摆或滑行。需要完整侧面时重新设计侧面母版。
+Preserve body width, face shape and accessory proportions while walking. Avoid using horizontal scaleX squash or far-arm transparency to fake a side view. Coordinate gaze and opposing arms, distinguish grounded push-off from airborne swing, and avoid rocking or sliding feet. Build a side-view master for a true profile.
 
-生成或编辑工作情绪/完成动作时，读 [情绪工作与独立完成状态](references/emotional-work.md)。`workVariants`、`workLabels` 与 clips 驱动随机工作，基础 `working` 用作减少动态/旧包回退。疯狂、抓狂、emo 是“仍在工作”的表演，不能触发业务完成；完成由宿主或用户显式设置 `done`。保留脚底、道具和服饰连接，夸张幅度按体型调节。新建默认采用大幅情绪工作，不能只让头部、手腕摆动 2–5°。以实际 96–137px 角色中能直接分辨“疯狂赶工 / 抓狂返工 / emo 继续干”为验收门槛；细节与量级见情绪工作参考。
+For work emotions and completion, see [emotional work and completion](references/emotional-work.md). Drive work with `workVariants`, `workLabels` and clips, keeping `working` for reduced-motion and older packages. The host or user explicitly sets `done`. Work emotions never complete the business task. Preserve sole, clothing and prop joints. Make frantic rushing, frustrated rework and dejected persistence distinguishable at 96–137px. New performances need more than 2–5° wrist/head twitches.
 
-每个角色独立创作待机动作池，不固定复用“招手 + 伸懒腰”。新建时可从符合角色身份的创意中选取不同组合；随机不是每次换标签，也不是把所有角色的动作混在一起。已有角色如无特殊要求，不照搬另一个角色的整套动作。待机播放从该角色的 `idleVariants` 随机选择，间隔随机且相邻不重复。预览按钮按 manifest 的 `idleVariants` 与 `idleLabels` 动态生成，不能写死第二、第三个动作。
+Author each idle pool separately. Choose occupation-specific habits rather than applying a common wave-and-stretch set. Randomize that character's `idleVariants` with varied intervals and no consecutive repeats. Generate preview buttons from `idleVariants` and `idleLabels`. Design anticipation, main action and follow-through. Delay ears/leaves/hats slightly. Seam loops and clear confetti or petals between celebrations. For sitting changes, see [seating](references/sitting.md) and update sitVariants, sitLabels, seating.hipAnchor, playback and preview together.
 
-按角色设计预备、主动作、跟随动作；叶子/耳朵/帽子轻微延迟。强度随实际渲染大小调节。循环首尾连续；有限庆祝片段由状态调度器接续播放，彩带与花瓣每轮清理后重放。
+## Implementation and integration
 
-新增或编辑坐姿时读取 [坐下与座位接入](references/sitting.md)，同步 sitVariants、sitLabels、seating.hipAnchor、播放器及预览入口。
+Read the [package contract](references/character-contract.md). `assets/office-character.js` is a Web Component with Shadow DOM, Web Animations API and data-driven clips. `assets/example/` contains a complete original sample.
 
-## 实现与接入
+1. Use semantic SVG layers and outer animation groups around joints to separate CSS transforms from art placement. Put eyes under face, accessories under torso, and keep sole anchors fixed.
+2. Separate facing, state pose and loop motion. Blend quick switches from the current frame, cancel old callbacks, and isolate IDs and random timers for multiple instances.
+3. Run the idle scheduler only in idle and the work scheduler only in working. After 2–3 complete work loops select a different variant. Use a pausable animation clock and cancel stale callbacks at transitions. Provide a static base work pose for reduced motion, pause/resume, offscreen/page-hidden pause, teardown and a repeatable random seed. Run `doneVariants` independently, continually selecting nonconsecutive finite clips on a pausable clock. Do not switch back to idle/working when done. Only idleVariants automatically return to idle. Cancel work scheduling on completion. Reduced motion shows the final done pose.
+4. Deliver a static SVG, JSON manifest, player and a preview with selectable states. Load the manifest through the web player. Existing SVG-only loaders need an adapter. If an old index only supports five SVGs, keep the existing entry, add the new player separately and verify it.
 
-读 [角色包契约](references/character-contract.md)。`assets/office-character.js` 是通用 Web Component 播放器，使用 Shadow DOM、Web Animations API 和数据化 clips；`assets/example/` 是原创完整样例。
+## Validation
 
-1. 制作 SVG 语义分层，关节外再套动画组，避免 CSS transform 覆盖美术定位。眼睛在 face 下，配饰在 torso 下，脚底锚点固定。
-2. 分离朝向、状态姿势、循环动作。快速切换从当前画面过渡，取消旧回调；多个实例不能共享随机计时器或冲突 ID。
-3. 待机 scheduler 只在 idle 工作；工作随机池只在 working 工作，连续不重复，完整播放 2–3 个循环后切换。工作计时使用可暂停的动画时钟，切换状态时取消旧回调。减少动态时保留静态基础工作姿势。支持暂停/继续、reduced motion、离屏/页面隐藏暂停、卸载清理。随机 seed 可重复便于验证。`doneVariants` 是独立庆祝池，进入 done 后持续随机轮换且相邻不重复。`done` 与其变体每轮为有限 clip，由独立可暂停动画时钟接续下一轮；不回 idle/working。只有 idleVariants 结束后自动回 idle。完成时取消旧的工作调度器，减少动态时显示 done 的最终姿态。
-4. 交付静态 SVG、JSON manifest、播放器、可点选每个状态的预览。网页引入播放器即可加载 manifest；不要声称旧 SVG loader 能自动执行新 JS 包。
-5. 对已有项目优先新增独立入口或适配器。旧索引只认五个 SVG 时，不静默把新格式塞进去；保留旧入口，接入新播放器并核验。
+- For new characters run `python3 scripts/validate_character.py --strict <character.json>` for nine states, four independent pools, seat anchors, paths, layers and tracks. Omit `--strict` only when checking a legacy five-state migration.
+- Build the project and exercise all states in a browser. Watch at least three full celebrations, verify work excludes completion, and check emotional reset, both walk-to-front transitions, idle randomness, pause/resume, rapid switches, two instances and reduced motion.
+- Inspect screenshots at map size and intermediate animation frames for detached limbs, clipping, intersections and sliding feet. Report playback checks only if performed. If a browser is unavailable, deliver the preview and state what remains unverified.
+- Provide the skill location, usage example, preview entry point, integration steps and objective check results.
 
-## 验证与交付
+Example user request: `使用 $office-character-studio 做一只爱摸鱼的奶茶水獭，随机待机至少三个动作，左走、右走、含疯狂/抓狂/emo 的随机工作、犯困与独立搞定了，接入当前展示页。`
 
-- 新建角色执行 `python3 scripts/validate_character.py --strict <character.json>`，严格检查九状态、四个独立动作池、座位锚点、路径、分层和轨道。旧版五状态迁移检查可省略 `--strict`。这不是美术评分或浏览器验证。
-- 运行项目构建；在浏览器实际加载、点击所有状态，检查独立 done 至少连续播放三轮、工作池排除完成、疯狂/抓狂/emo 表情切走后复位、左右行走回到正面待机、随机 idle、暂停恢复、快速切换、两实例和 reduced motion。
-- 截图检查主要状态及小尺寸，观察循环中间帧，修复断肢/穿模/脚底漂移/剪裁；只在看过动态运行时报告动态验证。
-- 如浏览器无法使用，交付预览并明确未验证部分，不称“已验收好看”。
-- 最终给 skill 位置、调用例子、预览入口和接入方法。记录客观验证结果，审美效果留给用户评判。
+## Project and host compatibility
 
-示例：`使用 $office-character-studio 做一只爱摸鱼的奶茶水獭，随机待机至少三个动作，左走、右走、含疯狂/抓狂/emo 的随机工作、犯困与独立搞定了，接入当前展示页。`
+Calibrate the frame and visible subject independently with natural proportions. Computer areas have no member cap. A busy member can keep working while the host creates a clone with an independent instance ID/seed, colored foot ring and number. Keep the original SVG master. The host handles navigation, flying carpets, springs and slide movement. Enter the slide sitting and exit idle. A new move must cancel prior callbacks. The character component's animate method is an internal helper. External WAAPI uses a wrapper or Element.prototype.animate explicitly.
 
-## 项目实例与机关兼容
-
-项目角色画框与可见主体分开校准，默认可见体量见上文，保留自然比例。电脑区域不限人数；忙碌角色派新任务可由宿主创建分身，保留本体工作。分身使用独立实例 ID/seed 和宿主彩色脚底光圈＋编号，不修改角色 SVG 母版。宿主负责障碍导航、飞毯、弹簧与滑梯世界位移；滑梯入口使用 sitting，到出口恢复 idle，新的移动命令能取消所有旧回调。角色组件 animate 为内部辅助方法，外部 WAAPI 使用包装层或显式调用 Element.prototype.animate。
-
-## 万物 AI 应用内创作
-
-如工作目录有 CREATION.md，先读它和 [万物 AI 宿主契约](references/wanwu-app.md)，按宿主要求输出可发布的角色/场景资产包。
+When CREATION.md is present, read it first along with the [Omni AI host contract](references/wanwu-app.md). Produce the publishable character/scene package requested by the host.

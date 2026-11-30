@@ -1,6 +1,13 @@
 interface:
+  translations:
+    zh:
+      name: "项目场景设计师"
+      description: "根据提示词创建或编辑万物 AI 项目的像素格子场景，支持带门户型、会议室与老板办公室、按人数规划工位、横长或纵深地图、模块化家具与动态道具、正对屏幕的公告/画布/Skills 看板、设备区域、成员分身与 DIY 机关。用于项目场景生成、换主题、改布局、增删道具和电脑设备外观再设计；不使用整张图片生图背景。"
+    en:
+      name: "Project Scene Designer"
+      description: "Design pixel art workspaces with furniture, team boards, device areas and interactive props."
   icon_small: "./assets/skill-icon.svg"
   icon_large: "./assets/skill-icon.svg"
   display_name: "项目场景设计师"
   short_description: "用提示词搭建像素格子项目，支持正面实时看板、成员分身与可扩展互动道具"
-  default_prompt: "使用 $office-space-designer 根据我的提示词创建或编辑像素格子项目，保留真实设备、成员和正对屏幕的公告、画布、Skills 看板。"
+  default_prompt: "Use $office-space-designer to create or edit a tile-based project from my brief. Preserve real devices, members and the front-facing announcement, canvas and Skills boards."

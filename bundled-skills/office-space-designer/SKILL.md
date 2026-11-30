@@ -1,98 +1,88 @@
 ---
 name: office-space-designer
-description: 根据提示词创建或编辑万物 AI 项目的像素格子场景，支持带门户型、会议室与老板办公室、按人数规划工位、横长或纵深地图、模块化家具与动态道具、正对屏幕的公告/画布/Skills 看板、设备区域、成员分身与 DIY 机关。用于项目场景生成、换主题、改布局、增删道具和电脑设备外观再设计；不使用整张图片生图背景。
+description: Create or edit editable tile-based Omni AI project spaces, floor plans with doors, meeting and executive rooms, workstation capacity, furniture, animated props, front-facing announcement/canvas/Skills boards, device appearances, member clones and interactive mechanisms. Use for scene generation, theming, layout edits and individual props.
 ---
 
-# 项目场景设计师
+# Project space designer
 
-用户看到的空间一律称为“项目”，其中的人称为“成员”。技能 ID、office.json、officeAsset 等技术字段为兼容旧存档保留。遵循 [万物 AI 宿主契约](references/wanwu-app.md)；如果有 CREATION.md，先读当前任务输出路径和运行契约。
+For Chinese-facing content call the space “项目” and the people “成员”. Retain technical names such as office.json and officeAsset for saved-data compatibility. Follow the [host contract](references/wanwu-app.md). If CREATION.md is present, read its output paths and runtime contract first.
 
-## 用格子搭建项目
+## Build an editable space
 
-默认采用清楚、有生活细节的像素游戏美术；用户主动 DIY 或指定风格时先读 [DIY 美术自由度](references/creative-direction.md)，优先实现用户方向，不强制像素。默认像素分支使用：正交格子地砖、阶梯状像素轮廓、平涂色块、简洁阴影。家具必须有可辨认的顶部与侧面厚度：桌面桌沿和桌腿、显示器机身侧面、沙发坐垫与扶手、书柜层板；墙体和地台也要表现厚度。用色块明暗、边缘高光与阶梯状接触阴影建立小模型般的体积感，避免纸片一样扁平。信息面板始终正面显示，只给边框加厚度与投影。不要调用 image2.5 或其他图片生成工具画整张场景；不要将参考图片直接铺成背景。
+Default to legible, lived-in pixel-game artwork. For explicit DIY or a requested visual style, read [creative direction](references/creative-direction.md) and follow the user's reference. Standard pixel art uses orthogonal tiles, stepped contours, flat colors and simple shadows. Give objects visible top and side thickness: desk edges and legs, monitor housings, sofa cushions and arms, shelves, walls and platforms. Use value changes, highlights and stepped contact shadows. Keep information panels front-facing, giving only their frames thickness and shadows. Do not generate the entire scene with image2.5 or another image generator, or use a reference image as the background.
 
-格子是布局和碰撞单位，不限制图形轮廓。DIY 支持独立墙面/地面 SVG、平滑描边以及带语义和坐点的原创家具 SVG；这些能力让美术方向真正改变，不只是给同一套家具换色。读 [格子与模块](references/map-art-and-regions.md)。以 `assets/pixel-project.json` 为起点，根据用户提示词改变配色、家具组合、位置、休闲区和装饰。森林图书馆、太空基地、海边小屋应有不同的视觉结果，不能只改名称。参考图片仅用于提取主题、色彩和布局意图。
+Grid cells control layout and collisions. DIY art can use separate wall and floor SVGs, smooth outlines and original furniture SVGs with semantic kinds and seat anchors. Change actual silhouettes and materials to match the visual direction. Read [grid and modules](references/map-art-and-regions.md). Start with `assets/pixel-project.json`, adjusting furniture, placement, palette, leisure areas and decoration. A forest library, a space station and a beach cottage should look distinct. Use references for theme, color and layout intent.
 
-输出可编辑的 office.json，宿主根据模块数据生成 background.svg。独立创作时可运行：
+Output editable office.json. The host renders background.svg from modules. Standalone commands:
 
 ```sh
 node <skill>/scripts/render-project-scene.mjs output/office.json output/background.svg
 node <skill>/scripts/validate-office.mjs output/office.json
 ```
 
-修改现有项目时保留模块 ID、项目数据、所有设备与成员身份。旧生图场景改为格子主题时保留原始文件供恢复，不改账号、设备、会话数据库。宿主对旧资产显示格子回退场景，不删除旧素材。
+When editing, preserve module IDs, project data and device/member identities. Keep original legacy image scenes recoverable during conversion. The host displays a grid fallback without deleting the old art. Leave account, device and session databases intact.
 
-## 局部替换，保持布局
+## Local replacement
 
-CREATION.md 标明 LOCAL REPLACEMENT MODE 时，先读取 output/office.json、PREVIOUS_OFFICE.json 和 EXISTING_FURNITURE.json，按用户描述找到**具体物件的原 ID**。这既支持换地板、墙面，也支持只把某一块门牌、灯具或道具换成新造型；不是全场换色，也不是同类物件全部替换。对指定物件就地重绘 svg，必要时改 name/color；保留 ID、kind、坐标、尺寸、assetId、seats、physics、behavior、trigger、animations 及 data-part 锚点。参考图片只指导被指定的部分，不据此重做全场。
+For LOCAL REPLACEMENT MODE in CREATION.md, read output/office.json, PREVIOUS_OFFICE.json and EXISTING_FURNITURE.json. Identify each requested object's **existing ID**. Redraw only the specified floor, wall, sign, light or prop. Edit its svg in place and change name/color if necessary. Preserve ID, kind, position, dimensions, assetId, seats, physics, behavior, trigger, animations and data-part anchors. Use references only for the requested region.
 
-同时保存 output/office.json 和 output/replacement-targets.json，例如只换数据室门牌：
+Save both output/office.json and output/replacement-targets.json. For a single data-room plaque, for example:
+
 ```json
 {"version":1,"moduleIds":["原数据室门牌ID"],"roomIds":[],"surfaces":[]}
 ```
-moduleIds 只能填写原场景中明确被要求替换的物件 ID；roomIds 用于指定房间/门的材质；surfaces 可选 floor、walls、boards.announcement、boards.canvas、boards.skills，或仅在明确要求全局配色时使用 theme。数组不能缺失，至少一个目标实际发生修改。只换一块门牌时，roomIds 和 surfaces 必须为空；不要扩大范围来通过校验。只换地板时改实际生效的 appearance.floorSvg（存在时），独立地毯不变。只换地毯则用该地毯 moduleId，不要改整个地板。SVG 不应删除原动画绑定的部件。
 
-地图比例、房间和门洞、看板范围、设备预留点，以及所有物件的位置、大小、数量和互动能力保持不变，不运行重新规划/布局工具。宿主按目标范围锁定几何，将差异应用到最新布局，用户在等待时移动的家具不会被移回。非目标数据保持逐项不变；生成后校验并对比原稿，确认只改变目标外观。需要改变户型或物件大小时，使用“重新设计布局”；修改行为逻辑使用道具编辑。
+All arrays are required and at least one target must actually change. moduleIds names explicitly selected existing objects. roomIds selects room/door materials. surfaces accepts floor, walls, boards.announcement, boards.canvas and boards.skills. Use theme only for an explicitly global palette change. For one plaque leave roomIds/surfaces empty. For flooring change the effective appearance.floorSvg when present, preserving separate rugs. For a rug use its moduleId. Preserve animated SVG parts. Never expand scope to pass validation.
 
-兼容旧任务的 STYLE-ONLY EDIT MODE：只修改明确要求的材质、颜色与 SVG 外观，仍锁定全部几何和互动，不要求新范围文件。不要把旧任务变成全场重设计。
+Lock scale, rooms, doors, board bounds, reserved workstations and every object's position, size, count and interactions. Avoid replanning tools. The host applies the scoped difference to the latest layout, preserving furniture moved during generation. Compare against the master for unrelated changes. Use layout redesign for geometry or size, and prop editing for behavior. For legacy STYLE-ONLY EDIT MODE change only the specified material, color and SVG appearance with geometry and interactions locked. It needs no new targets file.
 
-## 按提示词设计户型
+## Floor plan and scale
 
-人数、房间、玻璃或木质隔墙、门、横长或纵深等要求，先读 [户型与容量](references/floor-plans.md)。根据宿主已准备的户型母版继续设计，使用 floorPlan 房间与门洞数据，并校验入口到每间房和工位的路线。每间必须留门；30 人就预留至少 30 个互不重叠、可到达的工位。用户说“每间两台电脑”时逐间设置 workstations:2，并在各房内布置两个完整工位及通路，不能拿公共工位凑总数。不能只画隔墙图案或在文字里承诺容量。房间名称、墙门材质、大小差异都需落实到数据。
+For capacity, rooms, glass/wood partitions, doors and wide/deep plans, read [floor plans](references/floor-plans.md). Extend the host-prepared master with real floorPlan rooms and door openings. Verify routes from entrance to each room and station. Reserve at least 30 accessible, nonoverlapping positions for a 30-person brief. For two computers per room, specify workstations:2 per room and fit two full stations and circulation inside each. Record room names, wall and door materials and actual size differences in the data.
 
-新建场景默认 50×32 格，这是起点而非目标密度。根据实际工位、家具与可读性选大小；“太空、紧凑一点、提高空间利用率”优先收紧布局与空地，不机械地缩小所有物件；“保持/保存缩放比例”保留当前显示比例和物件尺寸。具体比例未给出时主动设计合适大小，不要求用户填写百分比；给出百分比时明确参照，并按实际首屏检查，避免把人和电脑缩得认不出来。只换配色、地板或局部材质时保留布局。详细决策与截图检查读 [比例、密度和材质](references/spatial-design.md)。
+New scenes start at 50×32 cells. Choose density for workstation count, fittings and legibility. For “太空、紧凑一点、提高空间利用率” tighten layout and wasted space. For “保持/保存缩放比例” retain scale and object size. Choose suitable dimensions without requiring a percentage. If supplied, identify its reference and check at the actual initial viewport. Preserve layout for color or local material edits. See [scale and materials](references/spatial-design.md).
 
-外围墙可以接到场景边缘；门通向内部走廊，墙体厚度和装饰也必须留在可见地面内。房间名称是元数据，不自动悬浮显示。用户明确要求门牌、名牌、标识牌时，生成独立可摆放的 custom 道具，设计牌体与字面，使用安全 SVG text/tspan；不能用旁白或房间标题代替。房间可在布局编辑中整体移动，墙门、完整位于房内的陈设和工位随之移动。
+The perimeter may reach the scene edge. Doors open into interior corridors, and thickness and decoration stay on visible ground. Room names are metadata. For requested plaques or signs, create a movable custom prop with a designed body and escaped SVG text/tspan. Rooms can be moved as units with their walls, doors, fully enclosed fittings and workstations. For a rug, carpeting or better floor texture, read [textiles](references/textiles.md). Distinguish separate rugs from whole flooring. Make edging and material detail visible at normal zoom.
 
-换地毯、铺毯或改善地面质感时，读 [地毯与织物材质](references/textiles.md)。先区分独立地毯和整片地面；材质细节、收边、色彩层次要在正常缩放的预览中可见，不能仅靠改成灰色表达“高端”。
+## Computer appearance
 
-## 电脑设备外观再设计
+For ordinary session requests to redesign one device, first use wanwu-skills-sync references/device-workflow.md to find the device and prepare the job. The execution computer may differ from the target.
 
-普通会话里要求修改某台设备外观时，先用 wanwu-skills-sync 的 references/device-workflow.md 定位目标并准备创作，不要当作独立道具或整个办公室生成。执行设计的电脑与被修改外观的电脑可以不同。
+In DEVICE APPEARANCE mode, read [device appearances](references/device-appearance.md) and output only `output/device.json` and `output/device.svg`. A device or clone can be a standing digital worker. Expand art or animation bounds as needed. Add a separate outline list icon only on request. A desk is optional: consider a UFO, cloud, bouncing ball or robotic arm. Static is the default. For requested motion use schemaVersion:2 animations.idle / animations.working controlled tracks for scrolling text, bouncing figures, floating and work-state changes. Use existing artwork as the editable master. Preserve the actual device's identity, name, sessions, placement and hardware. The host previews changes, shares them on application and can restore the default.
 
-当 CREATION.md 指定 DEVICE APPEARANCE 模式时，读 [设备外观](references/device-appearance.md)，只输出 `output/device.json` 和 `output/device.svg`。设备或分身可设计成站立的数字员工；按需扩展画幅和动画范围，仅在明确要求时绘制独立线稿列表图标。设计完整的设备造型，不强制带桌子：浮空 UFO、筋斗云、弹跳皮球上的电脑、机械臂都可以。默认静止；用户要求动态时使用 schemaVersion:2 的 animations.idle / animations.working 受控关键帧，支持屏幕文字滚动、公仔跳跃、浮空摆动及办公状态切换。按提示词保留造型与主题细节。已有设备素材是可编辑母版；这是项目内视觉外观，不添加真实设备，不改变设备身份、名字、会话、位置或硬件配置。生成后由宿主预览，用户应用后实时共享，可恢复默认。
+## Single props
 
-## 单件道具创作
+SINGLE PROP mode produces only `output/prop.json` and `output/prop.svg`. Read SCENE_CONTEXT.json for scale and palette, and design a recognizable object from the user's prompt and references.
 
-当 CREATION.md 指定 SINGLE PROP 模式时，只输出 `output/prop.json` 与 `output/prop.svg`，不输出整张项目。先读 SCENE_CONTEXT.json 的配色与家具尺度，结合提示词和参考图设计一件可辨认的家具或装饰。
+Example manifest: `{"schemaVersion":1,"kind":"prop","name":"道具名","art":"prop.svg","width":4,"height":3,"walkThrough":false}`. Width and height are integers from 1 to 12. Flat rugs can set walkThrough true. Use a transparent background, default front-facing pixel contours, or the user's DIY style with smooth curves, linework or paper shapes. Match footprint, seats and contact points. Use reference shapes and colors without embedding the original or generating a full scene image.
 
-prop.json 使用 `{"schemaVersion":1,"kind":"prop","name":"道具名","art":"prop.svg","width":4,"height":3,"walkThrough":false}`。width / height 为 1–12 的整数格；地毯等平面装饰可设置 walkThrough 为 true。SVG 使用透明背景；默认正面像素轮廓，DIY 按用户的风格绘制，可用平滑曲线、线描或纸艺等造型，保持占地、坐点和接触位置一致；参考图只提取造型与配色，不嵌入原图，不调用整图生图。
+Use a numeric SVG viewBox and inline svg/g/path/rect/circle/ellipse/line/polyline/polygon/defs/clipPath/title/desc elements. Set colors on shapes. No authored style attributes/tags, scripts, SMIL, external links or images. Explicitly requested lettering on plaques or signs can use escaped text/tspan and system fonts.
 
-SVG 须有数字 viewBox；仅允许 svg / g / path / rect / circle / ellipse / line / polyline / polygon / defs / clipPath / title / desc。每个形状直接设置颜色；禁止自写 style、脚本、SMIL 动画、外链和图片。用户明确要求门牌、名牌等有文字的道具时可使用 text/tspan，文字转义，字体使用系统字体；文字属于这个道具而不是背景标签。**道具支持真正的持续动画**：将动态部位画成 `g[data-part]`，在 prop.json 写入 `animations`，由宿主播放；水波、喷泉、旋转、闪烁等需求必须读 [局部循环动画](references/prop-animation.md)，不能用静态纹理替代或声称不支持动画。运行 `node <skill>/scripts/validate-prop.mjs output/prop.json`。可坐的沙发、椅子和长凳必须在 prop.json 添加 `seats:[{"x":50,"y":68}]`，坐点是道具边界内的百分比（5–95），落在坐垫表面，表示角色臀部落点；最多 8 个。用户要求“长椅可坐 3 人”，必须绘制三个座位并输出 3 个坐点（例如 x=20、50、80），各有独立占用状态。用户要求可踢的球，必须输出 `physics:{"kind":"kick","distance":4,"duration":700}`，宿主执行减速滚动、边界和家具碰撞。保留这些字段到项目模块，不可以只在描述承诺能力。不可坐道具用 `seats:[]`。不能仅在文字里声称可坐。宿主负责预览、磁吸摆放、复制、碰撞、坐下与实时共享；完成素材不等于已摆放。交互创作界面由用户应用；@Bot 用户明确要求放入当前项目时，使用万物同步助手 scene 流程直接预览和应用，不重复确认。仅要求存背包时只保存。
+- For persistent animation group moving parts under `g[data-part]` and declare `animations` in prop.json. Read [local animation](references/prop-animation.md) for waves, fountains, rotations, flickers and similar motion. Run `node <skill>/scripts/validate-prop.mjs output/prop.json`.
+- For seats add `seats:[{"x":50,"y":68}]` at actual cushion/hip locations, 5–95 percent in each dimension, up to eight. For “长椅可坐 3 人” draw three seats with three distinct anchors (e.g. x=20,50,80) and independent occupancy. Use `seats:[]` for non-seating props.
+- For kickable balls add `physics:{"kind":"kick","distance":4,"duration":700}`. The host handles friction, rolling and collisions. Preserve these fields in the placed module. The host also manages previews, snap, duplication, seating and shared placement. Interactive creation requires application by the user. When a project @Bot request explicitly asks to place the prop, preview and apply using the sync skill's scene workflow without asking twice. For a backpack-only request, save only.
+- For fireworks, confetti or lights, include a real click trigger such as `trigger:{"event":"click","effect":"fireworks","radius":3,"cooldown":8000,"duration":4000,"colors":["#efba55","#b491e1","#72bca6"]}`. Effects are fireworks/confetti/glow, radius 1–5 cells, duration 1000–6000ms, cooldown at least duration and at most 60000ms, and 1–4 six-digit hex colors. The host checks proximity and that the member has stopped, shares cooldown and plays a synchronized timestamp/seed. Keep static art in the SVG. Persistent `animations` and click `trigger` may coexist without executable code. Interactive generation saves to the project backpack. Members can place repeated copies and save the layout. @Bot follows the requested placement or storage.
+- For roaming, flying, pathfinding, low-battery return and dropped items, read [autonomous props](references/prop-behavior.md). Use `behavior.movement` with optional `behavior.trail.onTouch` / `onTimer`. Set `emotion:"pranked"` for temporary reactions. The host handles movement, return, one-time shared effects and emotions. Preserve full static SVG fallback. Read SCENE_CONTEXT.json.navigation and run check-prop-behavior.mjs to check stops, reachable routes, first drop and return. Configure the actual emotion, not just a floating “被整了” label. Side-facing art declares facing for host orientation.
+- For existing scenes preserve every custom module's id, svg, assetId, seats, physics, trigger, animations, behavior and walkThrough. User placements may be fractional. Modify requested modules only. Replanning must arrange already placed furniture from EXISTING_FURNITURE.json and PREVIOUS_OFFICE.json. Group sofas/rugs/tables, reuse appropriate desks/shelves in offices, distribute plants, and place pools and fireworks in reachable shared areas. Avoid a single row or pile along the bottom. Leave unplaced backpack items stored. Preserve positions for material-only changes.
 
-烟花桶、彩纸筒、发光灯支持真正的点击触发。在 prop.json 写入 `trigger:{"event":"click","effect":"fireworks","radius":3,"cooldown":8000,"duration":4000,"colors":["#efba55","#b491e1","#72bca6"]}`。effect 仅支持 fireworks / confetti / glow；范围 1–5 格，持续 1000–6000 毫秒，冷却不少于持续时间且不超过 60000 毫秒，颜色 1–4 个六位十六进制。用户明确要求放烟花等行为时必须输出对应 trigger；不可只画静态桶。宿主检查角色走近且停下，服务端统一冷却，所有项目成员播放同一时刻与随机种子的效果。素材 SVG 保存静态造型；持续动画由 `animations` 关键帧驱动，点击效果由 `trigger` 驱动，二者可以共存，严禁添加任意代码或脚本。交互创作界面生成完成自动进入当前项目道具背包，不自动改变布局；@Bot 按用户要求选择摆放或只保存；背包可重复取出，用户直接拖动，最终统一保存。
+## Front-facing boards
 
-自主巡游、飞行、地面寻路、低电返航充电，以及沿路留下物品供人物碰触时，读 [自主道具与路过互动](references/prop-behavior.md)。使用 `behavior.movement` 和可选 `behavior.trail.onTouch` / `onTimer` 组合接触或倒计时效果；被整、炸懵、哭哭的临时反应用 `emotion:"pranked"`；宿主提供运动、返程、单次共享结算与临时表情。SVG 保留完整静态回退，不能仅靠局部动画冒充世界运动。读取 SCENE_CONTEXT.json.navigation 并运行 check-prop-behavior.mjs 检查预计停靠点、可达路线、首个投放和返航；角色表情必须配置 emotion，不能只显示“被整了”的浮字。地面侧面造型声明 facing，移动时由宿主转向。
+For upper walls, panel backgrounds/frames or seasonal themes, read [board appearances](references/board-appearance.md). Use separate wallSvg and boards layers. Preserve board positions, real content and buttons. Keep upper-wall decoration off the lower floor.
 
-编辑已有项目时保留 modules 中所有 custom 道具的 id、svg、assetId、seats、physics、trigger、animations、behavior 和 walkThrough。用户手动摆放的位置可为小数格，不要重置。只修改请求涉及的模块，不能丢弃已有道具。生成新户型时要同时布置这些存量家具：读取 EXISTING_FURNITURE.json 和 PREVIOUS_OFFICE.json，沙发/地毯/茶几成组，会议室与办公室优先复用合适的桌椅和书架，绿植分散到房间与工位附近，烟花、泳池等放在可到达的公共活动区。不能把全部旧道具挤在地图底部或一条横排；不能自动取出背包中尚未摆放的道具。只换配色或材质时保留原摆放。
+Provide all three announcement, canvas and Skills boards as screen-parallel rectangles without skew, rotation or perspective. In standard scenes each is at least 18% wide and 16% high within the top 32% wall region. With floorPlan the wall is 9 rows, boards at least 6 cells high without overlap. Host HTML supplies real titles, announcement summaries, canvas/skill previews and edit/expand actions. Render text via React or textContent, clip overflow and respect actual sync capabilities.
 
-## 正面、可读的三块看板
+Default to aligned tops at y=5.5%, height=24.5% and bottoms at 30%. This leaves floor and device space. Skills shows three columns by two visible rows and scrolls for more. Keep titles and add controls fixed, labels below icons limited to two lines. Provide sufficient height even in custom scenes.
 
-三个区域固定不等于样式固定。用户想设计上方墙面、面板背景/边框或春节、圣诞等主题时，读 [上方墙面与看板外观](references/board-appearance.md)，使用独立的 wallSvg 和 boards 外观层实现；不移动区域，不替换真实内容或按钮，不把装饰堆进下方地面。
+## Devices, members and extensions
 
-公告、画布、Skills 三块看板不可缺失。它们是屏幕平行的矩形，不使用旋转、斜切、透视、倾斜纸条。普通场景每块至少宽 18%、高 16%，放在上方 32% 墙面内；有 floorPlan 时墙固定 9 行、板高至少 6 格，不重叠。不要把真实文字烘焙进底图；宿主 HTML 显示标题、公告摘要、画布/技能预览，点击可编辑或展开。文字由 React 或 textContent 输出，长内容裁切。画布与 Skills 的功能状态以宿主当前能力为准，不能伪造已同步内容。
+Use real bound devices from the host. Reserve nonoverlapping accessible workstations for the requested capacity without inventing devices or locking manual placement. Users may freely overlap items, use walls or doorways and save. Seek free space for new devices and backpack props, but permit insertion and manual repositioning when crowded. Existing overlap must not block additions. Preserve stable IDs. Keep expressions readable and different body proportions natural. Reference character frames around 100–130 world units and desks 180–210.
 
-默认沿用模板中 y=5.5%、height=24.5% 的加高看板，底边保持 30%，给地面和设备保留空间。三板顶边齐平，Skills 内展示三列、两行图标，更多技能在板内向下滚动；不要只截取前六项。标题与添加入口固定，技能名显示在图标下方、最多两行。自定义场景也要留够两行内容的高度，不能用缩小图标来塞满看板。
+Sort depth by foot Y. The character player controls local animation. The host moves, navigates and seats. Cancel old paths and callbacks on task changes. Work clones use separate IDs/seeds, colored foot rings and numbers. Real sessions drive their states. On completion they celebrate and disappear in smoke while the original remains. Sitting/play and continuous celebration are separate from work.
 
-## 设备、成员与动作
+Group devices, leisure and activity by purpose. Do not add an individual chair at every computer or place every mechanism at once. Retain sofa seating, wall/tree avoidance, springs, flying carpets, slides and fireworks. See [prop interactions](references/playground-props.md) and [runtime contract](references/runtime-contract.md). A new module kind needs rendering, validation, collision and interaction support. Controlled animation is not a full physics engine. Store unplaced player props, migrate old layouts once, retain localStorage, devices, boards and existing content.
 
-设备由宿主根据真实绑定列表添加，不画死在场景里。生成母版时按人数留出足够、不重叠且可到达的工位；预留点不是虚假设备，也不锁定用户摆放。用户手动布局可自由重叠、贴墙或占用门口，不因碰撞阻止保存。新增设备和背包道具优先寻找空位，没有空位也可添加后自行移动；已有重叠不阻止继续添加。保留稳定 ID。主视觉中成员可辨认表情和动作，保留不同体型，不统一拉伸；比例参考人物画框约 100–130 世界单位、桌宽约 180–210。
+## Verification and delivery
 
-成员与家具按脚底 Y 排深度。角色播放器只控制原地动作，宿主控制世界位移、导航和坐下。任务切换取消旧路径与回调。工作分身使用独立 ID/seed、彩色脚底标记与编号；状态由真实会话驱动，完成后庆祝、冒烟退场，本体保留。坐下玩耍与持续随机庆祝独立于工作池。
+Validate grid bounds, connected paths and the readability/orientation of all three boards. Test varying device counts, adding devices, navigation to computers/sofas, clone depth and immediate announcement updates. Check regular/narrow browser windows, distinctive generated themes, builds and relevant tests. Supply viewable pages/assets and screenshots. When syncing Claude/Codex inspect project and personal skill directories and retain extra files. The `assets/starter/` legacy demo cannot replace the Omni AI pixel-grid contract.
 
-## 整洁与自由扩展
-
-设备区＋按用途安排的休闲和活动区域，不在每台电脑旁添加独立座椅，不把所有机关同时塞进地图。保留沙发坐下、墙树避障、弹簧、飞毯、滑梯、烟花等扩展能力，按需读 [道具与机关契约](references/playground-props.md) 与 [运行契约](references/runtime-contract.md)。当前模块清单是宿主支持的起点；扩展新种类时需同步渲染、校验、碰撞和交互，不能只写一个未知 kind。
-
-受控动画机关不等于完整物理引擎。保存未摆出的玩家道具而非删除，旧布局迁移只执行一次，不清空 localStorage。电脑、公告、画布、Skills 与已有内容始终保留。
-
-## 验证与交付
-
-校验模块在格子内、可行走区域连通、三板正面可读；测试不同设备数量、添加设备、导航到电脑/沙发、分身和深度关系。修改后的公告要立即在场景上显示。用浏览器验证正常与窄窗口，检查实际生成的主题区别，运行相关构建和测试。提供可打开页面/素材和截图。
-
-同步 Claude/Codex 时检查项目及个人技能目录，保留各目录的附加文件。`assets/starter/` 是兼容旧独立演示的资源，不能用其中旧场景替代万物 AI 的 pixel-grid 契约。
-
-
-## @Bot 与画布入口
-
-@Bot 场景操作使用 wanwu-skills-sync 的 references/scene-workflow.md。支持 prop / character / office / action、只存背包、已有道具取出、自动尺寸与空位、按画布 ID/准确名字绑定入口。用户要求整理已有办公室时可用 scene-prepare --kind office --layout auto，读取母版后继续设计；保留所有已有道具的 canvasId。放不下时使用结构化 question 接口让用户选择存背包或调整布局，不能只输出文本选项，也不能把发公屏当成背包保存。
+For @Bot scene operations follow wanwu-skills-sync references/scene-workflow.md. Support prop/character/office/action, saving to backpack, retrieving existing props, automatic size and free space, and binding entries by canvas ID or exact name. For a requested rearrangement use scene-prepare --kind office --layout auto and continue from the master. Preserve existing canvasId values. If placement fails, use structured question input for backpack versus layout adjustment. A chat post does not save an item to the backpack.

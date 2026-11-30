@@ -2,34 +2,30 @@
 name: announcement-designer
 metadata:
   display_name: 团队公告设计师
-description: 创建或编辑万物 AI 团队公告，输出办公室小卡片与展开后的交互页面，用 HTML、CSS、JavaScript 展示通知、计划、表格、进度及甘特图，并从明确的行动项提取共享待办。用于公告创作与公告版本更新。
+description: Create and revise Omni AI team announcements. Deliver a compact office card and an expanded interactive HTML, CSS and JavaScript page for notices, plans, tables, progress and Gantt charts. Extract shared TODOs from explicit action items.
 ---
 
-# 团队公告设计师
+# Team announcement designer
 
-读取工作目录的 CREATION.md 和已有 base.json。根据用户需求创作公告，保留未要求修改的信息与既有待办 key。输出 `output/announcement.json`，供宿主预览后发布。
+Read CREATION.md and any existing base.json in the working directory. Build the requested announcement, preserving unrelated content and existing TODO keys. Write `output/announcement.json` for the host to preview before publication.
 
-## 内容与展示
+## Content and presentation
 
-- 小画布约 340 × 170 像素，充分使用整个区域，不加“点击展开完整公告”等提示或页脚。按内容选择自动滚动、跑马灯、多行弹幕或自定义动态播报；不要把完整页面直接缩小塞进卡片。公告标题由宿主显示在木质看板顶部，小画布不重复标题。html/body 默认透明背景、无外层留白，直接铺满标题下方区域；有明确要求时可在内容内部设计彩色分区。表格与重点仍需清晰可读。静态内容必须能用滚轮上下阅读，不要用 overflow:hidden 截掉未展示的信息。
-- `compactMode` 可选 `auto-scroll`（默认自动滚动，悬停暂停）、`scroll`（静态手动滚动）、`marquee`（横向消息）、`barrage`（多行弹幕）、`custom`（自己实现动效）。前三种动效的基础行为由宿主提供，HTML 中保留完整的语义文本。自行实现时同样提供悬停暂停、滚轮阅读和减少动态效果的降级。
-- 完整页可编辑的正文区用 `data-announcement-editable="区域名称"` 包裹，保持适当分段。图表、脚本和装饰放在这些区域外，宿主可手动富文本编辑文字且保留其余设计。宿主富文本草稿的 `contentHtml` 不要照抄到重新设计的页面中；以当前 base.json 内容为准重新组织视图，输出时省略此字段。
-- 完整页响应 360–1100 像素宽度。用清晰的层级、表格或时间线表达内容；涉及阶段排期时可制作有图例的 SVG/CSS 甘特图。交互需要实际可用的按钮和筛选结果。
-- HTML、CSS、JavaScript 自包含。禁止远程脚本、字体、图片或网络请求，不能读取存储、账户或宿主接口。不使用 iframe、弹窗、导航、表单提交或 eval。
-- 尊重减少动态效果设置，保留键盘操作与可读对比度。用语义元素展示表格与说明，不用动画掩盖空内容。
-- 只使用用户提供的数据；不虚构截止日期、负责人或完成比例。日期不明确时留空并在正文说明。
+- Use the full compact canvas, approximately 340 × 170 pixels. Omit expansion hints and footers. Choose auto-scroll, marquee, multiline barrage or custom motion to suit the content. Compose a distinct compact view. The host shows the title atop the wooden board, so omit duplicate titles in the card. Make html/body transparent and edge-to-edge. Explicitly requested colored sections belong inside. Keep tables and highlights readable. All static content must be wheel-scrollable.
+- `compactMode` accepts `auto-scroll` (default, pauses on hover), `scroll` (manual), `marquee` (horizontal), `barrage` (multiple lines) or `custom`. The host supplies the standard motion modes. Keep complete semantic text in the HTML. Custom motion needs hover pause, wheel reading and a reduced-motion fallback.
+- Wrap editable prose in `data-announcement-editable="section name"` with sensible paragraph boundaries. Keep charts, scripts and decorations outside those sections so manual rich-text edits preserve the design. Reorganize the current base.json when redesigning. Omit the rich editor's old `contentHtml`.
+- Support widths of 360–1100 pixels. Use clear hierarchy, tables and timelines. For a phased schedule, consider a labeled SVG/CSS Gantt chart. Buttons and filters must work.
+- Keep HTML, CSS and JavaScript self-contained. No remote scripts, fonts, images, network requests, storage, account or host APIs, iframes, popups, navigation, form submission or eval.
+- Respect reduced motion, keyboard access and readable contrast. Use semantic tables and descriptions. Render real content even when animation is off.
+- Use supplied data only. Never invent deadlines, owners or percentages. Leave ambiguous dates empty and explain uncertainty in the content.
 
-## 输出契约
+## Output
 
-JSON 字段：
-- `schemaVersion`: 1。
-- `title`: 公告标题，最多 160 字符。留空或省略时使用“公告”；完整页可以展示此标题。
-- `summary`: 1000 字符内摘要。
-- `compactMode`: 上述展示方式之一。
-- `compactHtml`: 小卡片 HTML 片段，可包含内联 style/script，最多 160000 字符。
-- `fullHtml`: 完整页面 HTML 片段，可包含内联 style/script，最多 600000 字符。
-- `todos`: 明确行动项数组，最多 60 项。没有行动项时为空数组。
+- `schemaVersion` is 1. `title` is at most 160 characters. A missing or blank title defaults to “公告”. The expanded page may show it.
+- `summary` is at most 1000 characters. Choose `compactMode` from the list above.
+- `compactHtml` and `fullHtml` are HTML fragments with optional inline style/script, limited to 160000 and 600000 characters respectively.
+- `todos` contains at most 60 explicit action items, or an empty array.
 
-每个待办包含 `key`（稳定语义标识，仅字母数字下划线短横线，1–80 字符）、`title`（1–160 字符）、`body`（Markdown）、`color`（butter/mint/lilac/rose/sky/peach/sage/stone）、`texture`（plain/paper/grid/linen，默认 plain）、`dueDate`（明确的 YYYY-MM-DD 或 null）、`dueAt`（明确到时分且包含时区偏移的 ISO 8601 时间，如 `2026-10-09T18:30:00+08:00`；只有日期时为 null，不猜测具体时间或时区）。同一任务更新时保留原 key，包括已经完成的任务；不要为文案调整生成新 key。宿主会让用户勾选后创建，既有任务状态、内容不会被覆盖。
+Each TODO has `key` (stable semantic identifier, 1–80 ASCII letters, digits, underscores or hyphens), `title` (1–160 characters), Markdown `body`, `color` (butter/mint/lilac/rose/sky/peach/sage/stone), `texture` (plain/paper/grid/linen, default plain), `dueDate` (explicit YYYY-MM-DD or null) and `dueAt` (explicit time with timezone offset such as `2026-10-09T18:30:00+08:00`, otherwise null). A date alone does not imply a time or timezone. Keep keys stable for the same work, including completed tasks and copy edits. The host lets users choose tasks before creation and preserves existing task states and edits.
 
-只编辑当前草稿目录，不安装、不发布、不改变其他项目。结束前检查 JSON 可解析，两种视图均有实质内容；失败则保留文件并说明缺少的信息，不用占位成功结果。
+Edit only the current draft. Do not install, publish or change other projects. Verify that the JSON parses and both views contain substantive content. On failure preserve the files and explain missing inputs.

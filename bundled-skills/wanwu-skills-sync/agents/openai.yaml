@@ -11,4 +11,4 @@ interface:
   icon_small: "./assets/skill-icon.svg"
   icon_large: "./assets/skill-icon.svg"
   brand_color: "#578B7A"
-  default_prompt: "使用 $wanwu-skills-sync，按需取得项目与权限，完成我指定的万物操作。"
+  default_prompt: "Use $wanwu-skills-sync to perform the requested Omni AI operation with the current project and permissions."

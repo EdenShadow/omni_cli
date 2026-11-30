@@ -11,4 +11,4 @@ interface:
   icon_small: "./assets/skill-icon.svg"
   icon_large: "./assets/skill-icon.svg"
   brand_color: "#426B56"
-  default_prompt: "使用 $wanwu-canvas 按我指定的画布 ID 读取信息或修改画布；需要新建时接入数据保存并设计合适的封面。"
+  default_prompt: "Use $wanwu-canvas to read or edit the specified canvas by ID. If a new canvas is requested, provide persistent data and an appropriate cover."

@@ -1,0 +1,8 @@
+interface:
+  translations:
+    zh:
+      name: "团队公告设计师"
+      description: "创建或编辑万物 AI 团队公告，输出办公室小卡片与展开后的交互页面，用 HTML、CSS、JavaScript 展示通知、计划、表格、进度及甘特图，并从明确的行动项提取共享待办。用于公告创作与公告版本更新。"
+    en:
+      name: "Team Announcement Designer"
+      description: "Create team announcements with interactive layouts, progress updates and shared to-do items."
