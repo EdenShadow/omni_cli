@@ -157,8 +157,9 @@ test('wait timeout exits with code 2 without cancelling or sending anything',asy
 test('watch stops when the local account changes instead of continuing with stale credentials',async t=>{
   const state=stateFor(t),project=randomUUID();let requests=0;
   const server=http.createServer((req,res)=>{
-    requests++;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({messages:[],hasMore:false}));
+    requests++;
     state.store.token='changed-test-token';state.save();
+    res.setHeader('Content-Type','application/json');res.end(JSON.stringify({messages:[],hasMore:false}));
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
   state.store.endpoint=`http://127.0.0.1:${server.address().port}`;state.save();
