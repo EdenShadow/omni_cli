@@ -140,7 +140,7 @@
     "desktop/workbench.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
     "desktop/bridge.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
-    "shared/providers.mjs": "65854c35ed2695a3655695c9239fcdffc089e8dc",
+    "shared/providers.mjs": "89547f3ee51acfd3f72d56705c68f5d2944858bb",
     "desktop/acp-adapter.mjs": "4326554366cd1f46daf69cd76ebfd5400f54033d",
     "desktop/antigravity-adapter.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
     "shared/work-transcript.mjs": "f149b64f0de42d9f572ce126a8c3acf1f64fe177",
