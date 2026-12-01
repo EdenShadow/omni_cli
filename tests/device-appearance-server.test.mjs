@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {randomUUID} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {RuntimeBridge} from '../lib/desktop/bridge.mjs';
@@ -27,5 +27,47 @@ test('headless CLI ordinary session redesigns a separate device and shares it wi
   for(const s of [desktop,web])assert.equal(s.devices.find(d=>d.id===target).appearance.assetId,result.assetId);
   assert.deepEqual(desktop.sessions,before.sessions);assert.deepEqual(desktop.project,before.project);
   assert.equal((await cli('scene-context')).devices.find(d=>d.id===target).appearanceAssetId,result.assetId);
+ }finally{await f.close();}
+});
+
+test('manual Antigravity turns resolve their own scope to preview and apply an existing device design', {skip:!process.env.OMNI_WANWU_SOURCE,timeout:60000}, async()=>{
+ const {fixture,enqueue,until}=await import(pathToFileURL(path.join(process.env.OMNI_WANWU_SOURCE,'tests/helpers/scene-assistant-fixture.mjs')));
+ const f=await fixture({Bridge:RuntimeBridge,Exchange:SkillExchange,provider:'antigravity'});
+ try{
+  const d=f.devices[0],target=f.devices[1].bound.device.id;
+  const env={...process.env,WANWU_CONTEXT_FILE:'',WANWU_RUNTIME_DIR:path.join(d.dataDir,'runtime')};
+  const call=async(scope,...args)=>JSON.parse((await promisify(execFile)(process.execPath,[sync,'--scope',scope,...args],{env})).stdout);
+  async function send(text){
+   const count=d.runs.length;
+   const id=await enqueue(f,d,text);
+   await until(()=>d.runs.length>count);
+   const scope=d.runs[count].prompt.match(/^<wanwu scope="([^"]+)"/m)?.[1];
+   assert.equal(scope,id);
+   return scope;
+  }
+  const first=await send('预览另一台电脑的外观');
+  const request=randomUUID(),args=['--request',request,'--workspace',path.join(f.dir,request)];
+  await call(first,'scene-prepare',...args,'--kind','device','--device',target,'--text','Floating workstation');
+  const manifestFile=path.join(f.dir,request,'output','device.json');
+  const manifest=JSON.parse(readFileSync(manifestFile,'utf8'));
+  writeFileSync(manifestFile,JSON.stringify({...manifest,name:'Gemini workstation'}));
+  await call(first,'scene-preview',...args);
+  d.finish();
+  await until(()=>!d.b.busy.has(first));
+
+  const second=await send('把刚才的设计应用上去');
+  await assert.rejects(call(first,'scene-apply',...args),/expired/);
+  const applied=await call(second,'scene-apply',...args);
+  assert.equal(applied.status,'applied');assert.equal(applied.deviceId,target);
+  const peer=await f.call('/projects/'+f.project.id+'/snapshot',f.other.token);
+  const appearance=peer.devices.find(v=>v.id===target).appearance;
+  assert.equal(appearance.assetId,applied.assetId);assert.equal(appearance.name,'Gemini workstation');
+  assert.equal(peer.devices.find(v=>v.id===d.bound.device.id).appearance,null);
+
+  // Keep ownership of the executing device while removing both ways to edit the target.
+  f.app.db.prepare('UPDATE devices SET user_id=? WHERE id=?').run(f.other.user.id,target);
+  f.app.db.prepare('UPDATE projects SET owner_id=? WHERE id=?').run(f.other.user.id,f.project.id);
+  const fresh=randomUUID();
+  await assert.rejects(call(second,'scene-prepare','--request',fresh,'--workspace',path.join(f.dir,fresh),'--kind','device','--device',target,'--text','Change appearance'),/Only the project owner or device owner/);
  }finally{await f.close();}
 });

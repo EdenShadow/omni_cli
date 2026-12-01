@@ -134,5 +134,8 @@
     "yauzl",
     "yazl",
     "zod"
-  ]
+  ],
+  "moduleCommits": {
+    "desktop/workbench.mjs": "61fedd3649105d44bcf98c576608ea5ec334c424"
+  }
 }
