@@ -136,10 +136,11 @@
     "zod"
   ],
   "moduleCommits": {
-    "desktop/workbench.mjs": "65854c35ed2695a3655695c9239fcdffc089e8dc",
+    "desktop/workbench.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
+    "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
     "desktop/bridge.mjs": "f149b64f0de42d9f572ce126a8c3acf1f64fe177",
     "shared/providers.mjs": "65854c35ed2695a3655695c9239fcdffc089e8dc",
-    "desktop/acp-adapter.mjs": "f149b64f0de42d9f572ce126a8c3acf1f64fe177",
+    "desktop/acp-adapter.mjs": "4326554366cd1f46daf69cd76ebfd5400f54033d",
     "desktop/antigravity-adapter.mjs": "f149b64f0de42d9f572ce126a8c3acf1f64fe177",
     "shared/work-transcript.mjs": "f149b64f0de42d9f572ce126a8c3acf1f64fe177"
   }

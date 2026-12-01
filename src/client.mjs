@@ -1,3 +1,4 @@
+import {folderPickerAccess} from './folder-access.mjs';
 import {englishDiagnostic} from './diagnostics.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +19,7 @@ export function client(state,notify=()=>{},onUpdateRequired){
   const runtimeDirectory=privateDirectory(process.env.WANWU_RUNTIME_DIR||path.join(homedir(),'.wanwu','runtime'));
   const request=createRequest(store,fetch,{onUpdateRequired});
   const bridge=new RuntimeBridge({memberAntigravity:true,store,save,request,notify,skillsRoot,dataDir,publicDir:skillsRoot,documentsPath,runtimeDirectory});
+  bridge.folderPickerAccess=()=>folderPickerAccess(store);
   installRuntimeOrderReporting(bridge,state);
   const recover=createBindingRecovery({store,request,save,notify,isCurrent:()=>!bridge.stopped});
   bridge.recoverBinding=(force=false)=>{
