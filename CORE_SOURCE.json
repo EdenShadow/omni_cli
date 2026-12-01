@@ -5,6 +5,7 @@
     "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",
     "desktop/antigravity-adapter.mjs",
+    "desktop/antigravity-fork.mjs",
     "desktop/antigravity-proxy.mjs",
     "desktop/approval-relay.mjs",
     "desktop/approvals.mjs",
@@ -136,12 +137,13 @@
     "zod"
   ],
   "moduleCommits": {
-    "desktop/workbench.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
+    "desktop/workbench.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
-    "desktop/bridge.mjs": "f149b64f0de42d9f572ce126a8c3acf1f64fe177",
+    "desktop/bridge.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
     "shared/providers.mjs": "65854c35ed2695a3655695c9239fcdffc089e8dc",
     "desktop/acp-adapter.mjs": "4326554366cd1f46daf69cd76ebfd5400f54033d",
-    "desktop/antigravity-adapter.mjs": "f149b64f0de42d9f572ce126a8c3acf1f64fe177",
-    "shared/work-transcript.mjs": "f149b64f0de42d9f572ce126a8c3acf1f64fe177"
+    "desktop/antigravity-adapter.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
+    "shared/work-transcript.mjs": "f149b64f0de42d9f572ce126a8c3acf1f64fe177",
+    "desktop/antigravity-fork.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5"
   }
 }
