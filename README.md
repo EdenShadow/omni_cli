@@ -2,7 +2,7 @@
   <a href="https://wanwu321.com/"><img src="docs/images/omni-logo.png" width="88" height="88" alt="万物 AI Logo"></a>
 </p>
 
-完整版 0.3.37 支持设备主人在万物的 Antigravity 会话中预览和应用设备外观。后续消息可以继续使用已生成的设计。[发布说明](docs/release-0.3.37.md)
+完整版 0.3.38 默认向本项目成员开放 CLI 设备上所有已绑定终端的手动会话，包括 Antigravity。设置了设备密码时，成员需要先解锁。[发布说明](docs/release-0.3.38.md)
 
 <h1 align="center">Omni CLI · 万物命令行设备</h1>
 
@@ -67,7 +67,7 @@ CLI 可以让本机 AI 使用已授权的脚本、工具和技能；实际控制
 
 ## 内网 NAS
 
-在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.37/edenshadow-omni-cli-0.3.37.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
+在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.38/edenshadow-omni-cli-0.3.38.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
 
 ```sh
 omni login
@@ -104,7 +104,7 @@ CLI 设备运行任务时，另一台已登录的万物客户端、H5 或 WebApp
 
 - 安装 **Node.js 24 或更新版本**，确保 `node` 和 `npm` 可用。
 - 安装 Git，供下面的 GitHub 安装方式使用。
-- 安装并登录至少一个 AI 终端：Codex、Claude Code、Antigravity、Cursor 或 DeepSeek Harness。Antigravity 使用独立的 `agy` CLI，运行 `agy acp --login` 登录后，设备主人可手动发起会话。
+- 安装并登录至少一个 AI 终端：Codex、Claude Code、Antigravity、Cursor 或 DeepSeek Harness。Antigravity 使用独立的 `agy` CLI，运行 `agy acp --login` 登录后，有设备访问权限的项目成员可手动发起或继续会话。
 - 准备已有的万物账号。还没有账号时，可从[万物官网](https://wanwu321.com/)了解产品并进入客户端注册。
 
 ```sh
@@ -118,7 +118,7 @@ git --version
 ### 2. 安装 CLI
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.37
+npm install -g github:EdenShadow/omni_cli#v0.3.38
 omni setup
 ```
 
@@ -406,10 +406,10 @@ journalctl --user -u omni-cli -f
 
 ## 升级、停止和卸载
 
-先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.37` 为例；未来更新时，把标签替换为已发布的新版本：
+先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.38` 为例；未来更新时，把标签替换为已发布的新版本：
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.37
+npm install -g github:EdenShadow/omni_cli#v0.3.38
 omni --version
 omni start
 ```

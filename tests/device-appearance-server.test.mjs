@@ -6,6 +6,7 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
+import {client} from '../src/client.mjs';
 import {RuntimeBridge} from '../lib/desktop/bridge.mjs';
 import {SkillExchange} from '../lib/desktop/skills/exchange.mjs';
 const sync=fileURLToPath(new URL('../bundled-skills/wanwu-skills-sync/scripts/sync.mjs',import.meta.url));
@@ -69,5 +70,26 @@ test('manual Antigravity turns resolve their own scope to preview and apply an e
   f.app.db.prepare('UPDATE projects SET owner_id=? WHERE id=?').run(f.other.user.id,f.project.id);
   const fresh=randomUUID();
   await assert.rejects(call(second,'scene-prepare','--request',fresh,'--workspace',path.join(f.dir,fresh),'--kind','device','--device',target,'--text','Change appearance'),/Only the project owner or device owner/);
+ }finally{await f.close();}
+});
+
+test('standard CLI startup shares manual Antigravity with the initiating project member', {skip:!process.env.OMNI_WANWU_SOURCE,timeout:60000}, async()=>{
+ const {fixture,enqueue,until}=await import(pathToFileURL(path.join(process.env.OMNI_WANWU_SOURCE,'tests/helpers/scene-assistant-fixture.mjs')));
+ const createBridge=({store,dataDir,notify,save})=>{
+  const saved=process.env.WANWU_RUNTIME_DIR;
+  process.env.WANWU_RUNTIME_DIR=path.join(dataDir,'runtime');
+  try{return client({store,directory:dataDir,save},notify);}
+  finally{if(saved===undefined)delete process.env.WANWU_RUNTIME_DIR;else process.env.WANWU_RUNTIME_DIR=saved;}
+ };
+ const f=await fixture({createBridge,Exchange:SkillExchange,provider:'antigravity'});
+ try{
+  const device=f.devices[0];
+  const snapshot=await f.call('/projects/'+f.project.id+'/snapshot',f.other.token);
+  assert.equal(snapshot.devices.find(d=>d.id===device.bound.device.id).memberAntigravity,true);
+  const command=await enqueue(f,device,'检查项目设备',f.other.token);
+  await until(()=>device.runs.length===1);
+  assert.ok(device.runs[0].prompt.includes('<wanwu scope="'+command+'"'));
+  const args=['--scope',command,'scene-prepare','--request',randomUUID(),'--workspace',path.join(f.dir,'art'),'--kind','device','--device',device.bound.device.id,'--text','Change workstation'];
+  await assert.rejects(promisify(execFile)(process.execPath,[sync,...args],{env:{...process.env,WANWU_RUNTIME_DIR:device.b.runtimeDirectory,WANWU_CONTEXT_FILE:''}}),/Only the project owner or device owner/);
  }finally{await f.close();}
 });

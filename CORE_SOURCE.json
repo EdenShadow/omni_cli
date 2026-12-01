@@ -136,6 +136,8 @@
     "zod"
   ],
   "moduleCommits": {
-    "desktop/workbench.mjs": "61fedd3649105d44bcf98c576608ea5ec334c424"
+    "desktop/workbench.mjs": "65854c35ed2695a3655695c9239fcdffc089e8dc",
+    "desktop/bridge.mjs": "65854c35ed2695a3655695c9239fcdffc089e8dc",
+    "shared/providers.mjs": "65854c35ed2695a3655695c9239fcdffc089e8dc"
   }
 }

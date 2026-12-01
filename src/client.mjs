@@ -17,7 +17,7 @@ export function client(state,notify=()=>{},onUpdateRequired){
   fs.mkdirSync(documentsPath,{recursive:true,mode:0o700});
   const runtimeDirectory=privateDirectory(process.env.WANWU_RUNTIME_DIR||path.join(homedir(),'.wanwu','runtime'));
   const request=createRequest(store,fetch,{onUpdateRequired});
-  const bridge=new RuntimeBridge({store,save,request,notify,skillsRoot,dataDir,publicDir:skillsRoot,documentsPath,runtimeDirectory});
+  const bridge=new RuntimeBridge({memberAntigravity:true,store,save,request,notify,skillsRoot,dataDir,publicDir:skillsRoot,documentsPath,runtimeDirectory});
   installRuntimeOrderReporting(bridge,state);
   const recover=createBindingRecovery({store,request,save,notify,isCurrent:()=>!bridge.stopped});
   bridge.recoverBinding=(force=false)=>{
