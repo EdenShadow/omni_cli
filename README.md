@@ -2,7 +2,7 @@
   <a href="https://wanwu321.com/"><img src="docs/images/omni-logo.png" width="88" height="88" alt="万物 AI Logo"></a>
 </p>
 
-完整版 0.3.40 默认允许已获设备访问权限的项目成员在选择器中浏览这台机器上的目录。绑定时可分别设置可选目录、文件共享范围和命令审批。[发布说明](docs/release-0.3.40.md)
+完整版 0.3.41 支持在万物 AI 会话输入框发送 `/clear`，从下一条消息开始重新积累上下文。Mac 和 Linux 上具备终端复制能力的 Antigravity 设备可以从原会话创建独立副本。[发布说明](docs/release-0.3.41.md)
 
 <h1 align="center">Omni CLI · 万物命令行设备</h1>
 
@@ -67,7 +67,7 @@ CLI 可以让本机 AI 使用已授权的脚本、工具和技能；实际控制
 
 ## 内网 NAS
 
-在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.40/edenshadow-omni-cli-0.3.40.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
+在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.41/edenshadow-omni-cli-0.3.41.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
 
 ```sh
 omni login
@@ -118,7 +118,7 @@ git --version
 ### 2. 安装 CLI
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.40
+npm install -g github:EdenShadow/omni_cli#v0.3.41
 omni setup
 ```
 
@@ -408,10 +408,10 @@ journalctl --user -u omni-cli -f
 
 ## 升级、停止和卸载
 
-先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.40` 为例；未来更新时，把标签替换为已发布的新版本：
+先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.41` 为例；未来更新时，把标签替换为已发布的新版本：
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.40
+npm install -g github:EdenShadow/omni_cli#v0.3.41
 omni --version
 omni start
 ```
