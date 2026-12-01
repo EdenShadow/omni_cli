@@ -2,7 +2,7 @@
   <a href="https://wanwu321.com/"><img src="docs/images/omni-logo.png" width="88" height="88" alt="万物 AI Logo"></a>
 </p>
 
-完整版 0.3.35 支持在 Cursor 完成工具调用后接收引导，当前任务和子任务可以继续运行。[发布说明](docs/release-0.3.35.md)
+完整版 0.3.36 绑定新 AI 终端时默认选择「总是允许」。项目会话可按任务收紧执行权限。[发布说明](docs/release-0.3.36.md)
 
 <h1 align="center">Omni CLI · 万物命令行设备</h1>
 
@@ -67,7 +67,7 @@ CLI 可以让本机 AI 使用已授权的脚本、工具和技能；实际控制
 
 ## 内网 NAS
 
-在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.35/edenshadow-omni-cli-0.3.35.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
+在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.36/edenshadow-omni-cli-0.3.36.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
 
 ```sh
 omni login
@@ -118,7 +118,7 @@ git --version
 ### 2. 安装 CLI
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.35
+npm install -g github:EdenShadow/omni_cli#v0.3.36
 omni setup
 ```
 
@@ -371,7 +371,7 @@ omni runtimes
 
 CLI 使用独立于桌面版的设备身份和登录状态。密码只用于 HTTPS 登录；令牌保存在当前用户的私有配置目录。Unix 目录权限为 `0700`、文件为 `0600`；Windows 使用限制为当前用户和 SYSTEM 的 ACL。**这是系统文件权限保护，不是内容加密**，请不要分享或提交配置目录。
 
-向导默认选择仅向团队共享项目已导入的目录，并在 AI 需要时请求授权。你可以明确改为全部可访问目录和完整执行。两项设置分别控制团队文件共享与 AI 执行审批；都不会提升系统用户权限，也不等同于容器隔离。macOS 受保护目录仍可能需要系统授权。
+首次绑定默认仅共享已导入的项目目录，AI 命令执行默认选择「总是允许」。可在绑定时选择「需要时询问」。重新绑定会沿用该账号已保存的终端设置。项目会话中选择的较窄权限随任务生效。两项设置分别控制团队文件共享与 AI 执行审批；都不会提升系统用户权限，也不等同于容器隔离。macOS 受保护目录仍可能需要系统授权。
 
 ## Linux 后台运行
 
@@ -406,10 +406,10 @@ journalctl --user -u omni-cli -f
 
 ## 升级、停止和卸载
 
-先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.35` 为例；未来更新时，把标签替换为已发布的新版本：
+先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.36` 为例；未来更新时，把标签替换为已发布的新版本：
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.35
+npm install -g github:EdenShadow/omni_cli#v0.3.36
 omni --version
 omni start
 ```

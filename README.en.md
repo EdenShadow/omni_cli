@@ -2,7 +2,7 @@
   <a href="https://wanwu321.com/"><img src="docs/images/omni-logo.png" width="88" height="88" alt="Omni AI logo"></a>
 </p>
 
-Omni CLI 0.3.35 delivers guidance after a Cursor tool call while the active task continues. [Release notes](docs/release-0.3.35.md)
+Omni CLI 0.3.36 defaults newly bound runtimes to full command access and respects the access selected for each project task. [Release notes](docs/release-0.3.36.md)
 
 <h1 align="center">Omni CLI</h1>
 
@@ -28,7 +28,7 @@ Use it on a headless Linux server or a Windows/macOS computer where you do not n
 
 ## Read-only LAN access to a NAS
 
-On the NAS, install Node.js 24+ and the full package with `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.35/edenshadow-omni-cli-0.3.35.tgz`, then use `omni login` with the owner of the selected SMB credential. Stop the previous host, run `omni nas bind <project-id>` and keep `omni start` running. The host can also stage IM and session attachments as ordinary files in one Wanwu-Transfers/send-<request identifier>/ folder per send on a writable share. Public IM copies retain their encrypted format. NAS binding does not require an AI runtime. Use `omni nas status <project-id>` to see the actual LAN address. The device HTTP port defaults to 54758 and follows the project credential setting.
+On the NAS, install Node.js 24+ and the full package with `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.36/edenshadow-omni-cli-0.3.36.tgz`, then use `omni login` with the owner of the selected SMB credential. Stop the previous host, run `omni nas bind <project-id>` and keep `omni start` running. The host can also stage IM and session attachments as ordinary files in one Wanwu-Transfers/send-<request identifier>/ folder per send on a writable share. Public IM copies retain their encrypted format. NAS binding does not require an AI runtime. Use `omni nas status <project-id>` to see the actual LAN address. The device HTTP port defaults to 54758 and follows the project credential setting.
 
 In 0.3.5 the full CLI can host read-only HTTP access for project canvases while `omni start` is running. Configure the sync assistant’s NAS credential in the same account and project. An SMB host address lists readable shares, while a share path limits access to that directory. Save from the WebApp to let an eligible online device host it. Entries assigned to a specific desktop continue to use that desktop. Mini remains a chat client.
 
@@ -105,7 +105,7 @@ Run as the ordinary OS user who owns your AI terminal configuration and working 
 ### 2. Install the CLI
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.35
+npm install -g github:EdenShadow/omni_cli#v0.3.36
 omni setup
 ```
 
@@ -356,7 +356,7 @@ Check your sign-in details and try again. Contact your team administrator if the
 
 The CLI keeps its device identity and login state separate from the desktop client. Passwords are used only for HTTPS login. Tokens are stored in a private directory: Unix directories use `0700` and files `0600`; Windows uses ACLs limited to the current user and SYSTEM. **This is OS permission protection, not content encryption.** Do not share or commit the configuration directory.
 
-The setup wizard defaults to sharing only imported project folders and requesting approval when the AI needs it. You can explicitly choose all accessible folders and full execution. File sharing and AI execution approvals are separate settings; neither elevates OS privileges or provides container isolation. Protected macOS folders may still require system authorization.
+On first bind the wizard shares only imported project folders and defaults AI command execution to full access. Choose ask mode during binding if desired. Rebinding preserves saved runtime choices. Project sessions can request narrower access for each task. File sharing and AI execution approvals are separate settings; neither elevates OS privileges or provides container isolation. Protected macOS folders may still require system authorization.
 
 ## Running in the background on Linux
 
@@ -391,10 +391,10 @@ The service must use the same user, HOME and configuration directory as the setu
 
 ## Updating, stopping and uninstalling
 
-Stop the running process before installing your target version. This example uses the current `v0.3.35` tag; replace it with a newly published tag when upgrading:
+Stop the running process before installing your target version. This example uses the current `v0.3.36` tag; replace it with a newly published tag when upgrading:
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.35
+npm install -g github:EdenShadow/omni_cli#v0.3.36
 omni --version
 omni start
 ```

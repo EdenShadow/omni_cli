@@ -55,16 +55,24 @@ function notifier(){let last='';return e=>{
   if(e.type==='runtime-approval')line='A task needs approval in Wanwu';
   if(line&&line!==last){console.log(line);last=line;}
 };}
-async function access(state){
+export async function access(state, providers=PROVIDERS, prompt=ask){
   const {store,save}=state;logged(store);
+  const account=JSON.stringify([store.endpoint||'',store.userId]);
+  const saved=store.creationPermissions?.[account]||{};
+  const allow=providers.filter(provider=>saved[provider]!==false).length;
+  const defaultPermission=allow===providers.length?'2':allow===0?'1':'0';
+  const currentScope=store.fileAccessByUser?.[store.userId]==='all'?'2':'1';
   console.log('File access is limited to what your operating system account can access.');
-  const scope=await ask('Team file access: 1 = imported project folders only, 2 = all folders accessible to your OS account','1');
+  const scope=await prompt('Team file access: 1 = imported project folders only, 2 = all folders accessible to your OS account',currentScope);
   if(!['1','2'].includes(scope))throw Error('Choose 1 or 2');
+  const choices=defaultPermission==='0'?'0 = keep per-runtime settings, ':'';
+  const permission=await prompt('AI command execution: '+choices+'1 = ask when approval is needed, 2 = allow full execution as your OS user',defaultPermission);
+  if(!['1','2'].includes(permission)&&!(permission==='0'&&defaultPermission==='0'))throw Error('Invalid command execution setting');
   store.fileAccessByUser={...store.fileAccessByUser,[store.userId]:scope==='2'?'all':'imported'};
-  const permission=await ask('AI command execution: 1 = ask when approval is needed, 2 = allow full execution as your OS user','1');
-  if(!['1','2'].includes(permission))throw Error('Choose 1 or 2');
-  const account=JSON.stringify([store.endpoint,store.userId]);
-  store.creationPermissions={...store.creationPermissions,[account]:Object.fromEntries(PROVIDERS.map(p=>[p,permission==='2']))};
+  if(permission!=='0'){
+    const changes=Object.fromEntries(providers.map(provider=>[provider,permission==='2']));
+    store.creationPermissions={...store.creationPermissions,[account]:{...saved,...changes}};
+  }
   save();
 }
 async function bind(state){
@@ -77,7 +85,7 @@ async function bind(state){
   state.store.deviceName=await ask('Device name',state.store.deviceName||hostname()+' CLI');
   const folder=path.resolve(await ask('Team task folder',state.store.workspace||path.join(state.directory,'projects')));
   fs.mkdirSync(folder,{recursive:true,mode:0o700});fs.accessSync(folder,fs.constants.R_OK|fs.constants.W_OK);state.store.workspace=fs.realpathSync(folder);
-  await access(state);
+  await access(state,[...new Set(selected)]);
   console.log('Installing default skills for the selected runtimes. Existing local skills will be kept.');
   const bridge=client(state,notifier());
   try{const device=await bridge.bind([...new Set(selected)]);console.log('Bound device: '+device.name+' · '+device.id);}finally{bridge.stop();}
