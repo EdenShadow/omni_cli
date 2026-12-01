@@ -1,5 +1,7 @@
 # 创建与修改
 
+For an authored page that reads shared data, apply the [canvas performance guide](performance.md) before packaging. Test the refresh mode the user requested with representative data and a failed read.
+
 所有命令：`node scripts/canvas.mjs [--scope UUID] ACTION ...`。可原生 Codex 调用，沿用本机运行时发现。`context` 只取简短身份；`context --include sessions` 按需取可绑定会话。
 
 指定 ID 时直接 `get --canvas ID`；没提供 ID 才 `list`。本地建立 manifest JSON：

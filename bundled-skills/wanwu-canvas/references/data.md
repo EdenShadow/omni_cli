@@ -11,8 +11,6 @@ const current = await todos.get(record.id); // 不存在或删除后是 null
 const week = await todos.list({where:{week:'2026-10-12'},sort:'updated',descending:true});
 await todos.update(record.id,{done:true}); // 只合并传入字段，保留其他字段
 await todos.remove(record.id); // 软删除，其他成员和后续列表不再看到
-// 小列表可以刷新；频繁更新的应用应合并 event.record/event.deleted，见下文。
-const off = todos.subscribe(event => reload());
 ```
 
 - 数据写在万物服务端，刷新、关闭再打开和换设备仍保留；画布发布新 HTML 版本不会重置数据。首次打开空库应展示空态，不自动写示例数据，不重复创建记录。
@@ -21,12 +19,14 @@ const off = todos.subscribe(event => reload());
 - 当前项目成员均可读写此画布数据；不能用 UI 隐藏来声称实现成员级私有记录。项目外、无权成员、第三方网页不能访问。页面不含访问令牌或数据库密码。
 - `update` / `remove` 先读最新记录，再用 revision 写入；冲突最多重新读取合并 3 次。删除后的记录不能被旧编辑复活。编辑长文本时传 `{revision: record.revision}`，409 时保留用户草稿并提示重新读取，不能自动覆盖别人的编辑。
 - 超时意味着结果未确认，不等于未保存。创建时先生成并保留 ID；不确定时 `get(id)` 核实，避免重复提交。写入成功再显示“已保存”；失败保留草稿和可重试入口。离线不要伪称云端已保存。
-- 订阅返回注销函数；收到 `reset:true` 是长连接恢复，需重新读取。页面重新可见时也刷新。不要用广播代替存储。
+- For a live collection, subscribe before the initial list. Merge `{id, record, deleted, revision}` into the visible view. On `{reset:true}`, reconcile the active collection once. Dispose of the listener on teardown. A manual view reads on entry and explicit refresh.
 
 ## 加载与交互性能
 
+Use the [performance guide](performance.md) to select a refresh mode, preserve partial results and measure network and rendering costs independently.
+
 - 新版客户端和服务端支持 `state.collection-list.v1` 时，集合 `list()` 只读取该集合；相同集合的并发读取合并。旧客户端退回全量读取并合并同时发起的请求。不缓存已经完成的查询；`where/sort/limit` 仍在客户端应用，`limit:10` 不代表服务端只传 10 条。
-- 高频画板不要在每条订阅事件中重新查询所有集合。按 `id + revision` 合并 `event.record`，`event.deleted` 删除本地记录；保留删除版本，忽略旧版本。先订阅再读取首次快照，按版本合并快照和期间收到的事件；重连的 `reset:true` 才全量校准。
+- For live lists, `event.deleted === true` removes `event.id` from the view. Keep its revision so a late list response cannot restore the row. Reapply the view's filter, ordering and limit to changed rows, including rows that no longer match. Reconcile the relevant collection when the view lacks the next row needed for a limited result.
 - 撤销、重做和拖动先更新本地视图，再后台提交。为操作保留顺序和 pending 状态；失败时撤回对应乐观修改或明确提示待重试，不能回滚其他人或后续操作。不要等 `get → update → list` 全部结束才更新画面。
 - 大型画作采用版本化附件快照 + 小体积增量记录，先显示快照再补增量；快照版本与增量序号必须匹配，不能用旧快照覆盖更新的笔迹。不要把整幅作品 JSON 在每次光标移动或撤销时反复读取/重写。
 - 首次加载尚未完成时显示“恢复作品”状态，不能先声称空画板；按帧分批重建笔迹，避免长时间占用主线程。绘制结果按图层/区块缓存，撤销只重建受影响区块；纹理笔刷不要每次从头重放全图。

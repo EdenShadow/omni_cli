@@ -29,12 +29,18 @@ JSON 含 `sentAt`（创建请求时的 Unix 毫秒时间）、`operations` 数�
 
 ## 画布侧：自动订阅与恢复
 
+Use this for a view that needs other people's updates while it is open. For a manual dashboard, use the [on-demand read pattern](performance.md#manual-refresh). The watch callback receives the whole watched snapshot, including unchanged keys. Keep one subscription for a stable key set.
+
 ```js
 await Wanwu.ready;
+const revisions = new Map();
 const stop = Wanwu.state.watch(['agent.alpha','agent.beta','totals','recent'], ({items}) => {
-  const data = Object.fromEntries(items.map(s=>[s.key,s.value]));
-  render(data); // 更新现有节点/图表，不重载页面
-}, {onStatus(status,error) { /* syncing / live / reconnecting */ }});
+  for (const item of items) {
+    if (item.revision <= (revisions.get(item.key) ?? -1)) continue;
+    updateSection(item.key, item.value); // Patch the section that owns this key.
+    revisions.set(item.key, item.revision);
+  }
+}, {onStatus(status, error) { /* Update sync status independently of content. */ }});
 // 卸载时 stop()
 ```
 

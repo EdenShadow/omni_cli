@@ -2,6 +2,8 @@
 
 应用包含至少一个项目技能，可选网页画布。新建技能用本技能的发布流程，标记为当前用户创作。新建网页或外链用万物画布的发布流程。所有市场操作继承本轮项目和发起人的权限。
 
+When an app includes an authored canvas, use the installed `wanwu-canvas` skill's `references/performance.md` for its first load, refresh mode and weak-network behavior. Apply it to the page during creation and when updating an existing app.
+
 运行 `node scripts/sync.mjs market-sources` 获取可以公开提交的资源。将用户选中的技能和画布 ID 按展示顺序写入 JSON 文件。第一个画布是主页。用户打开应用画布时，宿主会按主页、当前画布的 AI 编辑权限和设备访问权限复用或建立个人编辑会话。在右下角浮窗点置顶的金色会话名称即可开始编辑。项目的密码、成员名单、运行数据和会话内容不属于应用包。发布前检查静态程序、展示图片和说明适合公开。
 
 绘图前先看[本项目的 Skills 图标规则](skill-publish.md)、[十二款应用图标参考](app-icon-style.webp)和[可编辑的邮箱图标示例](app-icon-example.svg)。应用继承某个技能的品牌且用户希望沿用时，使用已获准发布的那个技能自己的原图。组合多个技能时，为应用的主要用途设计独立图形。

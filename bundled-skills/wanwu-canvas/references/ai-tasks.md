@@ -12,6 +12,28 @@ const selected = await Wanwu.sessions.pick(); // 原生选择器，取消返回 
 
 列表只包含当前成员可访问的在线设备会话，排除已归档会话。`pick()` 允许用户搜索标题、@名字、设备和 Runtime，选择后保存到当前画布的绑定。不要按 @显示文字猜测 ID；不同设备可以同名。页面自己的 @候选菜单也应使用这些真实 ID；未绑定会话通过 `pick()` 让用户选定后再调用。
 
+## 查询关联会话与打开画布底部输入框
+
+`Wanwu.sessions.listLinked({canvasId})` 返回 `{canvasId, count, items}`。每项含 `id`、`title`、`provider` 和 `offline`。数量与当前成员在画布浮窗「关联 AI 会话」中看到的列表一致，自己的画布会话与已有绑定按 ID 去重。没有可见会话时返回 `count: 0` 和空数组。页面可在用户点开菜单时查询，按真实 ID 选择目标。
+
+`Wanwu.ui.setComposerVisible(true, {canvasId, sessionId})` 在画布上展开万物的输入框，用户可以直接在这里写消息。`sessionId` 可省略，让宿主选择当前画布的会话。收起时调用 `Wanwu.ui.setComposerVisible(false, {canvasId})`。成功时两个调用都返回 `{canvasId, visible, sessionId}`，收起后的 `sessionId` 为 `null`。重复展开或收起具有相同效果，草稿可在重新打开同一会话时继续编辑。调用本身不会发送消息。
+
+```js
+const host = await Wanwu.ready;
+const canvasId = host.canvas.id;
+if (host.linkedSessions && host.canvasComposer) {
+  const {count, items} = await Wanwu.sessions.listLinked({canvasId});
+  countLabel.textContent = String(count);
+  openButton.disabled = !items.some(item => !item.offline);
+  openButton.onclick = () => Wanwu.ui.setComposerVisible(true, {canvasId})
+    .catch(error => showError(error.message));
+  closeButton.onclick = () => Wanwu.ui.setComposerVisible(false, {canvasId})
+    .catch(error => showError(error.message));
+}
+```
+
+两个方法的 `canvasId` 都可省略，默认使用发起调用的画布。显隐只影响该成员当前打开的画布视图。旧宿主和分享页保留原有入口。项目成员的 AI 编辑权限变更时，可监听 `Wanwu.on('session.controls.changed', ({linkedSessions, canvasComposer}) => …)` 更新按钮。有多个目标时可让用户选择；列表为空时提示先在万物浮窗关联会话。执行请求时关联或权限可能已经变化，应显示宿主返回的错误并重新读取列表。
+
 ## 上传、执行、恢复
 
 ```js
