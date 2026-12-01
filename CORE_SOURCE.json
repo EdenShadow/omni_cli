@@ -1,6 +1,6 @@
 {
   "repository": "EdenShadow/wanwu_ai",
-  "commit": "3754768c69de5e125539341d0efcf5b6afc40f8c",
+  "commit": "f4908d039f0226fa7d94df18eb546e10a036334c",
   "modules": [
     "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",
@@ -18,6 +18,8 @@
     "desktop/codex-desktop.mjs",
     "desktop/command-security.mjs",
     "desktop/cursor-adapter.mjs",
+    "desktop/cursor-guidance-hook.mjs",
+    "desktop/cursor-guidance.mjs",
     "desktop/default-workspaces.mjs",
     "desktop/device-scheduler.mjs",
     "desktop/device-services.mjs",
