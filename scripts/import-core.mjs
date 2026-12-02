@@ -36,7 +36,10 @@ function copy(name){
   name=name.replaceAll('\\','/');if(seen.has(name))return;seen.add(name);
   if(!/^(desktop|shared)\//.test(name)||name.includes('..'))throw Error('Outside core: '+name);
   const s=transform(name,fs.readFileSync(path.join(source,name),'utf8'));
-  const dest=path.join(target,'lib',name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,s);
+  const dest=path.join(target,'lib',name);fs.mkdirSync(path.dirname(dest),{recursive:true});
+  // The CLI wrapper handles agy workspace paths. Traverse the native module below as its dependency.
+  const code=name==='desktop/bridge.mjs'?s.replace("from './antigravity-adapter.mjs'","from '../../src/antigravity-adapter.mjs'"):s;
+  fs.writeFileSync(dest,code);
   for(const match of s.matchAll(/(?:from\s*|import\s*\(\s*|import\s*)['"]([^'"]+)['"]/g)){
     const ref=match[1];if(ref.startsWith('.'))copy(path.posix.normalize(path.posix.join(path.posix.dirname(name),ref)));else if(!ref.startsWith('node:')&&/^[@\w/-]+$/.test(ref))external.add(ref);
   }

@@ -1,3 +1,4 @@
+import {repairAntigravityMappings} from './antigravity-adapter.mjs';
 import {folderPickerAccess} from './folder-access.mjs';
 import {englishDiagnostic} from './diagnostics.mjs';
 import fs from 'node:fs';
@@ -14,6 +15,7 @@ export {detectRuntimes};
 export const skillsRoot=fileURLToPath(new URL('../bundled-skills',import.meta.url));
 export function client(state,notify=()=>{},onUpdateRequired){
   const {store,directory:dataDir,save}=state;
+  if(repairAntigravityMappings(store.mappings))save();
   const documentsPath=store.workspace||path.join(dataDir,'projects');
   fs.mkdirSync(documentsPath,{recursive:true,mode:0o700});
   const runtimeDirectory=privateDirectory(process.env.WANWU_RUNTIME_DIR||path.join(homedir(),'.wanwu','runtime'));
