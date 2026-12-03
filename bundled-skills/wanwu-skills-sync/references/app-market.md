@@ -24,6 +24,8 @@ When an app includes an authored canvas, use the installed `wanwu-canvas` skill'
 
 若用户从提交表单送来 draft，先用 `market-read-draft --input FILE` 读取仅含 draft 的 JSON。生成图标后以 {"draft":"草稿 UUID","iconFile":"/absolute/path/icon.svg","sidebarIconFile":"/absolute/path/sidebar.svg"} 调用 market-publish。原表单内的资源和图片会自动使用。相同请求重试沿用原输入。只在收到应用 ID 和版本后报告已上架。
 
+在市场发布团队私有应用时，传 `"release":"market","visibility":"team"`。应用仅在来源项目的市场中可见。公开发布使用 `"visibility":"public"`。新应用默认公开，更新时省略此字段会沿用当前可见范围。
+
 首次上架会在允许安装的来源项目自动关联原始技能和画布。卸载来源安装后仍可迭代原稿。维护已有应用时，用 market-detail 的 {"id":"应用 UUID","view":"project"} 读取最新项目版本。用户仅要求修改、试用或更新项目时，market-publish 传 release=project、该项目版本号和完整清单，可传 reuseIcon=true 沿用图标。市场用户继续使用最近上架的版本。用户明确要求上架已保存版本时，传 {"id":"应用 UUID","version":项目版本号,"publishSaved":true}，原样上架该版本。明确要求直接发布新改动时传 release=market。使用 draft 时沿用草稿中指定的范围，按回执的 release 和 version 报告结果。
 
 用 market-list 查询，输入可含 tab（recommended、new、installed）、query 和 offset。market-detail 查看清单。market-install、market-update、market-status、market-repair、market-uninstall 均接受 {"id":"应用 UUID"}；只有明确要求卸载时才执行卸载。技能运行时为应用新建画布，在万物画布的 publish 清单中传 appId（当前安装的应用 UUID），新画布会随应用卸载。已有画布可以用 market-attach 绑定，传 {"id":"当前项目已安装的应用 UUID","canvasId":"当前项目画布 UUID"}。它会成为应用的新标签页。不要猜测目标应用，先查已安装列表。以上操作均支持 --input JSON文件。
