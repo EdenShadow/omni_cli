@@ -49,6 +49,8 @@ if (host.linkedSessions && host.canvasComposer) {
 
 ## 上传、执行、恢复
 
+已绑定的 Antigravity 会话支持 `Wanwu.sessions.run()`。稿件已绑定会话时，用原 `sessionId` 提交；首次授权后，任务在原会话排队，通过 `watch` 或 `status` 取回结果。设备主人可以发起，开启 Antigravity 团队访问的设备也接受有设备访问权限的项目成员发起。
+
 ```js
 const file = await Wanwu.files.upload(fileInput.files[0], {
   onProgress: ({received,total,status}) => showProgress(received,total,status)

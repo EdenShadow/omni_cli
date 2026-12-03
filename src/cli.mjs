@@ -1,6 +1,7 @@
 import {folderPickerAccess,setFolderPickerAccess} from './folder-access.mjs';
 import {englishDiagnostic} from './diagnostics.mjs';
 import {PROVIDERS} from '../lib/shared/providers.mjs';
+import {clearAntigravitySessionGrants} from '../lib/desktop/approvals.mjs';
 import {workCommand} from './work-command.mjs';
 import {nasCommand} from './nas-command.mjs';
 import {login} from './login.mjs';
@@ -70,13 +71,15 @@ export async function access(state, providers=PROVIDERS, prompt=ask){
   const sharing=await prompt('Team file sharing for attachments and dispatch: 1 = imported project folders only, 2 = all accessible folders',savedSharing);
   if(!['1','2'].includes(sharing))throw Error('Choose 1 or 2');
   const choices=defaultPermission==='0'?'0 = keep per-runtime settings, ':'';
-  const permission=await prompt('AI command execution: '+choices+'1 = ask when approval is needed, 2 = allow full execution as your OS user',defaultPermission);
+  const resetHint=providers.includes('antigravity')&&store.antigravitySessionGrants?.[account]?' (also clears remembered Antigravity approvals)':'';
+  const permission=await prompt('AI command execution: '+choices+'1 = ask when approval is needed'+resetHint+', 2 = allow full execution as your OS user',defaultPermission);
   if(!['1','2'].includes(permission)&&!(permission==='0'&&defaultPermission==='0'))throw Error('Invalid command execution setting');
   setFolderPickerAccess(store,scope==='2'?'all':'imported');
   store.fileAccessByUser={...store.fileAccessByUser,[store.userId]:sharing==='2'?'all':'imported'};
   if(permission!=='0'){
     const changes=Object.fromEntries(providers.map(provider=>[provider,permission==='2']));
     store.creationPermissions={...store.creationPermissions,[account]:{...saved,...changes}};
+    if(permission==='1'&&providers.includes('antigravity'))clearAntigravitySessionGrants(store,account);
   }
   save();
 }

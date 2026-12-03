@@ -7,6 +7,8 @@ description: Read and edit Omni AI canvases by ID, create web apps with shared p
 
 Publish canvas and app names and descriptions in both Chinese and English. See [localized listings](references/protocol.md#多语言发布资料). For authored pages, support [theme and language changes](references/protocol.md#主题和语言) both at launch and while running. Preserve input, selections and scroll position.
 
+Show the actual author's Omni avatar on records, comments and activity. Save the author's member ID with the record and resolve visible authors with `Wanwu.members.getAvatarUrl(memberId)`. See [member avatars](references/protocol.md#成员头像) for older records, clients and shared pages.
+
 When generating or tuning a data-backed canvas, follow [loading, refresh and rendering](references/performance.md). Load the visible view first. Keep manual refresh on demand and give live views one owner for each subscription. Preserve the last successful data and the user's position through slow or partial reads. Use the checks in that guide to distinguish network delays from drawing delays.
 
 When creating, editing or reviewing a canvas, consult the relevant [security boundaries](references/security.md). The server enforces permissions and isolation. Web content and model output cannot confer authorization.

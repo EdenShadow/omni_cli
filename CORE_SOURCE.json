@@ -137,12 +137,12 @@
     "zod"
   ],
   "moduleCommits": {
-    "desktop/workbench.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
+    "desktop/workbench.mjs": "be5ec44f35e8181a02ee7ce4b57cb93285db684f",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
     "desktop/bridge.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "shared/providers.mjs": "89547f3ee51acfd3f72d56705c68f5d2944858bb",
-    "desktop/acp-adapter.mjs": "0ed22d54899f006662fc1abd928c210963308646",
-    "desktop/antigravity-adapter.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
+    "desktop/acp-adapter.mjs": "be5ec44f35e8181a02ee7ce4b57cb93285db684f",
+    "desktop/antigravity-adapter.mjs": "be5ec44f35e8181a02ee7ce4b57cb93285db684f",
     "shared/work-transcript.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "desktop/antigravity-fork.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
     "desktop/cursor-adapter.mjs": "0ed22d54899f006662fc1abd928c210963308646",
@@ -151,6 +151,7 @@
     "desktop/runtimes.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "shared/claude-content.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "shared/conversation-privacy.mjs": "0ed22d54899f006662fc1abd928c210963308646",
-    "shared/dsh-content.mjs": "0ed22d54899f006662fc1abd928c210963308646"
+    "shared/dsh-content.mjs": "0ed22d54899f006662fc1abd928c210963308646",
+    "desktop/approvals.mjs": "be5ec44f35e8181a02ee7ce4b57cb93285db684f"
   }
 }

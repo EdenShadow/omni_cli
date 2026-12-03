@@ -6,6 +6,27 @@ import {folderPickerAccess} from '../src/folder-access.mjs';
 import {access} from '../src/cli.mjs';
 import {RuntimeApprovals,applyRuntimeAccess} from '../lib/desktop/approvals.mjs';
 
+test('omni access can revoke saved Antigravity session approvals without touching other accounts',async()=>{
+  const store={endpoint:'https://example.test',userId:'owner',token:'test-token',device:{id:'device'}};
+  const state={store,save(){}};
+  let request;
+  const approvals=new RuntimeApprovals({...state,notify:event=>{if(event.type==='approval')request=event;}});
+  const details={provider:'antigravity',kind:'permission',commandId:'turn',sessionId:'session',projectId:'project',requesterId:'member'};
+  for(const user of ['owner','second']){
+    store.userId=user;
+    const pending=approvals.request(details);
+    approvals.answer({id:request.id,answer:true,remember:true});assert.equal(await pending,true);
+  }
+  store.userId='owner';
+  const ask=async(label,current)=>label.startsWith('AI command')?'1':current;
+  await access(state,['cursor'],ask);assert.equal(await approvals.request(details),true);
+  await access(state,['antigravity'],ask);
+  const pending=approvals.request(details);assert.equal(approvals.pending.size,1);
+  approvals.answer({id:request.id,answer:false});assert.equal(await pending,false);
+  store.userId='second';assert.equal(await approvals.request(details),true);
+  approvals.close();
+});
+
 test('binding defaults to full and an existing adapter observes task and device preferences',async()=>{
   const store={endpoint:'https://example.test',userId:'owner',token:'test-token'};
   const save=()=>{};

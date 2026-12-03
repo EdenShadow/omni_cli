@@ -6,7 +6,7 @@
 
 ```js
 const context = await Wanwu.ready;
-// context.canvas, project{id,name}, viewer{id}, members[{id,name}], capabilities
+// context.canvas, project{id,name}, viewer{id}, members[{id,name,character}], capabilities
 // Manual view. Keep doc scoped to this canvas and preserve it if a read fails.
 let doc;
 async function refresh() {
@@ -21,6 +21,35 @@ const save = async value => {
 Wanwu.live.provide(() => ({page:'dashboard',filters,selection,visibleRows}));
 ```
 See [loading, refresh and rendering](performance.md) for multi-key reads and live subscriptions.
+
+## 成员头像
+
+项目内的自有画布可以用 `await Wanwu.members.getAvatarUrl(memberId)` 获取成员当前的万物头像。它返回可直接赋给 `img.src` 的 128 × 128 PNG data URL。预设角色和自定义角色均与客户端成员栏使用同一裁切。宿主按需渲染并复用同一角色的头像。
+
+新建记录时保存作者的成员 ID 和当时的显示名。用户本人创建记录时用 `(await Wanwu.ready).viewer.id`；AI 代写时保留任务发起人的成员 ID。展示历史记录时传入该条记录的作者 ID。缺少 ID 的旧记录显示原有署名或首字母，同名成员无法靠昵称区分。列表按可见作者去重加载，先展示文字，再补上头像。共享记录只存作者信息，头像随成员当前角色读取。
+
+```js
+async function renderAuthor(badge, record) {
+  const authorId = record.authorId;
+  const name = record.authorName || '？';
+  badge.dataset.authorId = authorId || '';
+  badge.textContent = Array.from(name)[0];
+  badge.title = name;
+  const context = await Wanwu.ready;
+  if (!authorId || !context.memberAvatars || !Wanwu.members?.getAvatarUrl) return;
+  const url = await Wanwu.members.getAvatarUrl(authorId).catch(() => null);
+  if (!url || badge.dataset.authorId !== authorId) return;
+  const image = new Image(24, 24);
+  image.alt = name;
+  image.src = url;
+  badge.replaceChildren(image);
+}
+```
+
+当前成员之外的 ID 或暂时无法加载的角色返回 `null`。分享链接页面不提供项目成员头像，旧客户端可能缺少此方法；保留姓名占位即可。
+
+## 共享数据与实时广播
+
 `state.list()` 列出所有共享 JSON 记录。每条最多 1 MiB，每画布 1000 条。不同实体使用不同 key，降低冲突。`state.set(key,value,revision)` 409 时重新 get、合并本地变动再重试，不盲目覆盖。不存在记录 revision=0；设置 null 是一个持久值。修改 HTML 的 contentRevision 与共享数据 revision 独立。
 
 实时广播：
