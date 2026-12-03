@@ -56,6 +56,7 @@ function notifier(){let last='';return e=>{
   let line;
   if(e.type==='bridge-status')line=e.online?'Device connected':'Connection lost. Reconnecting automatically';
   if(e.type==='device-skills')line='Skills: '+e.status+(e.error?' · '+englishDiagnostic(e.error):'');
+  if(e.type==='command-stage')line=new Date().toISOString()+' Task '+e.commandId+' · '+e.stage;
   if(e.type==='runtime-approval')line='A task needs approval in Wanwu';
   if(line&&line!==last){console.log(line);last=line;}
 };}

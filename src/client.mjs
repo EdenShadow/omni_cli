@@ -21,6 +21,7 @@ export function client(state,notify=()=>{},onUpdateRequired){
   const runtimeDirectory=privateDirectory(process.env.WANWU_RUNTIME_DIR||path.join(homedir(),'.wanwu','runtime'));
   const request=createRequest(store,fetch,{onUpdateRequired});
   const bridge=new RuntimeBridge({memberAntigravity:true,store,save,request,notify,skillsRoot,dataDir,publicDir:skillsRoot,documentsPath,runtimeDirectory});
+  bridge.traceCommand=(commandId,stage)=>notify({type:'command-stage',commandId,stage});
   bridge.folderPickerAccess=()=>folderPickerAccess(store);
   installRuntimeOrderReporting(bridge,state);
   const recover=createBindingRecovery({store,request,save,notify,isCurrent:()=>!bridge.stopped});
