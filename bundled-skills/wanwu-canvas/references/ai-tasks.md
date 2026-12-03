@@ -14,7 +14,20 @@ const selected = await Wanwu.sessions.pick(); // 原生选择器，取消返回 
 
 ## 查询关联会话与打开画布底部输入框
 
-`Wanwu.sessions.listLinked({canvasId})` 返回 `{canvasId, count, items}`。每项含 `id`、`title`、`provider` 和 `offline`。数量与当前成员在画布浮窗「关联 AI 会话」中看到的列表一致，自己的画布会话与已有绑定按 ID 去重。没有可见会话时返回 `count: 0` 和空数组。页面可在用户点开菜单时查询，按真实 ID 选择目标。
+`Wanwu.sessions.listLinked({canvasId})` 返回 `{canvasId, count, items}`。每项含 `id`、`title`、`provider`、`offline` 和 `loading`。数量与当前成员在画布浮窗「关联 AI 会话」中看到的列表一致，自己的画布会话与已有绑定按 ID 去重。没有可见会话时返回 `count: 0` 和空数组。
+
+`offline` 表示设备离线。`loading` 与该会话旁的转圈同步，发送中、排队或执行中为 `true`，工作结束且没有后续任务时为 `false`。同一台设备上的会话分别判断。旧宿主可能缺少 `loading`，此时执行状态未知。
+
+需要实时显示时，在首次读取前监听 `session.linked.changed`。当前画布的可见会话列表或状态变化后，重新读取宿主快照即可，无需网络轮询。关闭视图时调用 `stop()`。
+
+```js
+const refreshSessions = async () => {
+  const {items} = await Wanwu.sessions.listLinked();
+  renderSessions(items);
+};
+const stop = Wanwu.on('session.linked.changed', () => refreshSessions().catch(showError));
+await refreshSessions();
+```
 
 `Wanwu.ui.setComposerVisible(true, {canvasId, sessionId})` 在画布上展开万物的输入框，用户可以直接在这里写消息。`sessionId` 可省略，让宿主选择当前画布的会话。收起时调用 `Wanwu.ui.setComposerVisible(false, {canvasId})`。成功时两个调用都返回 `{canvasId, visible, sessionId}`，收起后的 `sessionId` 为 `null`。重复展开或收起具有相同效果，草稿可在重新打开同一会话时继续编辑。调用本身不会发送消息。
 

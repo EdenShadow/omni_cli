@@ -36,7 +36,7 @@ Wanwu.on('presence', ({userId,x,y,state}) => {});
 - 下载附件优先用 `await Wanwu.files.download(fileId)`，返回 `{id}` 表示加入下载队列，**不代表完成**。用 `Wanwu.on('download', ({id,name,status,received,total}) => …)` 观察真实进度；`completed` 才表示接收结束（桌面已落盘，H5 交由浏览器保存）。宿主浮窗统一显示列表、取消、重试和总进度，页面不必另造下载进度条。
 - 已发布页面中的相对附件链接（例如 `<a href="assets/report.xlsx" download>下载</a>`）也自动接入浮窗。`files.url` 仍用于程序读取资源；不要将临时 URL 硬编码。分享页的 files.list、files.url 和 files.download 使用同一份附件授权清单。用户也可从画布工具中下载勾选的文件。
 
-使用 `Wanwu.sessions.listLinked()` 获取「关联 AI 会话」的数量与列表；`Wanwu.ui.setComposerVisible(true, {sessionId})` 展开画布底部输入框，传 `false` 即可收起。能力标记、按画布 ID 调用与示例见[关联会话与底部输入框](ai-tasks.md#查询关联会话与打开画布底部输入框)。
+使用 `Wanwu.sessions.listLinked()` 获取「关联 AI 会话」的数量与列表。每项的 `offline` 表示设备是否离线，`loading` 表示该会话是否显示工作转圈。监听 `session.linked.changed` 可在变化时重新读取。`Wanwu.ui.setComposerVisible(true, {sessionId})` 展开画布底部输入框，传 `false` 即可收起。能力标记、按画布 ID 调用与示例见[关联会话与底部输入框](ai-tasks.md#查询关联会话与打开画布底部输入框)。
 
 会话：`Wanwu.sessions.open(sessionId)` 快捷回到绑定会话；父窗口显示返回画布按钮。
 `Wanwu.sessions.run(sessionId,prompt,uuid?)` 返回排队结果。首次需用户批准此页面调用这个会话，随后同次打开可后台连续执行；刷新/更新/关闭后重新授权。现有设备密码、会话权限、加密和 CLI 审批仍生效。`sessions.status(commandId)` 只查当前用户在本画布发起的任务，支持刷新恢复、增量结果和取消。新版 `sessions.pick()` 选择并绑定真实会话，`run(id,prompt,{requestId,fileIds})` 支持附件；完整生命周期见 [画布 AI 任务](ai-tasks.md)。不得隐瞒任务或让网页授权覆盖系统审批。
