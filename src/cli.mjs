@@ -10,6 +10,7 @@ import path from 'node:path';
 import {hostname} from 'node:os';
 import {loadState,lock} from './state.mjs';
 import {createRequest,DEFAULT_ENDPOINT,endpoint} from './api.mjs';
+import {canvasCommand} from './canvas-command.mjs';
 import {catalogCommand} from './catalog-command.mjs';
 import {chatCommand} from './chat-command.mjs';
 import {runtimeOrderCommand,runtimeOrderHelp} from './runtime-order.mjs';
@@ -37,6 +38,7 @@ omni access                       Configure file access and AI command approvals
 omni chat --help                  Send team messages, assign @Bot tasks and follow replies
 omni agents --help                List or watch agents you can mention and their notes
 omni sessions --help              Find sessions, edit names and notes, and set model preferences
+omni canvas --help                Lock or unlock automatic personal sessions for a canvas
 omni discover <project-id>        Discover agents, canvases and team skills
 omni work --help                  Find sessions by device, notes or runtime, assign work and track progress
 omni logout                       Clear CLI credentials and keep local files and skills
@@ -157,6 +159,7 @@ export async function main(args){
     print(runtimeOrderCommand(loadState(),args.slice(2)));return;
   }
   if(command==='work')return workCommand(args.slice(1));
+  if(command==='canvas')return canvasCommand(loadState(),args.slice(1));
   const allowed=['nas','setup','login','bind','start','status','projects','join','import','skills','access','logout','chat','agents','sessions','discover'];
   if(!allowed.includes(command))throw Error('Unknown command. Run omni --help');
   const state=loadState(),{store,save}=state;

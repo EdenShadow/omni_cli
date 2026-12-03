@@ -2,7 +2,7 @@
   <a href="https://wanwu321.com/"><img src="docs/images/omni-logo.png" width="88" height="88" alt="Omni AI logo"></a>
 </p>
 
-Omni CLI 0.3.44 · Device owners can remember Antigravity approvals per session. The bundled canvas skill documents member avatars and background tasks. [Release notes](docs/release-0.3.44.md)
+Omni CLI 0.3.45 · Canvas creators and project owners can lock or unlock automatic personal sessions from the terminal. [Release notes](docs/release-0.3.45.md)
 
 <h1 align="center">Omni CLI</h1>
 
@@ -28,7 +28,7 @@ Use it on a headless Linux server or a Windows/macOS computer where you do not n
 
 ## Read-only LAN access to a NAS
 
-On the NAS, install Node.js 24+ and the full package with `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.44/edenshadow-omni-cli-0.3.44.tgz`, then use `omni login` with the owner of the selected SMB credential. Stop the previous host, run `omni nas bind <project-id>` and keep `omni start` running. The host can also stage IM and session attachments as ordinary files in one Wanwu-Transfers/send-<request identifier>/ folder per send on a writable share. Public IM copies retain their encrypted format. NAS binding does not require an AI runtime. Use `omni nas status <project-id>` to see the actual LAN address. The device HTTP port defaults to 54758 and follows the project credential setting.
+On the NAS, install Node.js 24+ and the full package with `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.45/edenshadow-omni-cli-0.3.45.tgz`, then use `omni login` with the owner of the selected SMB credential. Stop the previous host, run `omni nas bind <project-id>` and keep `omni start` running. The host can also stage IM and session attachments as ordinary files in one Wanwu-Transfers/send-<request identifier>/ folder per send on a writable share. Public IM copies retain their encrypted format. NAS binding does not require an AI runtime. Use `omni nas status <project-id>` to see the actual LAN address. The device HTTP port defaults to 54758 and follows the project credential setting.
 
 In 0.3.5 the full CLI can host read-only HTTP access for project canvases while `omni start` is running. Configure the sync assistant’s NAS credential in the same account and project. An SMB host address lists readable shares, while a share path limits access to that directory. Save from the WebApp to let an eligible online device host it. Entries assigned to a specific desktop continue to use that desktop. Mini remains a chat client.
 
@@ -105,7 +105,7 @@ Run as the ordinary OS user who owns your AI terminal configuration and working 
 ### 2. Install the CLI
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.44
+npm install -g github:EdenShadow/omni_cli#v0.3.45
 omni setup
 ```
 
@@ -231,6 +231,14 @@ omni sessions models <project-id> <session-id>
 omni sessions model <project-id> <session-id> --model <catalog-model-id> --effort high
 omni chat send <project-id> --session <session-id> --text "Update today's bill; canvas ID: <canvas-id>" --wait
 omni discover <project-id>
+```
+
+The canvas creator and project owner can manage automatic personal sessions for new visitors. Visitors to a locked canvas can still use its linked sessions.
+
+```sh
+omni canvas lock <project-id> <canvas-id>
+omni canvas unlock <project-id> <canvas-id>
+omni canvas lock-status <project-id> <canvas-id>
 ```
 
 `agents` lists accessible @sessions, while `sessions` also lists ordinary sessions and full notes, devices, folders, status and note revisions. `watch` checks every five seconds, emitting complete catalogs only when changed. Renames, notes and alias removals from other clients are reflected without restarting the daemon; network/access failures stop the command instead of serving stale data.
@@ -393,10 +401,10 @@ The service must use the same user, HOME and configuration directory as the setu
 
 ## Updating, stopping and uninstalling
 
-Stop the running process before installing your target version. This example uses the current `v0.3.44` tag; replace it with a newly published tag when upgrading:
+Stop the running process before installing your target version. This example uses the current `v0.3.45` tag; replace it with a newly published tag when upgrading:
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.44
+npm install -g github:EdenShadow/omni_cli#v0.3.45
 omni --version
 omni start
 ```

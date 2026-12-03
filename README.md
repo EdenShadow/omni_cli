@@ -2,7 +2,7 @@
   <a href="https://wanwu321.com/"><img src="docs/images/omni-logo.png" width="88" height="88" alt="万物 AI Logo"></a>
 </p>
 
-Omni CLI 0.3.44 · 设备主人可以为 Antigravity 会话记住操作授权。画布技能补充成员头像和后台派单用法。 [发布说明](docs/release-0.3.44.md)
+Omni CLI 0.3.45 · 画布创建者和项目发起人可以从终端锁定或解锁新访客的个人会话。 [发布说明](docs/release-0.3.45.md)
 
 <h1 align="center">Omni CLI · 万物命令行设备</h1>
 
@@ -67,7 +67,7 @@ CLI 可以让本机 AI 使用已授权的脚本、工具和技能；实际控制
 
 ## 内网 NAS
 
-在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.44/edenshadow-omni-cli-0.3.44.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
+在 NAS 上准备 Node.js 24+，用 `npm install -g https://github.com/EdenShadow/omni_cli/releases/download/v0.3.45/edenshadow-omni-cli-0.3.45.tgz` 安装完整版，登录创建 NAS 钥匙的账号。若原 Mac 正在托管，先退出万物客户端，等原主机离线。在 NAS 上执行以下命令，项目 ID 可用 `omni projects` 查看。
 
 ```sh
 omni login
@@ -118,7 +118,7 @@ git --version
 ### 2. 安装 CLI
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.44
+npm install -g github:EdenShadow/omni_cli#v0.3.45
 omni setup
 ```
 
@@ -247,6 +247,14 @@ omni discover <项目ID>
 omni work roster <项目ID>  # 按工位列出会话、@名字、Runtime 和备注
 omni work dispatch --scope <来源会话任务ID> --request <批次UUID> --input /绝对路径/plan.json
 omni work status --scope <来源会话任务ID> --request <批次UUID>
+```
+
+画布创建者和项目发起人可以用下面的命令设置新访客的个人会话。锁定后，新访客仍可使用画布已关联的会话。
+
+```sh
+omni canvas lock <project-id> <canvas-id>
+omni canvas unlock <project-id> <canvas-id>
+omni canvas lock-status <project-id> <canvas-id>
 ```
 
 - `agents list` 返回当前账号有权限查看的 @会话；`sessions list` 同时包含普通会话、完整备注、设备、目录、状态与备注版本号。离线设备仍可发现，`online` 会说明状态。
@@ -408,10 +416,10 @@ journalctl --user -u omni-cli -f
 
 ## 升级、停止和卸载
 
-先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.44` 为例；未来更新时，把标签替换为已发布的新版本：
+先停止常驻进程，再安装目标版本。下面以当前的 `v0.3.45` 为例；未来更新时，把标签替换为已发布的新版本：
 
 ```sh
-npm install -g github:EdenShadow/omni_cli#v0.3.44
+npm install -g github:EdenShadow/omni_cli#v0.3.45
 omni --version
 omni start
 ```
