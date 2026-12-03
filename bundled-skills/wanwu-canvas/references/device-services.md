@@ -19,7 +19,7 @@ const stop = Wanwu.services.watch(job.id, result => {
 });
 ```
 
-showStatus、renderDns、showError 由页面实现。写入按钮先展示新旧值，再调用设备已登记的写动作。服务返回的 state、error 当作数据处理。写动作执行后由设备适配器再读目标，只有 verified 为 true 才会成功。needs_review 表示修改结果待确认，此时用读动作查询，勿自动重发写请求。重复网络提交复用 requestId。status 和 cancel 按任务 ID 调用；取消排队动作，已开始的动作等待真实回执。退出页面注销 watch，恢复时按已有 ID 查询；不要在渲染、加载或订阅回调里自动发起配置写入。服务列表中的 lastVerified 是最近一次成功写入的脱敏回读快照，时间是 at。页面关闭时已领取的任务可继续执行。更新画布代码后要重新绑定设备服务；导入其他团队也要重新选设备、授权。
+showStatus、renderDns、showError 由页面实现。写入按钮先展示新旧值，再调用设备已登记的写动作。服务返回的 state、error 当作数据处理。写动作执行后由设备适配器再读目标，只有 verified 为 true 才会成功。needs_review 表示修改结果待确认，此时用读动作查询，勿自动重发写请求。重复网络提交复用 requestId。status 和 cancel 按任务 ID 调用；取消排队动作，已开始的动作等待真实回执。退出页面注销 watch，恢复时按已有 ID 查询；不要在渲染、加载或订阅回调里自动发起配置写入。服务列表中的 lastVerified 是最近一次成功写入的脱敏回读快照，时间是 at。页面关闭时已领取的任务可继续执行。页面更新后先查询 services.list。主人选择「始终允许我发布的后续版本」后，自己连续发布这张画布可沿用原绑定。其他成员发布、仅授权当前版本或更换设备时，需要主人重新确认。导入其他团队要重新选设备、授权。
 
 AI 排查可用已有绑定会话，或在其工作目录和同一 Runtime 建立专用会话：
 

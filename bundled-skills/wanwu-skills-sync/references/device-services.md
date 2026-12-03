@@ -13,6 +13,6 @@
 {"canvasId":"实际画布UUID","name":"router","title":"办公室软路由","members":[],"script":"/实际路径/router.mjs","actions":[{"name":"dns.read","title":"读取 DNS","mode":"read","fields":[]},{"name":"dns.apply","title":"应用 DNS","mode":"write","fields":[{"name":"dns","type":"string","required":true}]}]}
 ```
 
-沿用本轮 --scope，执行 scripts/sync.mjs service-install --input FILE --request UUID。members 默认只授权设备主人，明确需要共享时填项目成员真实 ID。提示主人检查本机脚本和授权窗口，确认后绑定。更新代码或画布版本需重新确认。验收先从画布读真实值；写入只按用户明确要求，核对 verify 回读。未获授权或设备无法访问时说明实际缺少的条件。
+沿用本轮 --scope，执行 scripts/sync.mjs service-install --input FILE --request UUID。members 默认只授权设备主人，明确需要共享时填项目成员真实 ID。提示主人检查本机脚本和授权窗口，确认后绑定。相同配置已绑定时直接使用 service-list 返回的服务。主人可选「始终允许我发布的后续版本」或「仅允许当前版本」。前者适用于主人连续发布同一张画布。更改脚本、动作、参数或可用成员，或其他成员发布画布后，需要主人重新确认。验收先从画布读真实值；写入只按用户明确要求，核对 verify 回读。未获授权或设备无法访问时说明实际缺少的条件。
 
 AI 运维会话也可调用已授权动作：service-list --input FILE 使用 {canvasId}，读取 items 和画布 contentRevision（或通过画布 get 获取）。service-invoke --request UUID --input FILE 使用 {canvasId,contentRevision,service:"router",method:"dns.read",args:{}}。service-status --input FILE 使用 {canvasId,id:任务ID}，直到 succeeded、failed、cancelled、expired 或 needs_review。注册在别的设备上的服务也能按成员权限调用。撤销用 service-revoke --request UUID --input FILE，输入 {canvasId,name}，在原设备主人的会话执行。发布新版本、服务返错、同名冲突时不要重建无关画布。

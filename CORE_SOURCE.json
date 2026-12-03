@@ -152,6 +152,7 @@
     "shared/claude-content.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "shared/conversation-privacy.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "shared/dsh-content.mjs": "0ed22d54899f006662fc1abd928c210963308646",
-    "desktop/approvals.mjs": "be5ec44f35e8181a02ee7ce4b57cb93285db684f"
+    "desktop/approvals.mjs": "be5ec44f35e8181a02ee7ce4b57cb93285db684f",
+    "desktop/device-services.mjs": "791dd8ea5f4aa703c8c019e4bbd9afabb69d4543"
   }
 }
