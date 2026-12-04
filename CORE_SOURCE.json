@@ -139,7 +139,7 @@
   "moduleCommits": {
     "desktop/workbench.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
-    "desktop/bridge.mjs": "904113b031a2369bd442ea89ad48a71609ebd9d8",
+    "desktop/bridge.mjs": "fee960d0d317732a64feab899c90c875ffdd88a8",
     "shared/providers.mjs": "89547f3ee51acfd3f72d56705c68f5d2944858bb",
     "desktop/acp-adapter.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
     "desktop/antigravity-adapter.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",

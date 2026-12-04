@@ -39,3 +39,34 @@ test('the packaged Omni bridge retries an ordinary claim across losses before an
     await f.close();
   }
 });
+
+test('an executing CLI command finishes once after its device credential expires', {
+  skip: !process.env.OMNI_WANWU_SOURCE,
+}, async () => {
+  const {fixture,enqueue,until}=await import('./helpers/bridge-fixture.mjs');
+  const f=await fixture();
+  try {
+    const d=f.devices[0],bridge=d.b;
+    const id=await enqueue(f,d,'Keep this turn active through reconnect');
+    await until(()=>d.runs.length===1);
+    const status=()=>f.app.db.prepare('SELECT status FROM commands WHERE id=?').get(id).status;
+    const {installation}=f.app.db.prepare('SELECT installation FROM devices WHERE id=?').get(d.bound.device.id);
+    const rotated=await f.call('/auth/login',null,'POST',{username:'skill_test_owner',password:'test-password-only',installation});
+    let renewals=0;
+    bridge.recoverBinding=async(force)=>{
+      if(!force)return;
+      renewals++;
+      d.bound.deviceToken=bridge.store.deviceToken=rotated.deviceBinding.deviceToken;
+    };
+    const socket=bridge.ws;socket.close();await until(()=>socket.readyState===3);
+    await bridge.resume();await bridge.resume();
+    await until(()=>bridge.ws!==socket&&bridge.ws?.readyState===1);
+    assert.equal(renewals,1);
+    assert.equal(status(),'running');
+    d.finish();
+    await until(()=>status()==='done');
+    assert.equal(d.runs.length,1);
+  } finally {
+    await f.close();
+  }
+});
