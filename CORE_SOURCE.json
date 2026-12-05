@@ -137,12 +137,12 @@
     "zod"
   ],
   "moduleCommits": {
-    "desktop/workbench.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
+    "desktop/workbench.mjs": "150fe559590854c992ff861643405e0533abe966",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
     "desktop/bridge.mjs": "fee960d0d317732a64feab899c90c875ffdd88a8",
     "shared/providers.mjs": "89547f3ee51acfd3f72d56705c68f5d2944858bb",
-    "desktop/acp-adapter.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
-    "desktop/antigravity-adapter.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
+    "desktop/acp-adapter.mjs": "150fe559590854c992ff861643405e0533abe966",
+    "desktop/antigravity-adapter.mjs": "150fe559590854c992ff861643405e0533abe966",
     "shared/work-transcript.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "desktop/antigravity-fork.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
     "desktop/cursor-adapter.mjs": "0ed22d54899f006662fc1abd928c210963308646",
@@ -155,6 +155,8 @@
     "desktop/approvals.mjs": "be5ec44f35e8181a02ee7ce4b57cb93285db684f",
     "desktop/device-services.mjs": "791dd8ea5f4aa703c8c019e4bbd9afabb69d4543",
     "desktop/skills/update-barrier.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
-    "shared/command-error.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f"
+    "shared/command-error.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
+    "desktop/dsh-host-plugin.mjs": "150fe559590854c992ff861643405e0533abe966",
+    "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966"
   }
 }

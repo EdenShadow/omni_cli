@@ -3,46 +3,35 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {AntigravityAdapter,createTurnWatchdog} from '../lib/desktop/antigravity-adapter.mjs';
+import {AntigravityAdapter} from '../lib/desktop/antigravity-adapter.mjs';
 
-test('only runtime progress extends idle time, nested approvals pause it, and the deadline stays fixed', t=>{
+test('long pauses before the first update and during a tool produce no notices or cancellation', async t => {
   t.mock.timers.enable({apis:['setTimeout']});
-  const failures=[];
-  const start=()=>createTurnWatchdog(reason=>failures.push(reason));
-  let watch=start();
-  t.mock.timers.tick(125000);
-  watch.activity();
-  t.mock.timers.tick(179999);
-  assert.deepEqual(failures,[]);
-  t.mock.timers.tick(1);
-  assert.deepEqual(failures,['WANWU_AGY_IDLE_TIMEOUT']);
-  watch=start();
-  watch.beginApproval();
-  watch.beginApproval();
-  t.mock.timers.tick(185000);
-  watch.endApproval();
-  t.mock.timers.tick(185000);
-  watch.endApproval();
-  t.mock.timers.tick(179999);
-  assert.equal(failures.length,1);
-  watch.activity();
-  for(let i=0;i<4;i++){t.mock.timers.tick(100000);watch.activity();}
-  assert.deepEqual(failures,['WANWU_AGY_IDLE_TIMEOUT','WANWU_AGY_TURN_TIMEOUT']);
-  watch=start();watch.stop();
-  t.mock.timers.tick(900000);
-  assert.equal(failures.length,2);
-});
-
-test('a pending Wanwu question keeps a silent native tool alive until it receives the answer', t=>{
-  t.mock.timers.enable({apis:['setTimeout']});
-  let waiting=true, reason;
-  const watch=createTurnWatchdog(value=>{reason=value;},{hasPendingInput:()=>waiting});
-  t.mock.timers.tick(180000);
-  assert.equal(reason,undefined);
-  waiting=false;
-  watch.activity();
-  t.mock.timers.tick(180000);
-  assert.equal(reason,'WANWU_AGY_IDLE_TIMEOUT');
+  const adapter = new AntigravityAdapter('agy');
+  const rows = [];
+  const send = t.mock.fn();
+  t.mock.method(adapter, 'withClient', (_cwd, execute, receive) => {
+    const update = payload => receive('session/update', {sessionId:'one', update:payload});
+    return execute({send, async rpc(method) {
+      if (method === 'session/load') return {};
+      assert.equal(method, 'session/prompt');
+      t.mock.timers.tick(4 * 60_000);
+      assert.deepEqual(rows, []);
+      assert.equal(send.mock.callCount(), 0);
+      await update({sessionUpdate:'tool_call', toolCallId:'draw', title:'Draw', status:'in_progress'});
+      t.mock.timers.tick(8 * 60_000);
+      assert.deepEqual(rows.map(row => row.label), ['Draw']);
+      assert.equal(send.mock.callCount(), 0);
+      await update({sessionUpdate:'tool_call_update', toolCallId:'draw', status:'completed'});
+      await update({sessionUpdate:'agent_message_chunk', content:{type:'text', text:'Done'}});
+      return {stopReason:'end_turn'};
+    }});
+  });
+  const result = await adapter.run('one', 'draw', row => rows.push(row), {cwd:tmpdir()});
+  assert.equal(result.cancelled, false);
+  assert.equal(rows.at(-1).text, 'Done');
+  t.mock.timers.tick(15 * 60_000);
+  assert.equal(send.mock.callCount(), 0);
 });
 
 const diagnostic='agent executor error: expected pending tool step at index 129, got status CORTEX_STEP_STATUS_CANCELED';
@@ -101,8 +90,8 @@ lines.on('line',line=>{
   assert.equal(adapter.idleClients.size,0);
   await assert.rejects(run('rpc-error'),/CORTEX_STEP_STATUS_CANCELED/);
   await assert.rejects(run('exit'),/WANWU_AGY_PROCESS_EXITED 19/);
-  adapter.startWatchdog=onTimeout=>createTurnWatchdog(onTimeout,{idleMs:25,limitMs:5000});
-  await assert.rejects(run('hang'),/WANWU_AGY_IDLE_TIMEOUT/);
+  t.mock.timers.enable({apis:['setTimeout']});
+  await assert.rejects(run('hang', {onSteerReady:()=>t.mock.timers.tick(15 * 60_000)}), /WANWU_AGY_TURN_TIMEOUT/);
   assert.equal(adapter.connections.size,0);
   assert.ok(await run('pid'));
 });
