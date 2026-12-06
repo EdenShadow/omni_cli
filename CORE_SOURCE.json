@@ -139,14 +139,14 @@
   "moduleCommits": {
     "desktop/workbench.mjs": "150fe559590854c992ff861643405e0533abe966",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
-    "desktop/bridge.mjs": "fee960d0d317732a64feab899c90c875ffdd88a8",
+    "desktop/bridge.mjs": "40a49e9a735d29f4e6317932aa476230711d831e",
     "shared/providers.mjs": "89547f3ee51acfd3f72d56705c68f5d2944858bb",
     "desktop/acp-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
     "desktop/antigravity-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
     "shared/work-transcript.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "desktop/antigravity-fork.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
     "desktop/cursor-adapter.mjs": "0ed22d54899f006662fc1abd928c210963308646",
-    "desktop/dsh-adapter.mjs": "0ed22d54899f006662fc1abd928c210963308646",
+    "desktop/dsh-adapter.mjs": "40a49e9a735d29f4e6317932aa476230711d831e",
     "desktop/runtime-history.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "desktop/runtimes.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
     "shared/claude-content.mjs": "0ed22d54899f006662fc1abd928c210963308646",
@@ -156,7 +156,7 @@
     "desktop/device-services.mjs": "791dd8ea5f4aa703c8c019e4bbd9afabb69d4543",
     "desktop/skills/update-barrier.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
     "shared/command-error.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
-    "desktop/dsh-host-plugin.mjs": "150fe559590854c992ff861643405e0533abe966",
+    "desktop/dsh-host-plugin.mjs": "40a49e9a735d29f4e6317932aa476230711d831e",
     "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966"
   }
 }
