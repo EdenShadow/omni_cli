@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {AntigravityAdapter} from '../lib/desktop/antigravity-adapter.mjs';
+import {AntigravityAdapter} from '../src/antigravity-adapter.mjs';
 import {CursorAdapter} from '../lib/desktop/cursor-adapter.mjs';
 
 for (const Adapter of [AntigravityAdapter, CursorAdapter]) test(`${Adapter.name} can finish a long turn including a silent tool`, async t => {
