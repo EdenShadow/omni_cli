@@ -1,6 +1,6 @@
 {
   "repository": "EdenShadow/wanwu_ai",
-  "commit": "f4908d039f0226fa7d94df18eb546e10a036334c",
+  "commit": "ef8ccffb948a59bcb3bca86fa9b0ed42ce004afc",
   "modules": [
     "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",
@@ -21,6 +21,7 @@
     "desktop/cursor-adapter.mjs",
     "desktop/cursor-guidance-hook.mjs",
     "desktop/cursor-guidance.mjs",
+    "desktop/cursor-quota.mjs",
     "desktop/default-workspaces.mjs",
     "desktop/device-scheduler.mjs",
     "desktop/device-services.mjs",
@@ -29,6 +30,7 @@
     "desktop/dsh-host-plugin.mjs",
     "desktop/dsh-model-catalog.mjs",
     "desktop/dsh-paths.mjs",
+    "desktop/dsh-quota.mjs",
     "desktop/dsh-run-completion.mjs",
     "desktop/dsh-stream-relay.mjs",
     "desktop/file-access.mjs",
@@ -42,6 +44,7 @@
     "desktop/runtime-history.mjs",
     "desktop/runtime-launch.mjs",
     "desktop/runtime-question-flow.mjs",
+    "desktop/runtime-quota.mjs",
     "desktop/runtime-stream-outbox.mjs",
     "desktop/runtimes.mjs",
     "desktop/skills/chat-share.mjs",
