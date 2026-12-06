@@ -4,22 +4,23 @@ import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {AntigravityAdapter} from '../lib/desktop/antigravity-adapter.mjs';
+import {CursorAdapter} from '../lib/desktop/cursor-adapter.mjs';
 
-test('long pauses before the first update and during a tool produce no notices or cancellation', async t => {
+for (const Adapter of [AntigravityAdapter, CursorAdapter]) test(`${Adapter.name} can finish a long turn including a silent tool`, async t => {
   t.mock.timers.enable({apis:['setTimeout']});
-  const adapter = new AntigravityAdapter('agy');
+  const adapter = new Adapter('unused');
   const rows = [];
   const send = t.mock.fn();
   t.mock.method(adapter, 'withClient', (_cwd, execute, receive) => {
     const update = payload => receive('session/update', {sessionId:'one', update:payload});
     return execute({send, async rpc(method) {
-      if (method === 'session/load') return {};
+      if (method === 'session/load' || method === 'session/set_mode') return {};
       assert.equal(method, 'session/prompt');
-      t.mock.timers.tick(4 * 60_000);
+      t.mock.timers.tick(16 * 60_000);
       assert.deepEqual(rows, []);
       assert.equal(send.mock.callCount(), 0);
       await update({sessionUpdate:'tool_call', toolCallId:'draw', title:'Draw', status:'in_progress'});
-      t.mock.timers.tick(8 * 60_000);
+      t.mock.timers.tick(60 * 60_000);
       assert.deepEqual(rows.map(row => row.label), ['Draw']);
       assert.equal(send.mock.callCount(), 0);
       await update({sessionUpdate:'tool_call_update', toolCallId:'draw', status:'completed'});
@@ -91,7 +92,14 @@ lines.on('line',line=>{
   await assert.rejects(run('rpc-error'),/CORTEX_STEP_STATUS_CANCELED/);
   await assert.rejects(run('exit'),/WANWU_AGY_PROCESS_EXITED 19/);
   t.mock.timers.enable({apis:['setTimeout']});
-  await assert.rejects(run('hang', {onSteerReady:()=>t.mock.timers.tick(15 * 60_000)}), /WANWU_AGY_TURN_TIMEOUT/);
+  const stopped = await adapter.run('one','hang',()=>{},{
+    ...options,
+    onSteerReady() {
+      t.mock.timers.tick(90 * 60_000);
+      adapter.cancel('one');
+    },
+  });
+  assert.equal(stopped.cancelled,true);
   assert.equal(adapter.connections.size,0);
   assert.ok(await run('pid'));
 });

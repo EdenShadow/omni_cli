@@ -3,19 +3,31 @@ import assert from 'node:assert/strict';
 import {CodexAdapter} from '../lib/desktop/runtimes.mjs';
 import {RuntimeBridge} from '../lib/desktop/bridge.mjs';
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function fixture(timeout=25){
- const adapter=new CodexAdapter('unused',null,{reconnectTimeoutMs:timeout}),calls=[],events=[];adapter.start=async()=>{};adapter.fresh.add('thread');
+async function fixture(){
+ const adapter=new CodexAdapter('unused',null),calls=[],events=[];adapter.start=async()=>{};adapter.fresh.add('thread');
  adapter.rpc=async(method,params)=>{calls.push({method,params});return {turn:{id:'turn-1'}};};
  const result=adapter.run('thread','test',e=>events.push(e));result.catch(()=>{});await delay(0);
  const emit=(method,params={})=>adapter.receive({method,params:{threadId:'thread',turnId:'turn-1',...params}});
  return {adapter,calls,events,result,emit};
 }
-test('continuous reconnects expire without resetting the budget or starting another turn',async()=>{
- const f=await fixture();f.emit('error',{willRetry:true,message:'Reconnecting 1/5'});await delay(15);f.emit('error',{willRetry:true,message:'Reconnecting 2/5'});
- await assert.rejects(f.result,/连接持续中断/);assert.equal(f.calls.filter(c=>c.method==='turn/start').length,1);assert.equal(f.calls.filter(c=>c.method==='turn/interrupt').length,1);assert.equal(f.adapter.turns.size,0);
+test('retryable connection errors keep the same Codex turn until the runtime completes it',async t=>{
+ const f=await fixture();
+ t.mock.timers.enable({apis:['setTimeout']});
+ await f.emit('error',{willRetry:true,message:'Reconnecting 1/5'});
+ t.mock.timers.tick(60 * 60_000);
+ await f.emit('error',{willRetry:true,message:'Reconnecting 2/5'});
+ assert.equal(f.events.at(-1).attempts,2);
+ assert.equal(f.calls.filter(c=>c.method==='turn/start').length,1);
+ assert.equal(f.calls.filter(c=>c.method==='turn/interrupt').length,0);
+ await f.emit('turn/completed',{turn:{id:'turn-1',status:'completed'}});
+ assert.deepEqual(await f.result,{cancelled:false});
 });
-test('real progress clears recovery timeout and long-running tools are allowed',async()=>{
- const f=await fixture();f.emit('error',{willRetry:true});f.emit('item/started',{item:{id:'generate',type:'imageGeneration',status:'inProgress'}});await delay(45);
+test('a long-running Codex tool can complete after connection recovery',async t=>{
+ const f=await fixture();
+ t.mock.timers.enable({apis:['setTimeout']});
+ await f.emit('error',{willRetry:true});
+ await f.emit('item/started',{item:{id:'generate',type:'imageGeneration',status:'inProgress'}});
+ t.mock.timers.tick(60 * 60_000);
  assert.equal(f.adapter.turns.size,1);assert.equal(f.calls.filter(c=>c.method==='turn/interrupt').length,0);
  f.emit('turn/completed',{turn:{id:'turn-1',status:'completed'}});assert.deepEqual(await f.result,{cancelled:false});
 });
@@ -35,7 +47,7 @@ for(const willRetry of [true,false,undefined])test(`model capacity ends the turn
  const f=await fixture();const turn=f.adapter.turns.get('thread');
  f.emit('error',{willRetry,error:{message:capacity}});
  await assert.rejects(f.result,{message:capacity});
- assert.equal(f.adapter.turns.size,0);assert.equal(turn.reconnectTimer,null);
+ assert.equal(f.adapter.turns.size,0);
  assert.equal(turn.controller.signal.aborted,true);
  assert.equal(f.events.at(-1).willRetry,false);assert.equal(f.events.at(-1).status,'failed');
  assert.equal(f.calls.filter(c=>c.method==='turn/interrupt').length,willRetry===false?0:1);
