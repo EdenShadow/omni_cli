@@ -1,6 +1,6 @@
 {
   "repository": "EdenShadow/wanwu_ai",
-  "commit": "ef8ccffb948a59bcb3bca86fa9b0ed42ce004afc",
+  "commit": "d41eab15482aadc07ac7d894c860b8a4b143de47",
   "modules": [
     "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",
@@ -29,9 +29,12 @@
     "desktop/dsh-desktop.mjs",
     "desktop/dsh-host-plugin.mjs",
     "desktop/dsh-model-catalog.mjs",
+    "desktop/dsh-native-sharing.mjs",
     "desktop/dsh-paths.mjs",
+    "desktop/dsh-peer.mjs",
     "desktop/dsh-quota.mjs",
     "desktop/dsh-run-completion.mjs",
+    "desktop/dsh-sharing-settings.mjs",
     "desktop/dsh-stream-relay.mjs",
     "desktop/file-access.mjs",
     "desktop/folder-archive.mjs",
@@ -146,10 +149,10 @@
     "shared/providers.mjs": "89547f3ee51acfd3f72d56705c68f5d2944858bb",
     "desktop/acp-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
     "desktop/antigravity-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
-    "shared/work-transcript.mjs": "0ed22d54899f006662fc1abd928c210963308646",
+    "shared/work-transcript.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
     "desktop/antigravity-fork.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
     "desktop/cursor-adapter.mjs": "0ed22d54899f006662fc1abd928c210963308646",
-    "desktop/dsh-adapter.mjs": "40a49e9a735d29f4e6317932aa476230711d831e",
+    "desktop/dsh-adapter.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
     "desktop/runtime-history.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "desktop/runtimes.mjs": "0e605e77484b35ec40710047922d3191694e201a",
     "shared/claude-content.mjs": "0e605e77484b35ec40710047922d3191694e201a",
@@ -159,7 +162,7 @@
     "desktop/device-services.mjs": "791dd8ea5f4aa703c8c019e4bbd9afabb69d4543",
     "desktop/skills/update-barrier.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
     "shared/command-error.mjs": "0e605e77484b35ec40710047922d3191694e201a",
-    "desktop/dsh-host-plugin.mjs": "40a49e9a735d29f4e6317932aa476230711d831e",
+    "desktop/dsh-host-plugin.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
     "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966"
   }
 }

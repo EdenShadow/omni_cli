@@ -2,6 +2,7 @@ import {folderPickerAccess,setFolderPickerAccess} from './folder-access.mjs';
 import {englishDiagnostic} from './diagnostics.mjs';
 import {PROVIDERS} from '../lib/shared/providers.mjs';
 import {clearAntigravitySessionGrants} from '../lib/desktop/approvals.mjs';
+import {dshSharingSettings} from '../lib/desktop/dsh-sharing-settings.mjs';
 import {workCommand} from './work-command.mjs';
 import {nasCommand} from './nas-command.mjs';
 import {login} from './login.mjs';
@@ -28,6 +29,7 @@ omni nas status <project-id>      Show the NAS port, address and status
 omni start                        Run in the foreground (Ctrl+C to stop)
 omni status                       Show the current account and device
 omni runtimes                     Detect Codex, Claude Code, Antigravity, Cursor and DeepSeek Harness
+omni runtimes harness-sharing [status|enable|disable]  Share conversations with the local Harness desktop app
 omni runtimes order               Show @Bot runtime priority (use order --help to change it)
 omni projects                     List your projects and their IDs
 omni projects join <code>         Join a team using a project ID or invite code
@@ -154,6 +156,14 @@ export async function main(args){
   if(['help','--help','-h'].includes(command)){console.log(help);return;}
   if(['--version','version'].includes(command)){console.log(version);return;}
   if(command==='runtimes'){
+    if(args[1]==='harness-sharing'){
+      const help='omni runtimes harness-sharing [status|enable|disable]\nQuit DeepSeek Harness after its current task before changing this setting, then reopen it.';
+      const action=args[2]||'status';
+      if(['--help','-h'].includes(action)){console.log(help);return;}
+      if(args.length>3||!['status','enable','disable'].includes(action))throw Error(help);
+      print(dshSharingSettings(action));
+      return;
+    }
     if(args.length===1){print(detectRuntimes());return;}
     if(args[1]==='--help'||args[1]==='order'&&['--help','-h'].includes(args[2])){console.log(runtimeOrderHelp);return;}
     if(args[1]!=='order')throw Error(runtimeOrderHelp);

@@ -45,6 +45,7 @@ function copy(name){
   }
 }
 copy('desktop/binding-recovery.mjs');copy('shared/project-computers.mjs');copy('desktop/bridge.mjs');copy('desktop/dsh-host-plugin.mjs');
+copy('desktop/dsh-native-sharing.mjs');copy('desktop/dsh-sharing-settings.mjs');
 for(const name of ['announcement-designer','office-character-studio','office-space-designer','wanwu-canvas','wanwu-skills-sync'])fs.cpSync(path.join(source,'bundled-skills',name),path.join(target,'bundled-skills',name),{recursive:true,filter:p=>!p.includes('__pycache__')&&!p.endsWith('.pyc')});
 // Let pending HTTP handles close normally; forced exit can crash libuv on Windows.
 for(const name of ['wanwu-skills-sync/scripts/sync.mjs','wanwu-canvas/scripts/canvas.mjs']){

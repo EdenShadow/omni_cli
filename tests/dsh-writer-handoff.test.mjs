@@ -1,22 +1,61 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {mkdtempSync, mkdirSync, writeFileSync, rmSync} from 'node:fs';
+import {mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
+import {parse} from 'yaml';
 import {once} from 'node:events';
+import {spawn} from 'node:child_process';
+import {createInterface} from 'node:readline';
+import {pathToFileURL} from 'node:url';
+import {setTimeout as delay} from 'node:timers/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {findDesktopDsh} from '../lib/desktop/dsh-desktop.mjs';
+import {findDesktopDsh,desktopDshLaunch} from '../lib/desktop/dsh-desktop.mjs';
+import {dshSharingSettings} from '../lib/desktop/dsh-sharing-settings.mjs';
+import {dshHostPlugin} from '../lib/desktop/dsh-paths.mjs';
 import {DshAdapter, ExternalDshAdapter} from '../lib/desktop/dsh-adapter.mjs';
 
 const executable = findDesktopDsh();
 
-test('an idle Harness writer hands off the same conversation while a separate turn keeps running', {
+// Start the published Electron desktop host with its normal profile lookup.
+// A fixture-only stdio plugin drives the native side in place of window input.
+function launchNativeDesktop(adapter,options,home,modelPatch){
+  const profile=path.join(home,'profiles','desktop');
+  mkdirSync(profile,{recursive:true});
+  writeFileSync(path.join(profile,'package.json'),JSON.stringify({name:'dsh-profile-desktop',private:true,
+    dsh:{profile:{bundles:['@deepseek-ai/dsh-base','@deepseek-ai/dsh-web-app']}}}));
+  const rows=JSON.parse(readFileSync(modelPatch,'utf8'));
+  rows.push({insert:[{id:'test-driver',name:pathToFileURL(dshHostPlugin()).href}]});
+  writeFileSync(path.join(profile,'cordis.patch.yml'),JSON.stringify(rows));
+  dshSharingSettings('enable',home);
+  const entry=path.join(path.dirname(desktopDshLaunch(executable).args[1]),'index.js');
+  const runtime=path.resolve(path.dirname(entry),'../../../..');
+  const primary=path.join(runtime,'../../runtime/primary-runtime');
+  const child=adapter.child=spawn(executable,['--expose-internals',entry,runtime,profile,primary],{
+    env:{...process.env,...options.environment(),DSH_HOME:home,ELECTRON_RUN_AS_NODE:'1',DSH_TELEMETRY_DISABLED:'1'},
+    stdio:['pipe','ignore','ignore','pipe','ipc'],windowsHide:true,
+  });
+  const ready=Promise.withResolvers();
+  ready.promise.catch(()=>{});
+  adapter.start=()=>ready.promise;
+  child.on('message',message=>{
+    if(message.type==='ready')ready.resolve();
+    if(message.type==='fatal')ready.reject(Error('Isolated native desktop profile failed to start'));
+  });
+  child.once('error',error=>{ready.reject(error);adapter.fail(error);});
+  child.once('exit',()=>{const error=Error('Native desktop fixture stopped');ready.reject(error);adapter.fail(error);});
+  createInterface({input:child.stdio[3]}).on('line',line=>void adapter.receive(JSON.parse(line)));
+}
+
+for(const shared of [false,true])test(shared?'the native Harness stays open and handles the Wanwu turn in the same session':'Harness writers hand off the same conversation in both directions, including a busy native owner', {
   skip: !executable, timeout: 120_000,
 }, async t => {
   const root = mkdtempSync(path.join(tmpdir(), 'wanwu-harness-test-'));
   const home = path.join(root, 'home'), cwd = path.join(root, 'project');
   mkdirSync(cwd);
   const started = Promise.withResolvers(), finish = Promise.withResolvers();
+  const nativeStarted = Promise.withResolvers(), nativeFinish = Promise.withResolvers();
+  const sharedStarted = Promise.withResolvers(), sharedFinish = Promise.withResolvers();
   const server = createServer(async (req, res) => {
     let body = '';
     for await (const chunk of req) body += chunk;
@@ -28,6 +67,14 @@ test('an idle Harness writer hands off the same conversation while a separate tu
     if (body.includes('slow-test-turn')) {
       started.resolve();
       await finish.promise;
+    }
+    if (body.includes('native-turn-in-progress')) {
+      nativeStarted.resolve();
+      await nativeFinish.promise;
+    }
+    if(body.includes('cancel-shared-active-turn')){
+      sharedStarted.resolve();
+      await sharedFinish.promise;
     }
     res.writeHead(200, {'Content-Type':'text/event-stream'});
     for (const [delta, reason] of [[{role:'assistant'},null],[{content:'fixture reply'},null],[{},'stop']]) {
@@ -53,8 +100,9 @@ test('an idle Harness writer hands off the same conversation while a separate tu
   })};
   const wanwu = new ExternalDshAdapter(executable, ()=>false, options);
   const native = new DshAdapter(executable, ()=>false, options);
+  if(shared)launchNativeDesktop(native,options,home,patch);
   t.after(async () => {
-    finish.resolve();
+    finish.resolve(); nativeFinish.resolve(); sharedFinish.resolve();
     const hosts = [wanwu,native,...wanwu.writers];
     const exits = hosts.filter(h=>h.child).map(h=>once(h.child,'exit'));
     wanwu.close();native.close();
@@ -71,10 +119,115 @@ test('an idle Harness writer hands off the same conversation while a separate tu
   const history = await native.history(first);
   assert.equal(history.filter(m=>m.role==='user' && m.text==='你好').length,1);
   assert.equal(history.filter(m=>m.role==='assistant' && m.text==='fixture reply').length,1);
-  await native.rpc('configure',{sessionId:first});
-  await assert.rejects(wanwu.run(first,'rejected-before-admission',()=>{}), /占用/);
-  assert(!(await native.history(first)).some(m=>m.text==='rejected-before-admission'));
-  await assert.rejects(native.rpc('configure',{sessionId:second}), /占用/);
+  const nativeTurn = native.run(first,'native-turn-in-progress',()=>{});
+  nativeTurn.catch(()=>{});
+  await Promise.race([nativeStarted.promise,nativeTurn.then(()=>assert.fail('native turn ended early'))]);
+  function submit(text){
+    const waiting=Promise.withResolvers(),events=[];
+    const turn=wanwu.run(first,text,event=>{
+      events.push(event);
+      if(event.id?.startsWith('dsh-writer:')&&event.status==='inProgress')waiting.resolve();
+    });
+    turn.catch(()=>{});
+    return {turn,events,wait:()=>Promise.race([waiting.promise,turn.then(()=>assert.fail('turn finished before waiting'))])};
+  }
+  const cancelled=submit('cancel-while-waiting');
+  await cancelled.wait();
+  assert.equal(wanwu.canSteer(first),false);
+  await wanwu.cancel(first);
+  await assert.rejects(cancelled.turn,{code:'WANWU_CANCELLED'});
+  const pending=submit('send-once-after-handoff');
+  await pending.wait();
   finish.resolve();await slow;
   await native.rpc('configure',{sessionId:second});
+  nativeFinish.resolve();
+  assert.equal((await nativeTurn).cancelled,false);
+  if(!shared){
+    // Without the optional native plugin, the writer may remain held after idle.
+    await delay(1100);
+    const heldHistory=await native.history(first);
+    assert(!heldHistory.some(m=>['cancel-while-waiting','send-once-after-handoff'].includes(m.text)));
+    await native.releaseWriter();
+  }
+  assert.equal((await pending.turn).cancelled,false);
+  assert.deepEqual(pending.events.filter(e=>e.id?.startsWith('dsh-writer:')).map(e=>e.status),['inProgress','completed']);
+  const after=shared?await native.history(first):await wanwu.history(first);
+  assert.deepEqual(after.filter(m=>m.role==='user').map(m=>m.text),['你好','native-turn-in-progress','send-once-after-handoff']);
+  assert.equal(after.filter(m=>m.role==='assistant'&&m.text==='fixture reply').length,3);
+  if(shared){
+    await assert.rejects(wanwu.run(first,'incompatible access',()=>{},{access:'full'}),/权限/);
+    assert(!(await native.history(first)).some(m=>m.text==='incompatible access'));
+    const remote=wanwu.run(first,'cancel-shared-active-turn',()=>{});
+    await Promise.race([sharedStarted.promise,remote.then(()=>assert.fail('shared turn ended early'))]);
+    const next='native-queued-follow-up';
+    await native.rpc('prompt',{sessionId:first,requestId:next,mode:'queue',content:native.content(next)});
+    await wanwu.cancel(first);
+    sharedFinish.resolve();
+    assert.equal((await remote).cancelled,true);
+    // Native cancellation pauses the inbox. Its next send wakes it and must
+    // retain the queued message, even after the shared connection is gone.
+    assert.equal((await native.run(first,'native follow-up',()=>{})).cancelled,false);
+    assert.equal((await native.rpc('run-state',{sessionId:first,requestId:next})).reason?.kind,'completed');
+    const visible=await wanwu.history(first);
+    for(const text of [next,'cancel-shared-active-turn','native follow-up'])assert.equal(visible.filter(m=>m.text===text).length,1);
+  }
+});
+
+test('enabling and disabling sharing preserves other native plugin settings',t=>{
+  const home=mkdtempSync(path.join(tmpdir(),'wanwu-profile-'));
+  t.after(()=>rmSync(home,{recursive:true,force:true}));
+  const dir=path.join(home,'profiles','desktop'),file=path.join(dir,'cordis.patch.yml');
+  mkdirSync(dir,{recursive:true});
+  const previous='# User configuration\n- id: example\n  config:\n    arbitrary: value\n';
+  writeFileSync(file,previous);
+  assert.deepEqual(dshSharingSettings('status',home),{enabled:false});
+  dshSharingSettings('enable',home);
+  const saved=readFileSync(file,'utf8');
+  assert.match(saved,/# User configuration/);
+  assert.deepEqual(parse(saved)[0],parse(previous)[0]);
+  dshSharingSettings('enable',home);
+  assert.equal(readFileSync(file,'utf8'),saved);
+  assert.deepEqual(dshSharingSettings('status',home),{enabled:true});
+  dshSharingSettings('disable',home);
+  assert.deepEqual(parse(readFileSync(file,'utf8')),parse(previous));
+  const custom='- insert:\n    - id: wanwu-native-session-sharing\n      name: custom-plugin\n';
+  writeFileSync(file,custom);
+  assert.throws(()=>dshSharingSettings('enable',home),/同名/);
+  assert.equal(readFileSync(file,'utf8'),custom);
+});
+
+test('only writer acquisition is retried, never configuration errors or a submitted prompt',async()=>{
+  for(const failure of ['acquire-writer','configure','prompt']){
+    const adapter=new DshAdapter('unused',()=>false),calls=[];
+    adapter.sessionWriter=true;
+    adapter.rpc=async method=>{
+      calls.push(method);
+      if(method===failure){
+        const error=Error('fixture failure');
+        if(method!=='acquire-writer')error.code='session/writer-held';
+        throw error;
+      }
+      return {};
+    };
+    await assert.rejects(adapter.run('same','send once',()=>{}),/fixture failure/);
+    const phases=['acquire-writer','configure','prompt'];
+    assert.deepEqual(calls,phases.slice(0,phases.indexOf(failure)+1));
+  }
+});
+
+test('cancelling after acquisition but before configuration finishes never sends or cancels a native prompt',async()=>{
+  const adapter=new DshAdapter('unused',()=>false);
+  const started=Promise.withResolvers(),finish=Promise.withResolvers(),calls=[];
+  adapter.sessionWriter=true;
+  adapter.rpc=async method=>{
+    calls.push(method);
+    if(method==='configure'){started.resolve();await finish.promise;}
+    return {};
+  };
+  const turn=adapter.run('same','cancel before sending',()=>{});
+  await started.promise;
+  await adapter.cancel('same');
+  finish.resolve();
+  await assert.rejects(turn,{code:'WANWU_CANCELLED'});
+  assert.deepEqual(calls,['acquire-writer','configure']);
 });
