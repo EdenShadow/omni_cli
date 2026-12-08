@@ -12,6 +12,8 @@ import {hostname} from 'node:os';
 import {loadState,lock} from './state.mjs';
 import {createRequest,DEFAULT_ENDPOINT,endpoint} from './api.mjs';
 import {canvasCommand} from './canvas-command.mjs';
+import {projectAccess, projectAccessHelp} from './project-access.mjs';
+import {accountRequest} from './account-request.mjs';
 import {catalogCommand} from './catalog-command.mjs';
 import {chatCommand} from './chat-command.mjs';
 import {runtimeOrderCommand,runtimeOrderHelp} from './runtime-order.mjs';
@@ -32,6 +34,7 @@ omni runtimes                     Detect Codex, Claude Code, Antigravity, Cursor
 omni runtimes harness-sharing [status|enable|disable]  Share conversations with the local Harness desktop app
 omni runtimes order               Show @Bot runtime priority (use order --help to change it)
 omni projects                     List your projects and their IDs
+omni projects --help              List project members, computers and manage per-member device access
 omni projects join <code>         Join a team using a project ID or invite code
 omni join <project-id>            Add this device to a project you have joined
 omni import <project-id> [provider]  Import existing sessions from the runtime
@@ -178,6 +181,10 @@ export async function main(args){
   if(['agents','sessions','discover'].includes(command))return await catalogCommand(state,command,args.slice(1));
   if(command==='chat')return await chatCommand(state,args.slice(1));
   if(command==='projects'){
+    if(args.slice(1).some(arg=>arg==='--help'||arg==='-h')){console.log('omni projects\nomni projects join <code>\n'+projectAccessHelp);return;}
+    if(['members','devices','device-access'].includes(args[1])){
+      print(await projectAccess(accountRequest(state),args.slice(1)));return;
+    }
     logged(store);const request=createRequest(store);
     if(args[1]==='join'&&args.length===3){
       const code=args[2].trim();if(!code||code.length>200)throw Error('Invalid project ID / invite code');

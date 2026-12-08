@@ -68,8 +68,9 @@ test('manual Antigravity turns resolve their own scope to preview and apply an e
   // Keep ownership of the executing device while removing both ways to edit the target.
   f.app.db.prepare('UPDATE devices SET user_id=? WHERE id=?').run(f.other.user.id,target);
   f.app.db.prepare('UPDATE projects SET owner_id=? WHERE id=?').run(f.other.user.id,f.project.id);
+  await f.call('/projects/'+f.project.id+'/members/'+f.owner.user.id+'/device-access',f.other.token,'PUT',{mode:'all',computerIds:[],revision:0});
   const fresh=randomUUID();
-  await assert.rejects(call(second,'scene-prepare','--request',fresh,'--workspace',path.join(f.dir,fresh),'--kind','device','--device',target,'--text','Change appearance'),/Only the project owner or device owner/);
+  await assert.rejects(call(second,'scene-prepare','--request',fresh,'--workspace',path.join(f.dir,fresh),'--kind','device','--device',target,'--text','Change appearance'),/Only a project manager or device owner/);
  }finally{await f.close();}
 });
 
@@ -90,6 +91,6 @@ test('standard CLI startup shares manual Antigravity with the initiating project
   await until(()=>device.runs.length===1);
   assert.ok(device.runs[0].prompt.includes('<wanwu scope="'+command+'"'));
   const args=['--scope',command,'scene-prepare','--request',randomUUID(),'--workspace',path.join(f.dir,'art'),'--kind','device','--device',device.bound.device.id,'--text','Change workstation'];
-  await assert.rejects(promisify(execFile)(process.execPath,[sync,...args],{env:{...process.env,WANWU_RUNTIME_DIR:device.b.runtimeDirectory,WANWU_CONTEXT_FILE:''}}),/Only the project owner or device owner/);
+  await assert.rejects(promisify(execFile)(process.execPath,[sync,...args],{env:{...process.env,WANWU_RUNTIME_DIR:device.b.runtimeDirectory,WANWU_CONTEXT_FILE:''}}),/Only a project manager or device owner/);
  }finally{await f.close();}
 });

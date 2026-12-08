@@ -39,8 +39,11 @@ const messages = new Map([
   ['--path 用于 NAS 共享目录内的相对路径', 'Use --path for a relative path within the NAS share.'],
 ]);
 
+export const projectDeviceDenied = '这台电脑你没有权限使用，请联系管理员 / You do not have permission to use this computer. Contact a project admin.';
+
 export function englishDiagnostic(message) {
   return String(message).split('\n').map(line => {
+    if (line === projectDeviceDenied) return line;
     if (messages.has(line)) return messages.get(line);
     const missing = line.match(/^没有找到 (.+)，请先安装并登录$/u);
     if (missing) return `Install and sign in to ${missing[1]} before continuing.`;

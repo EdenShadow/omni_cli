@@ -36,7 +36,7 @@ export function createCatalog({request,signal,sleep=(ms=1500)=>delay(ms,undefine
   }
   async function models(project,id){
     const s=await session(project,id),requestId=randomUUID();
-    await request(base(project)+`/devices/${s.deviceId}/workbench`,'POST',{id:requestId,action:'models',provider:s.provider});
+    await request(base(project)+`/devices/${s.deviceId}/workbench`,'POST',{id:requestId,action:'models',provider:s.provider,computerId:s.computerId});
     for(let i=0;i<45;i++){
       signal?.throwIfAborted();
       const r=await request(`/api/workbench/requests/${requestId}`);

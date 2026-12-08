@@ -60,3 +60,13 @@ test('search selects distinct sessions by desk, runtime or short note on one phy
   assert.equal((await catalog.list(project,{device:deviceId})).length,2);
   assert.equal((await catalog.list(project,{device:clone})).length,1);
 });
+
+test('model discovery addresses the desk returned by the authorized session, including copies',async()=>{
+  const f=fixture();
+  const copy=randomUUID();
+  f.session.computerId=copy;
+  await f.c.models(project,id);
+  const discovery=f.calls.find(call=>call.p.endsWith('/workbench'));
+  assert.equal(discovery.p,`/api/projects/${project}/devices/${deviceId}/workbench`);
+  assert.equal(discovery.b.computerId,copy);
+});
