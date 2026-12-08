@@ -1,6 +1,6 @@
 {
   "repository": "EdenShadow/wanwu_ai",
-  "commit": "d41eab15482aadc07ac7d894c860b8a4b143de47",
+  "commit": "05bba67c3428b97b8f9fc0cb24f271ca4000588d",
   "modules": [
     "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",
@@ -143,10 +143,10 @@
     "zod"
   ],
   "moduleCommits": {
-    "desktop/workbench.mjs": "150fe559590854c992ff861643405e0533abe966",
+    "desktop/workbench.mjs": "05bba67c3428b97b8f9fc0cb24f271ca4000588d",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
-    "desktop/bridge.mjs": "40a49e9a735d29f4e6317932aa476230711d831e",
-    "shared/providers.mjs": "89547f3ee51acfd3f72d56705c68f5d2944858bb",
+    "desktop/bridge.mjs": "05bba67c3428b97b8f9fc0cb24f271ca4000588d",
+    "shared/providers.mjs": "05bba67c3428b97b8f9fc0cb24f271ca4000588d",
     "desktop/acp-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
     "desktop/antigravity-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
     "shared/work-transcript.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
