@@ -116,6 +116,7 @@
     "shared/seat-capacity.mjs",
     "shared/session-mentions.mjs",
     "shared/skill-blobs.mjs",
+    "shared/skill-canvas-actions.mjs",
     "shared/skill-credentials.mjs",
     "shared/skill-directory.mjs",
     "shared/skill-icon-art.mjs",
@@ -164,5 +165,13 @@
     "shared/command-error.mjs": "0e605e77484b35ec40710047922d3191694e201a",
     "desktop/dsh-host-plugin.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
     "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966"
+  },
+  "canvasSkillSource": {
+    "commit": "7e1a0fbed4b7d66e880ad4686bba51a5fbd9c4f5",
+    "modules": [
+      "shared/skill-canvas-actions.mjs",
+      "shared/skill-credentials.mjs",
+      "shared/skill-package.mjs"
+    ]
   }
 }
