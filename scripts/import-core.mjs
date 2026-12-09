@@ -23,7 +23,6 @@ function transform(name,s){
   if(name==='desktop/runtimes.mjs'){
     s=s.replace(/^import \{bundledDshEntry\}.*\r?\n/m,'');
     s=s.replace(/^.*if \(provider === 'wanwu'\) return .*bundledDshEntry.*\r?\n/m,'');
-    s=s.replace('"announcement-designer", "wanwu-skills-sync"','"announcement-designer", "wanwu-skills-sync", "wanwu-canvas"');
   }
   if(name==='desktop/dsh-paths.mjs')return `import path from 'node:path';\nimport {homedir} from 'node:os';\nimport {fileURLToPath} from 'node:url';\nexport const dshHome=()=>process.env.DSH_HOME||path.join(homedir(),'.dsh');\nexport const dshHostPlugin=()=>fileURLToPath(new URL('./dsh-host-plugin.mjs',import.meta.url));\nexport const bundledNode=()=>{throw Error('Omni CLI does not bundle an AI runtime');};\n`;
   if(name==='desktop/canvas-capture.mjs')return "export async function captureCanvas(){throw Error('Headless CLI cannot render canvas covers; upload a generated cover with canvas APIs instead.');}\n";
@@ -46,6 +45,7 @@ function copy(name){
 }
 copy('desktop/binding-recovery.mjs');copy('shared/project-computers.mjs');copy('desktop/bridge.mjs');copy('desktop/dsh-host-plugin.mjs');
 copy('desktop/dsh-native-sharing.mjs');copy('desktop/dsh-sharing-settings.mjs');
+fs.copyFileSync(path.join(source,'bundled-skills/versions.json'),path.join(target,'bundled-skills/versions.json'));
 for(const name of ['announcement-designer','office-character-studio','office-space-designer','wanwu-canvas','wanwu-skills-sync'])fs.cpSync(path.join(source,'bundled-skills',name),path.join(target,'bundled-skills',name),{recursive:true,filter:p=>!p.includes('__pycache__')&&!p.endsWith('.pyc')});
 // Let pending HTTP handles close normally; forced exit can crash libuv on Windows.
 for(const name of ['wanwu-skills-sync/scripts/sync.mjs','wanwu-canvas/scripts/canvas.mjs']){
