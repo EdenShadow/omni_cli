@@ -42,3 +42,45 @@ if (stock?.configured) {
 - 使用公网 IPv4、HTTPS 默认端口和固定路径，禁止重定向。画布不能指定域名、请求头和凭据。需要局域网、文件存取或本地程序的操作走已有的 NAS 或设备服务接口。
 - 技能没有声明动作时仍能查询其依赖。动作未就绪时检查钥匙串可见范围和字段。首次给已有技能添加动作或修改接口定义后，由钥匙串创建人核对目标并在项目钥匙库保存一次。所有有权使用该凭据的项目内画布都能调用，无需逐个设置。快赢使用[内置接口](quikwin.md)。
 - 同步助手可用 `service-list --input FILE` 查询 canvasId 对应的 skills 和 items。用 `service-invoke --request UUID --input FILE` 传 canvasId、contentRevision、service（如 @wanwu/inventory）、本次列表的 expectedServiceId、method（动作名）和 args。
+
+## 先登录，再读取统计数据
+
+如果上游需要临时令牌，在只读 GET 动作里加入 `auth`。画布继续用 `Wanwu.skills.invoke()`，可自行安排刷新、并行查询、计算和绘图。鉴权和业务请求都由万物服务器执行，无需设备或 AI 会话。每次新的查询单独登录一次，令牌只用于这次请求；重查同一次调用的结果请复用 requestId。
+
+例如一个统计服务的钥匙串依赖 `platform-account` 声明了 `username`、`password`。技能作者在 `wanwu.canvas.json` 声明以下动作，并将示例地址替换为服务的正式 HTTPS 地址：
+
+```json
+{
+  "schemaVersion": 1,
+  "skill": "reporting",
+  "actions": [{
+    "name": "finance.read",
+    "title": "读取财务统计",
+    "method": "GET",
+    "url": "https://reports.example.org/api/v1/admin/finance",
+    "dependency": "platform-account",
+    "fields": [{"name":"timezone","type":"string"}],
+    "headers": {"X-Admin-UI-Request":"1"},
+    "auth": {
+      "url": "https://reports.example.org/api/v1/auth/login",
+      "format": "json",
+      "fields": [{"field":"username","as":"email"},{"field":"password","as":"password"}],
+      "tokenPath": "data.access_token",
+      "header": "Authorization",
+      "prefix": "Bearer "
+    },
+    "result": ["data.today_profit", "data.month_profit", "data.models.model", "data.models.priced"]
+  }]
+}
+```
+
+```js
+await Wanwu.ready;
+const job = await Wanwu.skills.invoke('reporting', 'finance.read', {timezone: 'Asia/Shanghai'});
+if (job.status === 'succeeded') renderFinance(job.state.data);
+```
+
+- 钥匙串所有者在团队钥匙库编辑凭据，核对登录字段、登录地址、GET 地址和返回字段，勾选需要开放的查询并保存。修改动作定义后需要重新核对。取消勾选后立即停止使用；每次调用还要满足当前成员的项目和凭据可见范围。
+- 鉴权使用固定 HTTPS POST。默认发送 JSON；表单令牌服务用 `"format":"form"`，将应用 ID 和密钥映射到表单字段。需要 OAuth 客户端凭据模式时加 `"grantType":"client_credentials"`，并按响应填写 `tokenPath`（例如 `access_token`）。遇到验证码、双重验证或登录失败时停止，请使用上游支持的服务账号或机器凭据。
+- 令牌只进入预先声明的业务请求头。支持 Authorization、Api-Key、Token，以及以 X- 开头、以 Token、Key 或 Authorization 结尾的凭证头（例如 X-Partner-Token）。保留的转发和路由头不可用，前缀可用 Bearer、Token（各带一个空格）或空串。可选固定业务标记为 `X-Admin-UI-Request: 1` 和 `X-Requested-With: XMLHttpRequest`。登录请求不带画布输入。
+- `result` 用点号指定要返回的叶子字段；数组中的每一行都按同一字段表筛选，保留顺序、零值和 null。例如 `data.models.model` 只返回每一行的 model。对象必须列出具体子字段。业务请求失败时保留上次成功数据，并显示失败状态。

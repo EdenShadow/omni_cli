@@ -168,7 +168,7 @@
     "desktop/local-outputs.mjs": "022289aead156f2deb8bd1c81d84a5690d375411"
   },
   "canvasSkillSource": {
-    "commit": "7e1a0fbed4b7d66e880ad4686bba51a5fbd9c4f5",
+    "commit": "02513821b02a5e16e17a6d5647920be8900d4829",
     "modules": [
       "shared/skill-canvas-actions.mjs",
       "shared/skill-credentials.mjs",

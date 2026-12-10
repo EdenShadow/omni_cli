@@ -2,7 +2,7 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.24.4"
+  version: "1.24.5"
 ---
 
 # Omni Canvas
@@ -17,7 +17,7 @@ When creating, editing or reviewing a canvas, consult the relevant [security bou
 
 For multistep forms, mini-games, camera/photo selection and custom windows, follow [custom interactions](references/interactions.md). Submit text and files to the original AI session. Windows are session-local by default, with an explicit global option.
 
-Use [project skill actions](references/canvas-skills.md) for Wanwu.skills.list, credentials and invoke. For 快赢 / Quikwin use the [built-in service](references/quikwin.md) @wanwu/quikwin. Calls run directly with eligible project credentials, including queued and scheduled calls. Keep secrets on the server. Never ask for per-canvas grants or silently fall back to an AI session.
+Use [project skill actions](references/canvas-skills.md) for Wanwu.skills.list, credentials and invoke. For 快赢 / Quikwin use the [built-in service](references/quikwin.md) @wanwu/quikwin. Calls run directly with eligible project credentials, including queued and scheduled calls. Keep secrets on the server. Never ask for per-canvas grants or silently fall back to an AI session. For a dashboard that needs a login token, declare the server-side token exchange and selected read-only result fields in that guide.
 
 For a panel that operates an office router, NAS or other LAN service, follow [device services](references/device-services.md) from actual device binding to verified canvas operation. Ask only for missing device information. For work dispatched by device, avatar, @name, runtime or session note, run `node scripts/canvas.mjs work-roster` and follow [AI tasks](references/ai-tasks.md) for parallel or dependent execution.
 
