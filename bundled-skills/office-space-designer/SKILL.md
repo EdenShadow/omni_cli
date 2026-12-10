@@ -1,6 +1,8 @@
 ---
 name: office-space-designer
 description: Create or edit editable tile-based Omni AI project spaces, floor plans with doors, meeting and executive rooms, workstation capacity, furniture, animated props, front-facing announcement/canvas/Skills boards, device appearances, member clones and interactive mechanisms. Use for scene generation, theming, layout edits and individual props.
+metadata:
+  version: "1.3.25"
 ---
 
 # Project space designer
