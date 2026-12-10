@@ -146,7 +146,7 @@
   "moduleCommits": {
     "desktop/workbench.mjs": "05bba67c3428b97b8f9fc0cb24f271ca4000588d",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
-    "desktop/bridge.mjs": "05bba67c3428b97b8f9fc0cb24f271ca4000588d",
+    "desktop/bridge.mjs": "022289aead156f2deb8bd1c81d84a5690d375411",
     "shared/providers.mjs": "05bba67c3428b97b8f9fc0cb24f271ca4000588d",
     "desktop/acp-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
     "desktop/antigravity-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
@@ -164,7 +164,8 @@
     "desktop/skills/update-barrier.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
     "shared/command-error.mjs": "0e605e77484b35ec40710047922d3191694e201a",
     "desktop/dsh-host-plugin.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
-    "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966"
+    "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966",
+    "desktop/local-outputs.mjs": "022289aead156f2deb8bd1c81d84a5690d375411"
   },
   "canvasSkillSource": {
     "commit": "7e1a0fbed4b7d66e880ad4686bba51a5fbd9c4f5",
