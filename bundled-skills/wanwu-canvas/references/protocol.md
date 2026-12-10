@@ -68,7 +68,7 @@ Wanwu.on('presence', ({userId,x,y,state}) => {});
 使用 `Wanwu.sessions.listLinked()` 获取「关联 AI 会话」的数量与列表。每项的 `offline` 表示设备是否离线，`loading` 表示该会话是否显示工作转圈。监听 `session.linked.changed` 可在变化时重新读取。`Wanwu.ui.setComposerVisible(true, {sessionId})` 展开画布底部输入框，传 `false` 即可收起。能力标记、按画布 ID 调用与示例见[关联会话与底部输入框](ai-tasks.md#查询关联会话与打开画布底部输入框)。
 
 会话：`Wanwu.sessions.open(sessionId)` 快捷回到绑定会话；父窗口显示返回画布按钮。
-`Wanwu.sessions.run(sessionId,prompt,uuid?)` 返回排队结果。首次需用户批准此页面调用这个会话，随后同次打开可后台连续执行；刷新/更新/关闭后重新授权。现有设备密码、会话权限、加密和 CLI 审批仍生效。`sessions.status(commandId)` 只查当前用户在本画布发起的任务，支持刷新恢复、增量结果和取消。新版 `sessions.pick()` 选择并绑定真实会话，`run(id,prompt,{requestId,fileIds})` 支持附件；完整生命周期见 [画布 AI 任务](ai-tasks.md)。不得隐瞒任务或让网页授权覆盖系统审批。
+`Wanwu.sessions.run(sessionId,prompt,uuid?)` 返回排队结果。宿主显示首次调用。「允许并运行」在本次打开期间有效。「始终允许」在本机记住该成员对本版画布和该会话的选择，刷新或重开后仍有效。发布新版或更换目标会话时重新询问。现有设备密码、会话权限、加密和 CLI 审批仍生效。`sessions.status(commandId)` 只查当前用户在本画布发起的任务，支持刷新恢复、增量结果和取消。新版 `sessions.pick()` 选择并绑定真实会话，`run(id,prompt,{requestId,fileIds})` 支持附件；完整生命周期见 [画布 AI 任务](ai-tasks.md)。不得隐瞒任务或让网页授权覆盖系统审批。
 
 实时采样：`Wanwu.live.provide(async()=>JSON可序列化对象)`，输出最多 64 KB，返回筛选、选中项、可见数据等有意义信息；不要返回页面 HTML、令牌或大二进制。AI live 请求触发 provider，本次未响应不会称为实时。多用户视图分别返回 userId/viewId/时间，不能混为一个页面。
 

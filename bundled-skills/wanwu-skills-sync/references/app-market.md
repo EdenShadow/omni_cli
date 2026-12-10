@@ -1,5 +1,7 @@
 # 在当前会话创作市场应用
 
+应用画布通过 Wanwu.sessions.run 向关联会话派工。由宿主展示任务并记住成员选择的授权范围，应用内无需再弹一次确认。
+
 应用包含至少一个项目技能，可选网页画布。新建技能用本技能的发布流程，标记为当前用户创作。新建网页或外链用万物画布的发布流程。所有市场操作继承本轮项目和发起人的权限。
 
 When an app includes an authored canvas, use the installed `wanwu-canvas` skill's `references/performance.md` for its first load, refresh mode and weak-network behavior. Apply it to the page during creation and when updating an existing app.
