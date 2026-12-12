@@ -41,6 +41,7 @@
     "desktop/folder-attachments.mjs",
     "desktop/group-chat.mjs",
     "desktop/local-outputs.mjs",
+    "desktop/mainland-upload.mjs",
     "desktop/nas-http.mjs",
     "desktop/nas-originals.mjs",
     "desktop/nas-transfers.mjs",
@@ -93,6 +94,7 @@
     "shared/image-chat-delivery.mjs",
     "shared/input-materials.mjs",
     "shared/local-schedule.mjs",
+    "shared/mainland-upload.mjs",
     "shared/nas-lan-address.mjs",
     "shared/nas-original.mjs",
     "shared/nas-record.mjs",
@@ -144,7 +146,7 @@
     "zod"
   ],
   "moduleCommits": {
-    "desktop/workbench.mjs": "05bba67c3428b97b8f9fc0cb24f271ca4000588d",
+    "desktop/workbench.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
     "desktop/bridge.mjs": "fb195c25aa8dd38a344007e871f765ea00fb4071",
     "shared/providers.mjs": "c06f01014539098e677084f68886e4a02b3a1b64",
@@ -165,10 +167,14 @@
     "shared/command-error.mjs": "0e605e77484b35ec40710047922d3191694e201a",
     "desktop/dsh-host-plugin.mjs": "70fafb5e48d6b60860da5bc76a06c781ad8f2d11",
     "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966",
-    "desktop/local-outputs.mjs": "022289aead156f2deb8bd1c81d84a5690d375411",
-    "desktop/cdn-download.mjs": "2ec739823e510866be2cfd31abcccf1fd87fd05a",
-    "desktop/chat-encryption.mjs": "2ec739823e510866be2cfd31abcccf1fd87fd05a",
-    "desktop/dsh-sharing-settings.mjs": "70fafb5e48d6b60860da5bc76a06c781ad8f2d11"
+    "desktop/local-outputs.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
+    "desktop/cdn-download.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
+    "desktop/chat-encryption.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
+    "desktop/dsh-sharing-settings.mjs": "70fafb5e48d6b60860da5bc76a06c781ad8f2d11",
+    "desktop/folder-attachments.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
+    "desktop/mainland-upload.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
+    "desktop/skills/work-dispatch.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
+    "shared/mainland-upload.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01"
   },
   "canvasSkillSource": {
     "commit": "02513821b02a5e16e17a6d5647920be8900d4829",
