@@ -22,6 +22,8 @@ Omni CLI 0.3.63 · Fixes source-session confirmation when copying an Antigravity
 
 Omni CLI is the command-line device client for **Omni AI (万物 AI)**. It connects an existing **Codex, Claude Code, Antigravity, Cursor or DeepSeek Harness** installation to your Omni account and projects, so your team can use shared sessions, assign work through team chat, and share skills and results.
 
+Starting with 0.3.64, the full CLI briefly watches an imported DeepSeek Harness conversation while it is open in Omni. When Harness saves new content, the CLI sends only a change notification. Omni rechecks access before reading history and polls when notifications are unavailable.
+
 Use it on a headless Linux server or a Windows/macOS computer where you do not need the desktop interface. It does not bundle an Electron UI, remote desktop service or Omni's own AI runtime. It uses AI terminals you have already installed and signed into.
 
 **Website: [wanwu321.com](https://wanwu321.com/)** · **Source: [EdenShadow/omni_cli](https://github.com/EdenShadow/omni_cli)**

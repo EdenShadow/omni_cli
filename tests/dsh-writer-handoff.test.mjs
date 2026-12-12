@@ -119,9 +119,19 @@ for(const shared of [false,true])test(shared?'the native Harness stays open and 
   const history = await native.history(first);
   assert.equal(history.filter(m=>m.role==='user' && m.text==='你好').length,1);
   assert.equal(history.filter(m=>m.role==='assistant' && m.text==='fixture reply').length,1);
+  // Warm the same passive reader the desktop bridge keeps across refreshes.
+  const readTail=async()=> (await wanwu.historyPage(first)).items;
+  assert.equal((await readTail()).filter(m=>m.role==='assistant').length,1);
+  const watch=new AbortController();
+  let changed=Promise.withResolvers();
+  t.after(()=>watch.abort());
+  const watching=await wanwu.followHistory(first,watch.signal,()=>changed.resolve(true));
   const nativeTurn = native.run(first,'native-turn-in-progress',()=>{});
   nativeTurn.catch(()=>{});
   await Promise.race([nativeStarted.promise,nativeTurn.then(()=>assert.fail('native turn ended early'))]);
+  if(watching)assert.equal(await Promise.race([changed.promise,delay(2000,false,{ref:false})]),true);
+  t.diagnostic('Native history notification: '+watching);
+  assert.equal((await readTail()).filter(m=>m.text==='native-turn-in-progress').length,1);
   function submit(text){
     const waiting=Promise.withResolvers(),events=[];
     const turn=wanwu.run(first,text,event=>{
@@ -140,8 +150,12 @@ for(const shared of [false,true])test(shared?'the native Harness stays open and 
   await pending.wait();
   finish.resolve();await slow;
   await native.rpc('configure',{sessionId:second});
+  changed=Promise.withResolvers();
   nativeFinish.resolve();
   assert.equal((await nativeTurn).cancelled,false);
+  if(watching)assert.equal(await Promise.race([changed.promise,delay(2000,false,{ref:false})]),true);
+  watch.abort();
+  assert.ok((await readTail()).filter(m=>m.role==='assistant'&&m.text==='fixture reply').length>=2);
   if(!shared){
     // Without the optional native plugin, the writer may remain held after idle.
     await delay(1100);

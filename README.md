@@ -22,6 +22,8 @@ Omni CLI 0.3.63 · 修复 Antigravity 复制会话时无法确认原会话的问
 
 Omni CLI 是万物 AI 的命令行设备客户端。它把机器上已有的 **Codex、Claude Code、Antigravity、Cursor、DeepSeek Harness** 接入万物账号和项目，让团队能够调用这些会话、通过公屏分配任务，并共享技能与工作成果。
 
+从 0.3.64 起，万物打开已导入的 DeepSeek Harness 会话时，完整版 CLI 会短暂监听这条会话。新内容保存后，CLI 只发送变更通知。万物会重新验证权限并读取历史。旧版或收不到通知时，万物会定期刷新。
+
 适合没有图形界面的 Linux 服务器，也适合希望减少界面开销的 Windows、Mac 电脑。CLI 不附带 Electron 界面、远程桌面服务或万物自有 AI runtime；它使用你已安装并登录的 AI 终端。
 
 **官网：[wanwu321.com](https://wanwu321.com/)** · **源码：[EdenShadow/omni_cli](https://github.com/EdenShadow/omni_cli)**

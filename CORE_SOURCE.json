@@ -1,6 +1,6 @@
 {
   "repository": "EdenShadow/wanwu_ai",
-  "commit": "4aa2c794d101ed87905bd4ff820c43177e60f22f",
+  "commit": "fb195c25aa8dd38a344007e871f765ea00fb4071",
   "modules": [
     "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",
@@ -146,14 +146,14 @@
   "moduleCommits": {
     "desktop/workbench.mjs": "05bba67c3428b97b8f9fc0cb24f271ca4000588d",
     "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
-    "desktop/bridge.mjs": "c06f01014539098e677084f68886e4a02b3a1b64",
+    "desktop/bridge.mjs": "fb195c25aa8dd38a344007e871f765ea00fb4071",
     "shared/providers.mjs": "c06f01014539098e677084f68886e4a02b3a1b64",
     "desktop/acp-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
     "desktop/antigravity-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
     "shared/work-transcript.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
     "desktop/antigravity-fork.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
     "desktop/cursor-adapter.mjs": "0ed22d54899f006662fc1abd928c210963308646",
-    "desktop/dsh-adapter.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
+    "desktop/dsh-adapter.mjs": "fb195c25aa8dd38a344007e871f765ea00fb4071",
     "desktop/runtime-history.mjs": "0ed22d54899f006662fc1abd928c210963308646",
     "desktop/runtimes.mjs": "0e605e77484b35ec40710047922d3191694e201a",
     "shared/claude-content.mjs": "0e605e77484b35ec40710047922d3191694e201a",
@@ -163,7 +163,7 @@
     "desktop/device-services.mjs": "791dd8ea5f4aa703c8c019e4bbd9afabb69d4543",
     "desktop/skills/update-barrier.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
     "shared/command-error.mjs": "0e605e77484b35ec40710047922d3191694e201a",
-    "desktop/dsh-host-plugin.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
+    "desktop/dsh-host-plugin.mjs": "fb195c25aa8dd38a344007e871f765ea00fb4071",
     "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966",
     "desktop/local-outputs.mjs": "022289aead156f2deb8bd1c81d84a5690d375411"
   },
