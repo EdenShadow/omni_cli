@@ -1,6 +1,6 @@
 {
   "repository": "EdenShadow/wanwu_ai",
-  "commit": "fb195c25aa8dd38a344007e871f765ea00fb4071",
+  "commit": "2ec739823e510866be2cfd31abcccf1fd87fd05a",
   "modules": [
     "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",
@@ -165,7 +165,9 @@
     "shared/command-error.mjs": "0e605e77484b35ec40710047922d3191694e201a",
     "desktop/dsh-host-plugin.mjs": "fb195c25aa8dd38a344007e871f765ea00fb4071",
     "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966",
-    "desktop/local-outputs.mjs": "022289aead156f2deb8bd1c81d84a5690d375411"
+    "desktop/local-outputs.mjs": "022289aead156f2deb8bd1c81d84a5690d375411",
+    "desktop/cdn-download.mjs": "2ec739823e510866be2cfd31abcccf1fd87fd05a",
+    "desktop/chat-encryption.mjs": "2ec739823e510866be2cfd31abcccf1fd87fd05a"
   },
   "canvasSkillSource": {
     "commit": "02513821b02a5e16e17a6d5647920be8900d4829",
