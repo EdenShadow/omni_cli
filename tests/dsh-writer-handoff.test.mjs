@@ -12,6 +12,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {findDesktopDsh,desktopDshLaunch} from '../lib/desktop/dsh-desktop.mjs';
 import {dshSharingSettings} from '../lib/desktop/dsh-sharing-settings.mjs';
+import {splitDshContext} from '../lib/desktop/dsh-host-plugin.mjs';
 import {dshHostPlugin} from '../lib/desktop/dsh-paths.mjs';
 import {DshAdapter, ExternalDshAdapter} from '../lib/desktop/dsh-adapter.mjs';
 
@@ -56,6 +57,7 @@ for(const shared of [false,true])test(shared?'the native Harness stays open and 
   const started = Promise.withResolvers(), finish = Promise.withResolvers();
   const nativeStarted = Promise.withResolvers(), nativeFinish = Promise.withResolvers();
   const sharedStarted = Promise.withResolvers(), sharedFinish = Promise.withResolvers();
+  const requests=[];
   const server = createServer(async (req, res) => {
     let body = '';
     for await (const chunk of req) body += chunk;
@@ -64,6 +66,7 @@ for(const shared of [false,true])test(shared?'the native Harness stays open and 
       res.end(JSON.stringify({data:[{id:'fixture'}]}));
       return;
     }
+    requests.push(JSON.parse(body).messages);
     if (body.includes('slow-test-turn')) {
       started.resolve();
       await finish.promise;
@@ -115,8 +118,16 @@ for(const shared of [false,true])test(shared?'the native Harness stays open and 
   slow.catch(()=>{});
   await Promise.race([started.promise,slow.then(()=>assert.fail('delayed turn ended early'))]);
   await assert.rejects(native.rpc('configure',{sessionId:second}), /占用/);
-  await wanwu.run(first,'你好',()=>{});
+  const commandId='11111111-1111-4111-8111-111111111111';
+  const metadata='<wanwu scope="'+commandId+'" from="Ethan" />\n$wanwu-skills-sync\nLocal attachments (read as needed):\nfixture.txt';
+  await wanwu.run(first,'你好\n\n'+metadata,()=>{},{commandId});
+  const events=(await native.rpc('inspect',{sessionId:first})).events;
+  const bubbles=events.filter(e=>e.type==='user/message'&&e.data.source.kind==='user');
+  assert.deepEqual(bubbles.map(e=>e.data.content),[[{type:'text',text:'你好'}]]);
+  assert.equal(bubbles[0].data.source.rpcId,commandId);
+  assert.ok(JSON.stringify(requests.at(-1)).includes(JSON.stringify(metadata).slice(1,-1)));
   const history = await native.history(first);
+  assert.equal(history.find(m=>m.role==='user')?.commandId,commandId);
   assert.equal(history.filter(m=>m.role==='user' && m.text==='你好').length,1);
   assert.equal(history.filter(m=>m.role==='assistant' && m.text==='fixture reply').length,1);
   // Warm the same passive reader the desktop bridge keeps across refreshes.
@@ -129,6 +140,7 @@ for(const shared of [false,true])test(shared?'the native Harness stays open and 
   const nativeTurn = native.run(first,'native-turn-in-progress',()=>{});
   nativeTurn.catch(()=>{});
   await Promise.race([nativeStarted.promise,nativeTurn.then(()=>assert.fail('native turn ended early'))]);
+  assert.ok(JSON.stringify(requests.at(-1)).includes(JSON.stringify(metadata).slice(1,-1)));
   if(watching)assert.equal(await Promise.race([changed.promise,delay(2000,false,{ref:false})]),true);
   t.diagnostic('Native history notification: '+watching);
   assert.equal((await readTail()).filter(m=>m.text==='native-turn-in-progress').length,1);
@@ -187,6 +199,23 @@ for(const shared of [false,true])test(shared?'the native Harness stays open and 
   }
 });
 
+test('context is bound to this submission and keeps pasted examples and image blocks intact',()=>{
+  const rpcId='22222222-2222-4222-8222-222222222222';
+  const marker='<wanwu scope="'+rpcId+'" />\n$wanwu-skills-sync';
+  const example='保留示例\n\n'+marker;
+  const image={type:'image',mediaType:'image/png',data:'fixture'};
+  const message={id:'original',role:'user',source:{kind:'user',rpcId},content:[{type:'text',text:example+'\n\n'+marker},image]};
+  const [visible,context]=splitDshContext(message);
+  assert.deepEqual(visible.content,[{type:'text',text:example},image]);
+  assert.equal(visible.id,message.id);
+  assert.equal(context.content[0].text,marker);
+  assert.notEqual(context.id,message.id);
+  for(const source of [{kind:'user',rpcId:'33333333-3333-4333-8333-333333333333'},{kind:'user'},{kind:'other',rpcId}]){
+    const other={...message,source};
+    assert.deepEqual(splitDshContext(other),[other]);
+  }
+});
+
 test('enabling and disabling sharing preserves other native plugin settings',t=>{
   const home=mkdtempSync(path.join(tmpdir(),'wanwu-profile-'));
   t.after(()=>rmSync(home,{recursive:true,force:true}));
@@ -195,9 +224,13 @@ test('enabling and disabling sharing preserves other native plugin settings',t=>
   const previous='# User configuration\n- id: example\n  config:\n    arbitrary: value\n';
   writeFileSync(file,previous);
   assert.deepEqual(dshSharingSettings('status',home),{enabled:false});
+  assert.deepEqual(dshSharingSettings('refresh',home),{enabled:false});
+  assert.equal(readFileSync(file,'utf8'),previous);
   dshSharingSettings('enable',home);
   const saved=readFileSync(file,'utf8');
   assert.match(saved,/# User configuration/);
+  assert.deepEqual(dshSharingSettings('refresh',home),{enabled:true});
+  assert.equal(readFileSync(file,'utf8'),saved);
   assert.deepEqual(parse(saved)[0],parse(previous)[0]);
   dshSharingSettings('enable',home);
   assert.equal(readFileSync(file,'utf8'),saved);
