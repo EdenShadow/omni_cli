@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
 import {createServer} from 'node:http';
 import {mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
 import {parse} from 'yaml';
@@ -40,6 +41,9 @@ function launchNativeDesktop(adapter,options,home,modelPatch){
   ready.promise.catch(()=>{});
   adapter.start=()=>ready.promise;
   child.on('message',message=>{
+    // 0.3+ waits for the desktop parent's per-launch secret before loading
+    // the profile. Keep this fixture isolated from the real desktop gateway.
+    if(message.type==='starting')child.send({type:'desktop-auth',secret:randomBytes(32).toString('base64url')});
     if(message.type==='ready')ready.resolve();
     if(message.type==='fatal')ready.reject(Error('Isolated native desktop profile failed to start'));
   });
@@ -101,7 +105,8 @@ for(const shared of [false,true])test(shared?'the native Harness stays open and 
     HOME:root,USERPROFILE:root,DSH_AGENTS_HOME:path.join(root,'agents'),
     XDG_CONFIG_HOME:path.join(root,'config'),XDG_DATA_HOME:path.join(root,'data'),WANWU_DSH_TEST_KEY:'local-fixture',
   })};
-  const wanwu = new ExternalDshAdapter(executable, ()=>false, options);
+  let lookups=0;
+  const wanwu = new ExternalDshAdapter(()=>{lookups++;return executable;}, ()=>false, options);
   const native = new DshAdapter(executable, ()=>false, options);
   if(shared)launchNativeDesktop(native,options,home,patch);
   t.after(async () => {
@@ -112,8 +117,10 @@ for(const shared of [false,true])test(shared?'the native Harness stays open and 
     await Promise.allSettled(exits);
     server.closeAllConnections();server.close();rmSync(root,{recursive:true,force:true});
   });
+  assert.ok((await wanwu.models()).some(model=>model.id==='fixture::fixture'));
   const first = await wanwu.create(cwd);
   const second = await wanwu.create(cwd);
+  assert.equal(lookups,3,'the persistent reader and each new writer resolve the installation independently');
   const slow = wanwu.run(second,'slow-test-turn',()=>{});
   slow.catch(()=>{});
   await Promise.race([started.promise,slow.then(()=>assert.fail('delayed turn ended early'))]);

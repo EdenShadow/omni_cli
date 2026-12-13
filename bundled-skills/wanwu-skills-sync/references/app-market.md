@@ -6,6 +6,10 @@
 
 When an app includes an authored canvas, use the installed `wanwu-canvas` skill's `references/performance.md` for its first load, refresh mode and weak-network behavior. Apply it to the page during creation and when updating an existing app.
 
+创建或更新含图片的应用时，按已安装的 `wanwu-canvas` 技能中 `references/files.md` 和 `examples/asset-gallery/gallery.mjs` 实现。页面内小图用 `<img loading="lazy" data-wanwu-src="./thumb.webp" width="240" height="135" alt="…">`。本地大图用画布技能 `asset --file`，页面上传用 `saveAssetSource(file)`。列表仅在可见时加载预览，点开详情才取原图，关掉素材库就释放监听。保留原始 HTTPS 公共链接，附件存 `{fileId,previewFileId?}`，交给宿主按访问权限和地区选路，不写入临时签名、COS 域名或密钥。未升级的项目版本请核对辅助模块和返回字段是否存在。
+
+聊天、任务、NAS 与画布附件权限各自独立。应用发布前用目标观看者核对图片、下载和降级，确认其他项目不能通过打包清单读取来源项目的私有文件。公开上架只使用已获授权且适合公开的素材。
+
 运行 `node scripts/sync.mjs market-sources` 获取可以公开提交的资源。将用户选中的技能和画布 ID 按展示顺序写入 JSON 文件。第一个画布是主页。用户打开应用画布时，宿主会按主页、当前画布的 AI 编辑权限和设备访问权限复用或建立个人编辑会话。在右下角浮窗点置顶的金色会话名称即可开始编辑。项目的密码、成员名单、运行数据和会话内容不属于应用包。发布前检查静态程序、展示图片和说明适合公开。
 
 绘图前先看[本项目的 Skills 图标规则](skill-publish.md)、[十二款应用图标参考](app-icon-style.webp)和[可编辑的邮箱图标示例](app-icon-example.svg)。应用继承某个技能的品牌且用户希望沿用时，使用已获准发布的那个技能自己的原图。组合多个技能时，为应用的主要用途设计独立图形。

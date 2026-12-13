@@ -12,9 +12,12 @@ For an authored page that reads shared data, apply the [canvas performance guide
   "tags":["数据看板"],
   "kind":"owned",
   "entry":"index.html",
+  "assetDelivery":"cdn",
   "files":[{"path":"index.html","file":"/absolute/work/index.html"},{"path":"app.js","file":"/absolute/work/app.js"}]
 }
 ```
+`assetDelivery` 默认 `cdn`。将小图及其 HTML 一并列入 files，使用 `<img loading="lazy" data-wanwu-src="./preview.webp" width="240" height="135" alt="作品预览">`。不另设 src、srcset 或预加载原图。宿主会按可见性申请地址，CLI 在上传的 HTML 副本中为旧宿主添加相对路径回退。若页面用 JS 动态创建此类标签，旧宿主需自行在可见时设置相对 src。避免自行拼接 CDN 域名。显式 `embedded` 用于获准的离线自包含页面，保持原始 HTML 和常规 src。两种模式均保留凭据检查，选项只用于本地发布准备。
+
 `path` 为网页包内相对路径，不得包含 ..、问号、#、% 或反斜杠。网页每文件最多 8 MB，整包最多 32 MB/200 文件。稳定 CDN 地址直接保留在页面或业务清单中，只有本地网页文件列入 manifest.files。各类来源与用户上传使用[轻量首屏与素材发布](files.md#轻量首屏与素材发布)。允许 HTML/CSS/JS/WASM 等资源；所有页面在隔离容器执行，不能访问父窗口、Cookie、文件系统。必须绑定资源清单，不能热链本机路径。
 
 `tags` 为可选字符串数组，用于首页分类，卡片不显示标签；详情中可查看和手动编辑。最多 12 个、每个 1–32 字，不含逗号或换行；去除首尾空格并合并重复标签。更新旧画布时省略此字段保留原标签，传 `[]` 清空。可使用团队已有的分类名称，避免同义分类。

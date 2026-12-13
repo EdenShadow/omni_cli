@@ -61,7 +61,7 @@ Wanwu.on('presence', ({userId,x,y,state}) => {});
 ```
 默认用 WebRTC DataChannel 加速，WebSocket 兜底，最新值合并、可丢包、最多 10 KB；topic 1–40，key 1–20，字母数字 `_.:-`。reliable=true 走服务端可靠事件并保存操作回执，不能用于每帧广播；它不提供离线重放，需要重连恢复的数据应写共享状态。该单数 room 接口仅转发消息；需要统一计算、临时 KV、碰撞、竞速、RPG 或塔防规则时使用复数 `Wanwu.rooms`，见 [通用服务端房间](server-rooms.md)。不要把客户端上报比分当权威结果。浏览器没有原始 UDP API。
 
-资源：`Wanwu.files.list()` / `Wanwu.files.url(fileId)` -> `{url,file,expiresAt}`，可 fetch 使用。链接会过期，需重新取，不能硬编码进网页或分享给项目外。上传可由 `Wanwu.files.upload(file,{onProgress,signal})` 处理用户选取或拖入的文件；见 [画布 AI 任务](ai-tasks.md)。
+资源：`Wanwu.files.list()` / `Wanwu.files.url(fileId)` -> `{url,file,expiresAt}`，可 fetch 使用。新版默认尝试授权加速，`{cdn:false}` 强制受限地址，`{refresh:true}` 请求新地址。链接会过期，不能写入网页、状态或分享给项目外。列表与详情的分离、旧端恢复和预览生成见 [画布用图](files.md#轻量首屏与素材发布)。上传可由 `Wanwu.files.upload(file,{onProgress,signal})` 处理用户选取或拖入的文件；见 [画布 AI 任务](ai-tasks.md)。
 - 下载附件优先用 `await Wanwu.files.download(fileId)`，返回 `{id}` 表示加入下载队列，**不代表完成**。用 `Wanwu.on('download', ({id,name,status,received,total}) => …)` 观察真实进度；`completed` 才表示接收结束（桌面已落盘，H5 交由浏览器保存）。宿主浮窗统一显示列表、取消、重试和总进度，页面不必另造下载进度条。
 - 已发布页面中的相对附件链接（例如 `<a href="assets/report.xlsx" download>下载</a>`）也自动接入浮窗。`files.url` 仍用于程序读取资源；不要将临时 URL 硬编码。分享页的 files.list、files.url 和 files.download 使用同一份附件授权清单。用户也可从画布工具中下载勾选的文件。
 

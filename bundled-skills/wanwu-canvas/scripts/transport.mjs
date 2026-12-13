@@ -52,11 +52,12 @@ export async function fileSha256(item){
  return sha;
 }
 export async function upload(request,action,item,onCreated,sha256){
- const sha=sha256??await fileSha256(item),buffer=Buffer.alloc(CHUNK);
+ const sha=item.content?createHash('sha256').update(item.content).digest('hex'):sha256??await fileSha256(item),buffer=Buffer.alloc(CHUNK);
  let progress=await request({action,method:'POST',body:{name:item.name,mime:item.mime||(['board-upload','scene-upload'].includes(action)?'application/json':'application/octet-stream'),size:item.size,purpose:item.purpose||'file'}});
  const id=progress.id;onCreated(id);let failures=0;
  while(progress.received<item.size){
   const offset=progress.received;const wanted=Math.min(buffer.length,item.size-offset);let read=0;
+  if(item.content)read=item.content.copy(buffer,0,offset,offset+wanted);
   while(read<wanted){const {bytesRead}=await item.file.read(buffer,read,wanted-read,offset+read);if(!bytesRead)throw Error('文件已改变 / File changed');read+=bytesRead;}
   try{progress=await request({action,method:'PUT',uploadId:id,body:{offset,data:buffer.subarray(0,wanted).toString('base64')}});failures=0;}
   catch(e){if(++failures>3||[403,404,413].includes(e.status))throw e;progress=await request({action,method:'GET',uploadId:id});}
@@ -70,19 +71,36 @@ export async function uploadDirectAsset(request,canvasId,item,requestId){
  let offset=0;
  while(offset<item.size){const {bytesRead}=await item.file.read(buffer,0,Math.min(buffer.length,item.size-offset),offset);if(!bytesRead)throw Error('File changed while reading');const bytes=buffer.subarray(0,bytesRead);sha.update(bytes);md5.update(bytes);offset+=bytesRead;}
  if(stamp(await item.file.stat())!==item.stamp)throw Error('File changed while reading');
+ const sha256=sha.digest('hex');
  let plan;
- try{plan=await request({action:'canvas-direct-begin',canvasId,body:{requestId,name:item.name,size:item.size,sha256:sha.digest('hex'),md5:md5.digest('base64')}});}
+ try{plan=await request({action:'canvas-direct-begin',canvasId,body:{requestId,name:item.name,size:item.size,sha256,md5:md5.digest('base64')}});}
  catch(e){if(e.status===400&&/Unknown canvas command/.test(e.message))return null;throw e;}
  if(plan.file)return plan.file;
  if(!plan.supported)return null;
+ let failure;
  const body=item.size?Readable.from((async function*(){
   let offset=0;
   while(offset<item.size){const buffer=Buffer.alloc(Math.min(256*1024,item.size-offset)),{bytesRead}=await item.file.read(buffer,0,buffer.length,offset);if(!bytesRead)throw Error('File changed during upload');offset+=bytesRead;yield buffer.subarray(0,bytesRead);}
  })()):Buffer.alloc(0);
  try{
-  const response=await fetch(plan.upload.url,{method:'PUT',headers:{...plan.upload.headers,'Content-Length':String(item.size)},body,duplex:'half',signal:AbortSignal.timeout(30*60*1000)});
+  const remaining=Number.isFinite(plan.upload.expiresAt)?plan.upload.expiresAt-Date.now()-15000:Infinity;
+  if(remaining<=0)throw Error('Upload authorization expired');
+  const response=await fetch(plan.upload.url,{method:'PUT',redirect:'error',credentials:'omit',headers:{...plan.upload.headers,'Content-Length':String(item.size)},body,duplex:'half',signal:AbortSignal.timeout(Math.min(30*60*1000,remaining))});
+  await response.body?.cancel();
   if(!response.ok)throw Error('Cloud upload failed ('+response.status+')');
- }finally{if(item.size)body.destroy();}
+ }catch(error){failure=error;}
+ finally{if(item.size)body.destroy();}
  if(stamp(await item.file.stat())!==item.stamp)throw Error('File changed during upload');
- return request({action:'canvas-direct-finish',canvasId,body:{requestId}});
+ // Only retry a failed PUT with the original reserved ID. A lost finish
+ // response must never start a new attachment or a second write.
+ if(!failure)return request({action:'canvas-direct-finish',canvasId,body:{requestId}});
+ if(plan.supportsFallback!==true)throw failure;
+ let uploadId;
+ try{
+  await upload(request,'canvas-upload',item,id=>{uploadId=id;},sha256);
+  return await request({action:'canvas-direct-finish',canvasId,body:{requestId,uploadId}});
+ }catch(error){
+  if(uploadId)await request({action:'canvas-upload',method:'DELETE',uploadId}).catch(()=>{});
+  throw error;
+ }
 }

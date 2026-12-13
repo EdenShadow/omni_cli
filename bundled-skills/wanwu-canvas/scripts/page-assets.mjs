@@ -11,8 +11,26 @@ function validateSize(bytes, path, total) {
   return total + bytes;
 }
 
+// The host injects its SDK before the authored document executes. An older
+// host can still display tagged previews through the isolated page URL.
+// No document values are interpolated into this script.
+function legacyImages() {
+  if (globalThis.Wanwu?.files?.autoRecover) return;
+  for (const img of document.querySelectorAll('img[data-wanwu-src]')) {
+    const path = img.getAttribute('data-wanwu-src').trim();
+    const src = img.getAttribute('src');
+    if ((src && !src.startsWith('data:')) || img.hasAttribute('srcset') ||
+        !path || path.startsWith('/') || /[:?#%\\\x00-\x1f]/.test(path) || path.split('/').includes('..')) continue;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = path;
+  }
+}
+const legacyScript = '<script data-ww-asset-fallback>(' + legacyImages.toString() + ')();</script>';
+
 export async function checkPageAssets(refs, handles, mode = 'cdn') {
   if (!['cdn', 'embedded'].includes(mode)) throw Error('assetDelivery must be cdn or embedded');
+  const prepared = new Map();
   let total = 0;
   for (const [i, ref] of refs.entries()) {
     const item = handles[i];
@@ -27,5 +45,13 @@ export async function checkPageAssets(refs, handles, mode = 'cdn') {
     for (const match of text.matchAll(dataUrls)) total = validateSize(Buffer.byteLength(match[1] ?? match[2]), ref.path, total);
     const base64Strings = /(["'\x60])([A-Za-z0-9+/]{4096,}={0,2})\1/g;
     for (const match of text.matchAll(base64Strings)) total = validateSize(match[2].length, ref.path, total);
+    if (/\.html?$/i.test(ref.path) && /<img\b[^>]*\sdata-wanwu-src\s*=/i.test(text) &&
+        !text.includes('data-ww-asset-fallback')) {
+      const end = text.search(/<\/body\s*>\s*(?:<\/html\s*>)?\s*$/i);
+      const bytes = Buffer.from(end === -1 ? text + legacyScript : text.slice(0,end) + legacyScript + text.slice(end));
+      if (bytes.length > 8*1024*1024) throw Error('网页文件超过 8 MiB，请将页面脚本拆出');
+      prepared.set(i, bytes);
+    }
   }
+  return prepared;
 }

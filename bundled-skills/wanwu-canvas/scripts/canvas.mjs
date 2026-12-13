@@ -5,7 +5,9 @@ import {rm} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
 import {Readable,Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
-import {cdnReference} from '../assets/asset-source.mjs';
+import {cdnReference,previewIndex} from '../assets/asset-source.mjs';
+import {canPreview,withAssetPreview} from './asset-preview.mjs';
+import {downloadResponse} from './asset-download.mjs';
 import {checkPageAssets} from './page-assets.mjs';
 import {verifyPublicDownloads} from './shared-downloads.mjs';
 import {resolveContext} from './runtime.mjs';
@@ -15,8 +17,9 @@ const args=process.argv.slice(2),options={};let action;
 const uuid=v=>{if(!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(v||''))throw Error('Use --request UUID; reuse it after a timeout');return v;};
 const canvasUuid=v=>{if(!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(v||''))throw Error('Use --canvas with the complete canvas ID copied from Canvas tools');return v.toLowerCase();};
 async function run(){
- while(args.length){const a=args.shift();if(a.startsWith('--')){if(!['scope','context','project','runtime','native-session','provider','include','canvas','request','input','revision','key','mode','file','file-id','output','path','url','cdn','entry','document','cursor'].includes(a.slice(2))||!args.length)throw Error('Invalid option '+a);options[a.slice(2)]=args.shift();}else if(!action)action=a;else throw Error('Unexpected argument');}
+ while(args.length){const a=args.shift();if(a.startsWith('--')){if(!['scope','context','project','runtime','native-session','provider','include','canvas','request','input','revision','key','mode','file','file-id','preview','output','path','url','cdn','entry','document','cursor'].includes(a.slice(2))||!args.length)throw Error('Invalid option '+a);options[a.slice(2)]=args.shift();}else if(!action)action=a;else throw Error('Unexpected argument');}
  if(!['interact','work-roster','work-dispatch','work-status','context','list','get','live','publish','capture','cover','patch','asset','attach','archive','download','state','update','signal','state-list','page-script','share','edit-access','verify-downloads','delete','usage-summary','usage-requests','collab-snapshot','collab-commit'].includes(action))throw Error('Usage: canvas.mjs context|list|get|live|publish|capture|cover|patch|asset|attach|archive|download|state|update|signal|state-list|page-script|share|edit-access|verify-downloads|delete|usage-summary|usage-requests|collab-snapshot|collab-commit [options]');
+ if(options.preview!==undefined&&(!['asset','attach'].includes(action)||!options.file||!['auto','off'].includes(options.preview)))throw Error('Use --preview auto|off with asset or attach --file');
  if(options.path!==undefined&&action!=='archive')throw Error('--path is a relative NAS path for archive');
  if(options.url!==undefined&&action!=='asset')throw Error('--url is a source for asset');
  if(action==='asset'){
@@ -80,9 +83,10 @@ async function run(){
   result=await mutating(requestId,async()=>{
    const refs=manifest.files||[],handles=await openFiles(refs.map(f=>f.file),resolved.file,8*1024*1024,'；大素材用 asset 保存为画布附件，按需读取'),ids=[];
    try{
-    await checkPageAssets(refs,handles,manifest.assetDelivery);
+    const prepared=await checkPageAssets(refs,handles,manifest.assetDelivery);
     for(let i=0;i<handles.length;i++){
-     await upload(request,'canvas-upload',handles[i],id=>ids.push(id));
+     const content=prepared.get(i),item=handles[i];
+     await upload(request,'canvas-upload',content?{...item,content,size:content.length}:item,id=>ids.push(id));
     }
     const payload={...manifest,requestId,files:refs.map((f,i)=>({path:f.path,uploadId:ids[i]}))};delete payload.file;
     delete payload.cover;
@@ -97,7 +101,8 @@ async function run(){
   const canvas=await request({action:'canvas-get',canvasId});
   const file=canvas.files.find(f=>f.role==='attachment'&&f.id===options['file-id']);
   if(!file)throw Error('当前画布找不到可引用的附件 / Attachment unavailable in this canvas');
-  result=file;
+  const previewFileId=canPreview(file)&&previewIndex(canvas.files).get(file.sha256);
+  result=previewFileId?{...file,previewFileId}:file;
  }else if(action==='asset'||action==='attach'||action==='archive'){
   const requestId=uuid(options.request);
   if(action==='archive'){
@@ -113,8 +118,11 @@ async function run(){
   if(!result)result=await attachFile(requestId);
  }else if(action==='download'){
   if(!options.output||!path.isAbsolute(options.output)||existsSync(options.output))throw Error('Use --output with a new absolute file path');
-  const f=await request({action:'canvas-file',canvasId,fileId:uuid(options['file-id']),cdn:options.cdn==='1'});const target=options.cdn==='1'?(f.cdn?.url||f.url):f.url;if(!target)throw Error('This download transport is unavailable');const response=await fetch(target,{signal:AbortSignal.timeout(600000),redirect:'error'});if(!response.ok)throw Error('Download failed');
-  let size=0;const hash=createHash('sha256');try{await pipeline(Readable.fromWeb(response.body),new Transform({transform(chunk,_,done){size+=chunk.length;if(size>f.file.size)return done(Error('Download exceeds expected size'));hash.update(chunk);done(null,chunk);}}),createWriteStream(options.output,{flags:constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,mode:0o600}));if(size!==f.file.size||hash.digest('hex')!==f.file.sha256)throw Error('Download verification failed');}catch(e){await rm(options.output,{force:true});throw e;}result={status:'downloaded',file:options.output,size};
+  if(options.cdn!==undefined&&!['0','1'].includes(options.cdn))throw Error('Use --cdn 0|1');
+  const cdn=options.cdn!=='0';
+  const f=await request({action:'canvas-file',canvasId,fileId:uuid(options['file-id']),cdn});
+  const response=await downloadResponse(f,cdn);
+  let size=0,created=false;const hash=createHash('sha256');try{await pipeline(Readable.fromWeb(response.body),new Transform({transform(chunk,_,done){size+=chunk.length;if(size>f.file.size)return done(Error('Download exceeds expected size'));hash.update(chunk);done(null,chunk);}}),createWriteStream(options.output,{flags:constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,mode:0o600}).once('open',()=>{created=true;}));if(size!==f.file.size||hash.digest('hex')!==f.file.sha256)throw Error('Download verification failed');}catch(e){if(created)await rm(options.output,{force:true});throw e;}result={status:'downloaded',file:options.output,size};
  }else if(action==='page-script'){
   const command={action:'canvas-page-script',canvasId};
   if(options.mode!==undefined){
@@ -147,30 +155,49 @@ async function run(){
  }
  else if(action==='delete')result=await request({action:'canvas-delete',canvasId,revision:Number(options.revision),requestId:uuid(options.request)});
  async function attachFile(requestId){
-  return mutating(requestId,async()=>{
-   const handles=await openFiles([options.file],resolved.file,2*1024*1024*1024);
-   try{
-    const file=handles[0];
+  let handles,canvas;
+  const open=async()=>{
+   handles=await openFiles([options.file],resolved.file,2*1024*1024*1024);
+   return handles[0];
+  };
+  const find=async(item,sha)=>{
+   canvas??=await request({action:'canvas-get',canvasId});
+   return canvas.files.find(f=>f.role==='attachment'&&f.path===item.name&&f.size===item.size&&f.sha256===sha);
+  };
+  try{
+   const original=await mutating(requestId,async()=>{
+    const file=await open();
     if(file.size>1024*1024*1024){
      if(!file.name.endsWith('.zip'))throw Error('Files over 1 GB must be a project ZIP');
      file.mime='application/zip';file.purpose='folder';
     }
-    let sha;
-    if(action==='asset'){
-     if(/^(?:\.env(?:\.|$)|auth\.json$|credentials(?:\.|$))/i.test(file.name))throw Error('Do not publish credential files');
-     sha=await fileSha256(file);
-     const canvas=await request({action:'canvas-get',canvasId});
-     const existing=canvas.files.find(f=>f.role==='attachment'&&f.path===file.name&&f.size===file.size&&f.sha256===sha);
-     if(existing)return existing;
-    }
-    const direct=await uploadDirectAsset(request,canvasId,file,requestId);if(direct)return direct;
-    let uploadId;
-    await upload(request,'canvas-upload',file,id=>{uploadId=id;},sha);
-    return request({action:'canvas-attach',canvasId,requestId,uploadId,path:file.name});
-   }finally{await closeFiles(handles);}
-  });
+    if(action!=='asset')return sendFile(file,requestId);
+    if(/^(?:\.env(?:\.|$)|auth\.json$|credentials(?:\.|$))/i.test(file.name))throw Error('Do not publish credential files');
+    const sha=await fileSha256(file);
+    return await find(file,sha)||sendFile(file,requestId,sha);
+   });
+   if(options.preview==='off'||action==='archive'||!canPreview(original))return original;
+   try{
+    const file=handles?.[0]??await open();
+    const preview=await withAssetPreview(file,original.sha256,resolved.file,async(item,digest)=>{
+     const key=derivedId(original.id,'preview:'+digest);
+     return await find(item,digest)||mutating(key,()=>sendFile(item,key,digest));
+    });
+    return preview?{...original,previewFileId:preview.id}:original;
+   }catch{
+    // Preserve the verified original; a retry can recover just the preview.
+    return {...original,previewStatus:'unavailable'};
+   }
+  }finally{if(handles)await closeFiles(handles);}
  }
- function coverRequestId(id){const h=createHash('sha256').update(id+':cover').digest('hex');return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-a'+h.slice(17,20)+'-'+h.slice(20,32);}
+ async function sendFile(file,requestId,sha){
+  const direct=await uploadDirectAsset(request,canvasId,file,requestId);
+  if(direct)return direct;
+  const uploadId=await upload(request,'canvas-upload',file,()=>{},sha);
+  return request({action:'canvas-attach',canvasId,requestId,uploadId,path:file.name});
+ }
+ function derivedId(id,role){const h=createHash('sha256').update(id+':'+role).digest('hex');return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-a'+h.slice(17,20)+'-'+h.slice(20,32);}
+ function coverRequestId(id){return derivedId(id,'cover');}
  async function setImage(id,requestId,file,contentRevision){return mutating(requestId,async()=>{const handles=await openFiles([file],resolved.file,8*1024*1024);try{const uploadId=await upload(request,'canvas-upload',handles[0],()=>{});return request({action:'canvas-attach',canvasId:id,requestId,uploadId,role:'cover',contentRevision});}finally{await closeFiles(handles);}});}
  async function capture(id,requestId,entry,contentRevision){if(entry&&!context.capabilities?.canvasCoverPage)throw Error('请更新桌面客户端以截图专用封面页面 / Update desktop app for custom cover pages');if(!context.capabilities?.canvasCapture)throw Error('请更新桌面客户端以自动生成封面 / Update desktop app for cover capture');return request({action:'canvas-capture',canvasId:id,requestId,entry,contentRevision});}
  // Derive a stable app link even when the remote server predates openUri.
