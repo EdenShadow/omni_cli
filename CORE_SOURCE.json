@@ -1,6 +1,6 @@
 {
   "repository": "EdenShadow/wanwu_ai",
-  "commit": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
+  "commit": "74048f89625d01cc2528fe16c3abd83a7ef7fe5f",
   "modules": [
     "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",
@@ -45,6 +45,7 @@
     "desktop/nas-http.mjs",
     "desktop/nas-originals.mjs",
     "desktop/nas-transfers.mjs",
+    "desktop/preferred-route.mjs",
     "desktop/runtime-history.mjs",
     "desktop/runtime-launch.mjs",
     "desktop/runtime-question-flow.mjs",
@@ -68,6 +69,7 @@
     "desktop/skills/update-barrier.mjs",
     "desktop/skills/work-dispatch.mjs",
     "desktop/skills/work-session-read.mjs",
+    "desktop/system-network.mjs",
     "desktop/text-question-relay.mjs",
     "desktop/token-usage.mjs",
     "desktop/video-poster.mjs",
@@ -113,6 +115,7 @@
     "shared/prop-triggers.mjs",
     "shared/providers.mjs",
     "shared/reference-tokens.mjs",
+    "shared/request-deadline.mjs",
     "shared/runtime-questions.mjs",
     "shared/runtime-session-title.mjs",
     "shared/scene-geometry.mjs",
@@ -140,52 +143,11 @@
   "dependencies": [
     "@anthropic-ai/claude-agent-sdk",
     "music-metadata",
+    "proxy-agent",
     "ws",
     "yaml",
     "yauzl",
     "yazl",
     "zod"
-  ],
-  "moduleCommits": {
-    "desktop/workbench.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
-    "desktop/file-access.mjs": "9afbdfad49f7a5174b64efab237b6f2b00a41afb",
-    "desktop/bridge.mjs": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
-    "shared/providers.mjs": "c06f01014539098e677084f68886e4a02b3a1b64",
-    "desktop/acp-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
-    "desktop/antigravity-adapter.mjs": "b8154be0be093c4aece7801966c7cde4c21c204e",
-    "shared/work-transcript.mjs": "d41eab15482aadc07ac7d894c860b8a4b143de47",
-    "desktop/antigravity-fork.mjs": "6f4d674d8516ca233fa562247fae0466448a51d5",
-    "desktop/cursor-adapter.mjs": "0ed22d54899f006662fc1abd928c210963308646",
-    "desktop/dsh-adapter.mjs": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
-    "desktop/runtime-history.mjs": "0ed22d54899f006662fc1abd928c210963308646",
-    "desktop/runtimes.mjs": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
-    "shared/claude-content.mjs": "0e605e77484b35ec40710047922d3191694e201a",
-    "shared/conversation-privacy.mjs": "0ed22d54899f006662fc1abd928c210963308646",
-    "shared/dsh-content.mjs": "70fafb5e48d6b60860da5bc76a06c781ad8f2d11",
-    "desktop/approvals.mjs": "be5ec44f35e8181a02ee7ce4b57cb93285db684f",
-    "desktop/device-services.mjs": "791dd8ea5f4aa703c8c019e4bbd9afabb69d4543",
-    "desktop/skills/update-barrier.mjs": "fc1e9fe2be88a6a0b53f7ec6a0158ada5d4f274f",
-    "shared/command-error.mjs": "0e605e77484b35ec40710047922d3191694e201a",
-    "desktop/dsh-host-plugin.mjs": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
-    "shared/project-computers.mjs": "150fe559590854c992ff861643405e0533abe966",
-    "desktop/local-outputs.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
-    "desktop/cdn-download.mjs": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
-    "desktop/chat-encryption.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
-    "desktop/dsh-sharing-settings.mjs": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
-    "desktop/folder-attachments.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
-    "desktop/mainland-upload.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
-    "desktop/skills/work-dispatch.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
-    "shared/mainland-upload.mjs": "09203de008d9040505371a62d2f4e80dbeba8a01",
-    "desktop/dsh-desktop.mjs": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
-    "desktop/runtime-launch.mjs": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
-    "shared/canvas-delivery.mjs": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5"
-  },
-  "canvasSkillSource": {
-    "commit": "3a1d8deee3d8aab270bbc17d1c499de57b75b1a5",
-    "modules": [
-      "shared/skill-canvas-actions.mjs",
-      "shared/skill-credentials.mjs",
-      "shared/skill-package.mjs"
-    ]
-  }
+  ]
 }

@@ -3,7 +3,7 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.30.10"
+  version: "1.30.11"
 ---
 
 # Omni AI Sync Assistant
@@ -73,7 +73,7 @@ For NAS work use scoped `nas-list`, `nas-get` and `nas-put`. On Mac with the des
 | Group images, member appearances and scene references | [Image references](references/image-references.md) |
 | Device, folder and session notes and cross-device work | [Work dispatch](references/work-dispatch.md) |
 
-For project @Bot or @session work, when trusted `request.groupChat.autoReply` is true, follow [long-task progress](references/progress.md) for necessary starts, milestones or interactions in the original chat. Keep short tasks quiet. The host posts the final reply. For other tasks, avoid unsolicited broadcasts, writes or speech. Perform authorized operations without asking twice. Send requested files via the message workflow. Wanwan Xiaohe voice stays off unless explicitly requested again.
+For private @Bot tasks, return requested files to the originating chat with `--to current`. Do not forward to the team. For project @Bot or @session work, when trusted `request.groupChat.autoReply` is true, follow [long-task progress](references/progress.md) for necessary starts, milestones or interactions in the original chat. Keep short tasks quiet. The host posts the final reply. For other tasks, avoid unsolicited broadcasts, writes or speech. Perform authorized operations without asking twice. Send requested files via the message workflow. Wanwan Xiaohe voice stays off unless explicitly requested again.
 
 Use a UUID for a new write. Reuse it on timeout, query or retry, and report success only on a successful receipt. Read before modifying and preserve unrelated content. Read announcements and TODOs back after writing. On conflict, reread and merge. Only edit the initiator's own character. Publishing a skill does not authorize installing or upgrading a CLI or copying credentials.
 

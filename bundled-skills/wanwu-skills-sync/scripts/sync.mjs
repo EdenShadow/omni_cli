@@ -135,11 +135,9 @@ try{
    let text=options['text-file']?readFileSync(options['text-file'],'utf8'):options.text||'';
    if(text.length>4000||files.length>30)throw Error('消息最多 4000 字符，附件最多 30 个 / Up to 4000 characters and 30 files');
    if(!text.trim()&&!files.length)throw Error('请输入消息或选择附件 / Add a message or file');
-   if(action==='voice'){
-    if(files.length!==1)throw Error('请用 --file 指定一个音频文件 / Use --file with one audio file');
-    if(!(await request({action:'context'})).capabilities?.voice)throw Error('请更新万物 AI 服务以发送公屏语音 / Update the server for team voice messages');
-   }
+   if(action==='voice'&&files.length!==1)throw Error('请用 --file 指定一个音频文件 / Use --file with one audio file');
    const capabilities=(await request({action:'context'})).capabilities||{};
+   if(action==='voice'&&!capabilities.voice)throw Error('请更新万物 AI 服务以发送语音 / Update the server for voice messages');
    const requested=options.to||'current';
    let to;
    if(capabilities.chatThreads){
@@ -149,8 +147,8 @@ try{
    }else if(!['current','team'].includes(requested))throw Error('请升级服务端后发送私聊 / Update the server for direct messages');
    if(to&&to!=='team'&&options.destination==='nas')throw Error('私聊附件请使用加密附件通道 / Use an encrypted attachment for a direct message');
    if(options.autoplay&&!capabilities?.audioAutoplay)throw Error('请更新万物 AI 服务以自动播放音乐 / Update the server for music autoplay');
-   if(options.mentionIds&&!(await request({action:'context'})).capabilities?.chatMemberMentions)throw Error('请更新发送端万物 AI 后使用 @成员 / Update the sending app for member mentions');
-   if(options.mentionAll&&!(await request({action:'context'})).capabilities?.chatEveryoneMentions)throw Error('请更新发送端万物 AI 后使用 Bot @所有人 / Update the sending app for Bot @everyone');
+   if(options.mentionIds&&!capabilities.chatMemberMentions)throw Error('请更新发送端万物 AI 后使用 @成员 / Update the sending app for member mentions');
+   if(options.mentionAll&&!capabilities.chatEveryoneMentions)throw Error('请更新发送端万物 AI 后使用 Bot @所有人 / Update the sending app for Bot @everyone');
    let attachments=files;
    if(action==='chat'&&(!to||to==='team')&&['auto','nas'].includes(options.destination)){
     if(!files.length||options.autoplay||options.path&&files.length!==1)throw Error('请选择附件；自定义 --path 只用于单个文件，自动播放请使用普通附件');

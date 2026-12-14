@@ -7,8 +7,6 @@ const source=path.resolve(process.argv[2]||'../wanwu_ai');
 const target=path.resolve(fileURLToPath(new URL('..',import.meta.url)));
 function transform(name,s){
   if(name==='desktop/bridge.mjs'){
-    // Headless CLI uses Node networking; Electron system networking is desktop-only.
-    s=s.replace(/from ['"]\.\/system-network\.mjs['"]/g,"from 'ws'");
     s=s.slice(0,s.indexOf('  async generate({'))+s.slice(s.indexOf('  stop() {'));
     for(const module of ['builtin-runtime','remote-desktop','creation-models','creation-jobs','assets'])s=s.replace(new RegExp('^import .*?[\x27\x22]\\./'+module+'\\.mjs[\x27\x22];\\r?\\n','gm'),'');
     for(const module of ['character-actions','prop-animation','device-appearance','office-floorplan','office-furnishing','prop-interactions','project-scene','default-characters','character-context'])s=s.replace(new RegExp('^import .*?[\x27\x22]\\.\\./shared/'+module+'\\.mjs[\x27\x22];\\r?\\n','gm'),'');
@@ -18,6 +16,12 @@ function transform(name,s){
     s=s.replace(",'remote-desktop-v1'",'');
     s=s.replace('this.skills = new DesktopSkills(this);',"this.skills = new DesktopSkills(this,{detect:()=>detectRuntimes().filter(r=>this.store.device?.runtimes?.includes(r.provider))});");
     s=s.replace('name: hostname(),','name: this.store.deviceName || hostname(),');
+  }
+  if(name==='desktop/file-access.mjs'){
+    // In headless mode a picker override with missing scope must also deny imported roots.
+    const marker=' const unrestricted=pickerMode===undefined';
+    if(!s.includes(marker))throw Error('Inspect file picker policy before importing');
+    s=s.replace(marker," if(pickerMode!==undefined&&(!store.userId||request.deviceOwnerId!==store.userId||!request.userId||!request.projectId))return denied();\n"+marker);
   }
   if(name==='shared/providers.mjs')s=s.replace("'wanwu',",'');
   if(name==='desktop/runtimes.mjs'){
@@ -43,7 +47,7 @@ function copy(name){
     const ref=match[1];if(ref.startsWith('.'))copy(path.posix.normalize(path.posix.join(path.posix.dirname(name),ref)));else if(!ref.startsWith('node:')&&/^[@\w/-]+$/.test(ref))external.add(ref);
   }
 }
-copy('desktop/binding-recovery.mjs');copy('shared/project-computers.mjs');copy('desktop/bridge.mjs');copy('desktop/dsh-host-plugin.mjs');
+copy('shared/request-deadline.mjs');copy('desktop/binding-recovery.mjs');copy('shared/project-computers.mjs');copy('desktop/bridge.mjs');copy('desktop/dsh-host-plugin.mjs');
 copy('desktop/dsh-native-sharing.mjs');copy('desktop/dsh-sharing-settings.mjs');
 fs.copyFileSync(path.join(source,'bundled-skills/versions.json'),path.join(target,'bundled-skills/versions.json'));
 for(const name of ['announcement-designer','office-character-studio','office-space-designer','wanwu-canvas','wanwu-skills-sync'])fs.cpSync(path.join(source,'bundled-skills',name),path.join(target,'bundled-skills',name),{recursive:true,filter:p=>!p.includes('__pycache__')&&!p.endsWith('.pyc')});
