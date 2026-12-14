@@ -2,7 +2,7 @@ import {folderPickerAccess,setFolderPickerAccess} from './folder-access.mjs';
 import {englishDiagnostic} from './diagnostics.mjs';
 import {PROVIDERS} from '../lib/shared/providers.mjs';
 import {clearAntigravitySessionGrants} from '../lib/desktop/approvals.mjs';
-import {dshSharingSettings} from '../lib/desktop/dsh-sharing-settings.mjs';
+import {dshSharingSettings,dshSharingHealth} from '../lib/desktop/dsh-sharing-settings.mjs';
 import {workCommand} from './work-command.mjs';
 import {nasCommand} from './nas-command.mjs';
 import {login} from './login.mjs';
@@ -31,7 +31,7 @@ omni nas status <project-id>      Show the NAS port, address and status
 omni start                        Run in the foreground (Ctrl+C to stop)
 omni status                       Show the current account and device
 omni runtimes                     Detect Codex, Claude Code, Antigravity, Cursor and DeepSeek Harness
-omni runtimes harness-sharing [status|enable|disable]  Share conversations with the local Harness desktop app
+omni runtimes harness-sharing [status|refresh|enable|disable]  Share conversations with the local Harness desktop app
 omni runtimes order               Show @Bot runtime priority (use order --help to change it)
 omni projects                     List your projects and their IDs
 omni projects --help              List project members, computers and manage per-member device access
@@ -122,6 +122,13 @@ async function chooseProject(state){
 }
 async function run(state,once=false){
   bound(state.store);bootstrap(state.store.device.runtimes);
+  if(!once&&state.store.device.runtimes.includes('dsh')){
+    try{
+      const sharing=dshSharingSettings('maintain');
+      if(sharing.updated)console.error('Harness sharing plugin updated. If Harness is open, restart it after the current task.');
+      else if(sharing.plugin==='unmanaged')console.error('Kept the existing Harness sharing plugin. Run omni runtimes harness-sharing status to check it.');
+    }catch{console.error('Could not update Harness sharing. Run omni runtimes harness-sharing refresh to retry.');}
+  }
   const stopped=Promise.withResolvers();
   const notify=notifier();
   let updateError;
@@ -160,11 +167,13 @@ export async function main(args){
   if(['--version','version'].includes(command)){console.log(version);return;}
   if(command==='runtimes'){
     if(args[1]==='harness-sharing'){
-      const help='omni runtimes harness-sharing [status|enable|disable]\nQuit DeepSeek Harness after its current task before changing this setting, then reopen it.';
+      const help='omni runtimes harness-sharing [status|refresh|enable|disable]\nQuit DeepSeek Harness after its current task before changing this setting, then reopen it.';
       const action=args[2]||'status';
       if(['--help','-h'].includes(action)){console.log(help);return;}
-      if(args.length>3||!['status','enable','disable'].includes(action))throw Error(help);
-      print(dshSharingSettings(action));
+      if(args.length>3||!['status','refresh','enable','disable'].includes(action))throw Error(help);
+      if(action==='status')print(await dshSharingHealth());
+      else if(action==='refresh')print(dshSharingSettings('maintain'));
+      else print(dshSharingSettings(action));
       return;
     }
     if(args.length===1){print(detectRuntimes());return;}
