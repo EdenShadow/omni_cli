@@ -1,6 +1,6 @@
 {
   "repository": "EdenShadow/wanwu_ai",
-  "commit": "e701f9c339a1f99ec98faa094b66c565b159598d",
+  "commit": "a16bab0ceffeeb203fb1c1029387ec38a2c584e4",
   "modules": [
     "desktop/acp-adapter.mjs",
     "desktop/announcements.mjs",

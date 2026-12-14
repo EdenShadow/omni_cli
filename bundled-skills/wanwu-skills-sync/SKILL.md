@@ -3,7 +3,7 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.30.11"
+  version: "1.30.12"
 ---
 
 # Omni AI Sync Assistant
@@ -78,3 +78,5 @@ For private @Bot tasks, return requested files to the originating chat with `--t
 Use a UUID for a new write. Reuse it on timeout, query or retry, and report success only on a successful receipt. Read before modifying and preserve unrelated content. Read announcements and TODOs back after writing. On conflict, reread and merge. Only edit the initiator's own character. Publishing a skill does not authorize installing or upgrading a CLI or copying credentials.
 
 When a choice is needed, use the native question tool or `question` and wait for the answer. Saving to the backpack, posting to chat and applying to a project are distinct actions. If no space is available, keep the draft and ask whether to save it or adjust the layout.
+
+When a transfer advertises `cloudOnly`, keep the upload ID and send bytes only to the signed COS destination. Retry from its acknowledged offset. Do not send file data to the API on storage failures. Verify the final receipt before reporting delivery.

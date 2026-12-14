@@ -1,3 +1,4 @@
+import {putCloudPart} from './cloud-part.mjs';
 import {Readable} from 'node:stream';
 import path from 'node:path';
 import {homedir} from 'node:os';
@@ -54,12 +55,13 @@ export async function fileSha256(item){
 export async function upload(request,action,item,onCreated,sha256){
  const sha=item.content?createHash('sha256').update(item.content).digest('hex'):sha256??await fileSha256(item),buffer=Buffer.alloc(CHUNK);
  let progress=await request({action,method:'POST',body:{name:item.name,mime:item.mime||(['board-upload','scene-upload'].includes(action)?'application/json':'application/octet-stream'),size:item.size,purpose:item.purpose||'file'}});
+ const partBuffer=progress.cloudOnly?Buffer.alloc(Math.min(4194304,item.size)):buffer;
  const id=progress.id;onCreated(id);let failures=0;
  while(progress.received<item.size){
-  const offset=progress.received;const wanted=Math.min(buffer.length,item.size-offset);let read=0;
+  const offset=progress.received;const buffer=partBuffer,wanted=Math.min(buffer.length,item.size-offset);let read=0;
   if(item.content)read=item.content.copy(buffer,0,offset,offset+wanted);
   while(read<wanted){const {bytesRead}=await item.file.read(buffer,read,wanted-read,offset+read);if(!bytesRead)throw Error('文件已改变 / File changed');read+=bytesRead;}
-  try{progress=await request({action,method:'PUT',uploadId:id,body:{offset,data:buffer.subarray(0,wanted).toString('base64')}});failures=0;}
+  try{progress=progress.cloudOnly?await putCloudPart(progress,buffer.subarray(0,wanted),sha,body=>request({action,method:'PUT',uploadId:id,body})):await request({action,method:'PUT',uploadId:id,body:{offset,data:buffer.subarray(0,wanted).toString('base64')}});failures=0;}
   catch(e){if(++failures>3||[403,404,413].includes(e.status))throw e;progress=await request({action,method:'GET',uploadId:id});}
  }
  if(progress.sha256!==sha||stamp(await item.file.stat())!==item.stamp)throw Error('文件校验失败 / File verification failed');

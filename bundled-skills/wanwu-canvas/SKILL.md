@@ -2,7 +2,7 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.25.0"
+  version: "1.25.1"
 ---
 
 # Omni Canvas
@@ -53,3 +53,5 @@ Act within this request. Do not automatically create, overwrite, delete or broad
 - If the launcher covers controls, use `Wanwu.ui.setLauncherPosition()` to choose free space by desktop/mobile layout and recalculate on view changes. See [launcher positions](references/launcher.md). Otherwise keep the bottom-right default and allow dragging.
 - For JavaScript that runs after an imported third-party page loads, follow [page scripts](references/page-scripts.md). Enable the saved script for the team. Authorized members can run it in desktop canvases. Reference password-vault accounts only by ID.
 - Open requested TikTok, source-video or official links in the system browser with `Wanwu.browser.open(url)`. See [external links](references/protocol.md#用外部浏览器打开链接) for older-button compatibility.
+
+When a transfer advertises `cloudOnly`, keep the upload ID and send bytes only to the signed COS destination. Retry from its acknowledged offset. Do not send file data to the API on storage failures. Verify the final receipt before reporting delivery.
