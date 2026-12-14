@@ -8,7 +8,7 @@ function fixture(){
   const calls=[];let conflict=false;
   const request=async(p,m='GET',b)=>{
     calls.push({p,m,b});
-    if(p.endsWith('/snapshot'))return {devices:[{id:deviceId,name:'CLI device',online:true}],sessions:[s],skills:[],canvases:[]};
+    if(p.split('?')[0].endsWith('/snapshot'))return {devices:[{id:deviceId,name:'CLI device',online:true}],sessions:[s],skills:[],canvases:[]};
     if(p.endsWith('/open'))return structuredClone(s);
     if(p.endsWith('/work-notes')){if(conflict||b.expectedRevision!==s.noteRevision)throw Object.assign(Error('Note changed'),{status:409});Object.assign(s,{note:b.summary,mentionAlias:b.mentionAlias,noteDetails:b.details,noteRevision:s.noteRevision+1});return s;}
     if(p.endsWith('/model-preference')){if(m==='PUT')preference=b;return {preference};}
@@ -69,4 +69,25 @@ test('model discovery addresses the desk returned by the authorized session, inc
   const discovery=f.calls.find(call=>call.p.endsWith('/workbench'));
   assert.equal(discovery.p,`/api/projects/${project}/devices/${deviceId}/workbench`);
   assert.equal(discovery.b.computerId,copy);
+});
+
+test('discover uses one authorized response for agents, skills and canvases',async()=>{
+ const f=fixture();
+ assert.equal((await f.c.discover(project)).agents[0].id,id);
+ assert.deepEqual(f.calls.map(x=>x.p),['/api/projects/'+project+'/snapshot?view=omni-discover']);
+});
+
+test('watch reuses unchanged sections only within the same watch and removes revoked sessions',async()=>{
+ const paths=[],out=[],data={devices:[{id:deviceId,name:'test'}],sessions:[{id,deviceId,title:'team'}]};
+ const revisions={devices:'one',sessions:'first'};
+ const c=createCatalog({request:async path=>{
+  paths.push(new URL(path,'http://fixture'));
+  return {format:'snapshot-sections-v1',revisions:paths.length===3?{...revisions,sessions:'second'}:revisions,
+   changes:paths.length===1?data:paths.length===2?{}:{sessions:[]}};
+ },sleep:async()=>{if(paths.length===3)throw Error('stop');}});
+ await assert.rejects(c.watch(project,{},e=>out.push(e.items.length)),/stop/);
+ assert.deepEqual(out,[1,0]);
+ assert.equal(paths[0].searchParams.has('sections'),false);
+ assert.deepEqual(JSON.parse(paths[1].searchParams.get('sections')),revisions);
+ assert.equal(paths[0].searchParams.get('view'),'omni-catalog');
 });

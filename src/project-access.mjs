@@ -11,7 +11,7 @@ export async function projectAccess(request, [action, projectId, ...args]) {
   const base = '/api/projects/' + uuid(projectId, 'Project ID');
   if (action === 'members' || action === 'devices') {
     if (args.length) throw Error(projectAccessHelp);
-    const snapshot = await request(base + '/snapshot');
+    const snapshot = await request(base + '/snapshot?view=omni-' + action);
     if (action === 'members') {
       return snapshot.members.map(({id, displayName}) => ({
         id, displayName, role: id === snapshot.project.ownerId ? 'owner' :

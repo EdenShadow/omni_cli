@@ -12,7 +12,9 @@ export function createCatalog({request,signal,sleep=(ms=1500)=>delay(ms,undefine
   const view=s=>({...fields(s,['id','projectId','deviceId','provider','folderId','folderName','status','noteRevision']),name:sessionDisplayName(s),alias:s.mentionAlias||'',token:s.mentionAlias?'@'+s.mentionAlias:null,notes:s.noteDetails||''});
   async function list(project,{agents=false,device,query=''}={}){
     if(device)uuid(device,'Device ID');
-    const snapshot=await request(base(project)+'/snapshot');
+    return itemsFrom(await request(base(project)+'/snapshot?view=omni-catalog'),{agents,device,query});
+  }
+  function itemsFrom(snapshot,{agents=false,device,query=''}={}){
     const devices=new Map(snapshot.devices.map(d=>[d.id,d]));
     const desks=projectComputers(snapshot);
     return (snapshot.sessions||[]).filter(s=>!s.archivedAt&&devices.has(s.deviceId)&&(!agents||s.mentionAlias)).map(s=>{
@@ -65,12 +67,34 @@ export function createCatalog({request,signal,sleep=(ms=1500)=>delay(ms,undefine
     return (await request(`/api/sessions/${id}/model-preference`,'PUT',value)).preference;
   }
   async function watch(project,options,emit){
-    let last;
-    for(;;){signal?.throwIfAborted();const items=await list(project,options),key=JSON.stringify(items);if(key!==last){emit({type:'catalog',projectId:project,items});last=key;}await sleep(5000);}
+    if(options?.device)uuid(options.device,'Device ID');
+    const path=base(project)+'/snapshot?view=omni-catalog&incremental=1';
+    // Never reuse an authorized view across separate watches. Older servers
+    // can still return full snapshots or the unfiltered section format.
+    let last,revisions,prior;
+    for(;;){
+      signal?.throwIfAborted();
+      const response=await request(path+(revisions?'&sections='+encodeURIComponent(JSON.stringify(revisions)):''));
+      if(response.format==='snapshot-sections-v1'){
+        const next={};
+        for(const key of ['devices','projectComputers','sessions']){
+          const revision=response.revisions[key];
+          if(!revision)continue;
+          const rows=response.changes[key]??(revisions?.[key]===revision?prior?.[key]:undefined);
+          if(!Array.isArray(rows))throw Error('Incomplete project catalog');
+          next[key]=rows;
+        }
+        if(!next.devices||!next.sessions)throw Error('Incomplete project catalog');
+        prior=next;revisions=response.revisions;
+      }else{prior=response;revisions=undefined;}
+      const items=itemsFrom(prior,options),key=JSON.stringify(items);
+      if(key!==last){emit({type:'catalog',projectId:project,items});last=key;}
+      await sleep(5000);
+    }
   }
   async function discover(project){
-    const snapshot=await request(base(project)+'/snapshot');
-    return {projectId:project,bot:{token:'@Bot',notes:'Uses team defaults to select a device and an available AI runtime. Use --session to target a specific agent.'},agents:await list(project,{agents:true}),canvases:(snapshot.canvases||[]).map(c=>fields(c,['id','title','description','note','tags','kind','url','access'])),skills:snapshot.skills,canvasAccess:'Use bundled wanwu-canvas skill for API, resources and knowledge; permissions still apply.'};
+    const snapshot=await request(base(project)+'/snapshot?view=omni-discover');
+    return {projectId:project,bot:{token:'@Bot',notes:'Uses team defaults to select a device and an available AI runtime. Use --session to target a specific agent.'},agents:itemsFrom(snapshot,{agents:true}),canvases:(snapshot.canvases||[]).map(c=>fields(c,['id','title','description','note','tags','kind','url','access'])),skills:snapshot.skills,canvasAccess:'Use bundled wanwu-canvas skill for API, resources and knowledge; permissions still apply.'};
   }
   return {list,show,update,models,model,watch,discover};
 }

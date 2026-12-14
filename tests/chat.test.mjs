@@ -198,7 +198,7 @@ test('catalog CLI reads fresh metadata alongside daemon lock and updates only na
   let session={id,projectId:project,deviceId,title:'old',note:'@助手',mentionAlias:'助手',noteDetails:'手机的最新备注',noteRevision:3};
   const server=http.createServer(async(req,res)=>{
     res.setHeader('Content-Type','application/json');
-    if(req.url.endsWith('/snapshot'))return res.end(JSON.stringify({devices:[{id:deviceId,name:'fixture',online:true}],sessions:[session]}));
+    if(req.url.split('?')[0].endsWith('/snapshot'))return res.end(JSON.stringify({devices:[{id:deviceId,name:'fixture',online:true}],sessions:[session]}));
     if(req.url.endsWith('/open'))return res.end(JSON.stringify(session));
     if(req.url.endsWith('/work-notes')){let text='';for await(const c of req)text+=c;const b=JSON.parse(text);assert.equal(b.expectedRevision,3);assert.equal(b.details,session.noteDetails);session={...session,note:b.summary,mentionAlias:b.mentionAlias,noteRevision:4};return res.end(JSON.stringify(session));}
     res.statusCode=404;res.end('{}');
