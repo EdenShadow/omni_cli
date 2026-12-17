@@ -54,7 +54,7 @@ export async function fileSha256(item){
 }
 export async function upload(request,action,item,onCreated,sha256){
  const sha=item.content?createHash('sha256').update(item.content).digest('hex'):sha256??await fileSha256(item),buffer=Buffer.alloc(CHUNK);
- let progress=await request({action,method:'POST',body:{name:item.name,mime:item.mime||(['board-upload','scene-upload'].includes(action)?'application/json':'application/octet-stream'),size:item.size,purpose:item.purpose||'file'}});
+ let progress=await request({action,method:'POST',body:{regionalUpload:true,name:item.name,mime:item.mime||(['board-upload','scene-upload'].includes(action)?'application/json':'application/octet-stream'),size:item.size,purpose:item.purpose||'file'}});
  const partBuffer=progress.cloudOnly?Buffer.alloc(Math.min(4194304,item.size)):buffer;
  const id=progress.id;onCreated(id);let failures=0;
  while(progress.received<item.size){

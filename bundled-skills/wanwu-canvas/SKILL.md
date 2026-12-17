@@ -2,7 +2,7 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.25.1"
+  version: "1.25.2"
 ---
 
 # Omni Canvas

@@ -34,7 +34,7 @@ export async function upload(request,action,item,onCreated){
  let offset=0;
  while(offset<item.size){const {bytesRead}=await item.file.read(buffer,0,Math.min(buffer.length,item.size-offset),offset);if(!bytesRead)throw Error('文件在读取时已改变 / File changed while reading');hash.update(buffer.subarray(0,bytesRead));offset+=bytesRead;}
  const sha=hash.digest('hex');if(stamp(await item.file.stat())!==item.stamp)throw Error('文件已改变，请重试 / File changed; retry');
- let progress=await request({action,method:'POST',body:{name:item.name,mime:item.mime||(['board-upload','scene-upload'].includes(action)?'application/json':'application/octet-stream'),size:item.size,purpose:'file'}});
+ let progress=await request({action,method:'POST',body:{regionalUpload:true,name:item.name,mime:item.mime||(['board-upload','scene-upload'].includes(action)?'application/json':'application/octet-stream'),size:item.size,purpose:'file'}});
  const partBuffer=progress.cloudOnly?Buffer.alloc(Math.min(4194304,item.size)):buffer;
  const id=progress.id;onCreated(id);let failures=0;
  while(progress.received<item.size){

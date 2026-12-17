@@ -16,7 +16,14 @@ async function candidates(cdn, fetcher) {
   let url;
   try { url = new URL(cdn.url); } catch { return []; }
   if (url.username || url.password || url.hash || !url.pathname.startsWith('/work/folders/canvases/')) return [];
-  if (url.origin===mainlandOrigin && url.searchParams.get('q-signature')) return [url.href];
+  if (url.origin===mainlandOrigin && url.searchParams.get('q-signature')) {
+    if(cdn.acceleratedUrl)try{
+      const fast=new URL(cdn.acceleratedUrl);
+      if(fast.origin==='https://wanwu-files-cn-1465647384.cos.accelerate.myqcloud.com'&&fast.pathname===url.pathname&&
+         !fast.username&&!fast.password&&!fast.hash&&fast.searchParams.get('q-signature'))return [fast.href,url.href];
+    }catch{}
+    return [url.href];
+  }
   if (url.origin!=='https://download.wanwu321.com' || !url.searchParams.get('sign')) return [];
   const paths=[url.href];
   if (await mainland(fetcher)) {
