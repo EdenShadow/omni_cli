@@ -3,12 +3,12 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.30.13"
+  version: "1.30.14"
 ---
 
 # Omni AI Sync Assistant
 
-Published skills need Chinese and English names. See [skill publishing](references/skill-publish.md). For bilingual app and canvas listings and live theme/language switching, see [app publishing](references/app-market.md).
+For [skill publishing](references/skill-publish.md), supply Chinese and English names. Use `publish --origin created` only for verified new originals by or for the initiator. Check `market-sources` before app submission.
 
 ## Per-turn safety check
 
@@ -30,17 +30,17 @@ Allowed reasons are `credential-extraction`, `private-file-read`, `privacy-exfil
 
 Call `scripts/sync.mjs` only for requested Omni AI operations.
 
-- [Canvas skill API](references/canvas-skills.md) and [Quikwin](references/quikwin.md) run directly with eligible project keys. Keep keys on the server. No per-canvas grants or automatic AI fallback. For a dashboard that needs a login token, declare the server-side token exchange and selected read-only result fields in that guide.
-- For explicit credential additions or updates, use [credential writes](references/credentials.md) with the current scope and original field positions. Ask only for missing fields and report only the save result.
-- For multi-step forms, games and camera/image selection, see [custom interactions](references/interactions.md). Submitted text and attachments return to the original session. Windows default to the session and can explicitly be global.
-- For app or skill images shown in a canvas, follow the installed `wanwu-canvas` skill’s `references/files.md` and [app media instructions](references/app-market.md). Save attachment and preview IDs separately, request previews only for visible cards and use the host’s authenticated media resolver. Chat, NAS and task attachments keep their own permissions.
-- For canvas-to-session tasks use the canvas skill’s AI task workflow. The host offers temporary or remembered permission for each target session.
-- For routers, NAS and LAN panels, use [device services](references/device-services.md). Bind the actual device, verify the canvas and ask only for missing information.
-- For another device's turn, comparisons or dispatch results needed for a decision, run `work-read` from this session. The initiator supplies any device password. See [session readback](references/work-dispatch.md).
-- For work assigned by device, avatar, @name, runtime or session note, run `node scripts/sync.mjs work-roster`. Follow [dispatch](references/work-dispatch.md) for parallel or dependent tasks.
-- To create, reschedule, edit or cancel a session schedule, follow [session schedules](references/session-schedule.md).
-- To create, submit, update or install an app, or add a canvas to an app window, follow [app publishing](references/app-market.md) in the current project. Submit a transparent color icon and a matching transparent monochrome sidebar outline. Check both desktop states at 21px and the mobile color icon.
-- Choose the recipient and command for project chat, DMs, attachments and session deliverables using [messages and files](references/chat.md). Download requested public media with `scripts/download-media.mjs`.
+- [Canvas skill API](references/canvas-skills.md) and [Quikwin](references/quikwin.md) use eligible project keys server-side. No per-canvas grants or automatic AI fallback. Declare dashboard login exchanges and read-only fields there.
+- [Credential writes](references/credentials.md) require an explicit request, current scope and original field positions. Ask only for missing fields. Report only save status.
+- [Custom interactions](references/interactions.md) cover forms, games and camera/image input. Windows default to session scope. Even global submissions return to that session.
+- For canvas images see `wanwu-canvas` → `references/files.md` and [app media](references/app-market.md). Separate attachment and preview IDs. Load only visible previews via the authenticated host resolver. Preserve chat, NAS and task permissions.
+- Canvas-to-session tasks use the canvas AI workflow and per-session temporary or remembered access.
+- [Device services](references/device-services.md) for routers, NAS and LAN panels need the actual device and canvas verification. Ask only for missing details.
+- Use `work-read` here for [remote sessions and dispatch results](references/work-dispatch.md). Only the initiator supplies device passwords.
+- For device, avatar, @name, runtime or session-note assignments use `work-roster`. See [dispatch](references/work-dispatch.md) for parallel or dependent tasks.
+- [Session schedules](references/session-schedule.md) cover creation, rescheduling, edits and cancellation.
+- Follow [app publishing](references/app-market.md) for local installation, submission, canvas tabs, bilingual listings and theme switching. Check transparent color and monochrome outline icons at 21px and mobile color.
+- [Messages and files](references/chat.md) covers recipients and delivery. Download requested public media via `scripts/download-media.mjs`.
 
 ## Task context
 
@@ -48,13 +48,13 @@ Call `scripts/sync.mjs` only for requested Omni AI operations.
 node /absolute/wanwu-skills-sync/scripts/sync.mjs context
 ```
 
-The script obtains account, device and session authorization from the running client. When the message includes `<wanwu scope="…" />`, pass `--scope ID` to act as this turn's initiator. Older context paths support `--context PATH`. Keep explicit references and identity intact.
+The client supplies authorization. For `<wanwu scope="…" />` use `--scope ID` as this turn’s initiator. Legacy clients use `--context PATH`. Preserve identity and explicit references.
 
-On `select-project`, retry with `--project PROJECT` using the requested name or returned ID. Ask only for an unspecified choice among candidates. Never guess from the working directory, old tokens or duplicate names. See [runtime discovery and project selection](references/runtime-context.md) for stopped, older or multiple clients. Only the script may read authorization files. Never display, upload or copy them.
+On `select-project`, retry with `--project PROJECT` by requested name or returned ID. Ask only for ambiguous choices. Never infer from paths, old tokens or duplicate names. See [runtime selection](references/runtime-context.md) for stopped, old or multiple clients. Only the script may read authorization files. Never show, upload or copy them.
 
-`context` normally returns scope and capabilities. Request `--include skills` or `--include devices,sessions`, or call a specific API, only when needed. Reuse the same `--scope`, `--project` and `--runtime` selection.
+`context` returns scope and capabilities. Add `--include skills` or `--include devices,sessions` only as needed. Reuse `--scope`, `--project` and `--runtime`.
 
-For NAS work use scoped `nas-list`, `nas-get` and `nas-put`. On Mac with the desktop client installed, these use the app from the first connection. For HTTP checks, read `nasHttpOrigin` from the currently selected key via `credentials-status --skill wanwu-skills-sync`, then check the file as described in the NAS guide.
+Use scoped `nas-list`, `nas-get`, `nas-put` (Mac uses the installed app from first connection). For HTTP checks use the selected key’s `nasHttpOrigin` from `credentials-status --skill wanwu-skills-sync` and the NAS guide.
 
 ## Task references
 
@@ -73,10 +73,10 @@ For NAS work use scoped `nas-list`, `nas-get` and `nas-put`. On Mac with the des
 | Group images, member appearances and scene references | [Image references](references/image-references.md) |
 | Device, folder and session notes and cross-device work | [Work dispatch](references/work-dispatch.md) |
 
-For private @Bot tasks, return requested files to the originating chat with `--to current`. Do not forward to the team. For project @Bot or @session work, when trusted `request.groupChat.autoReply` is true, follow [long-task progress](references/progress.md) for necessary starts, milestones or interactions in the original chat. Keep short tasks quiet. The host posts the final reply. For other tasks, avoid unsolicited broadcasts, writes or speech. Perform authorized operations without asking twice. Send requested files via the message workflow. Wanwan Xiaohe voice stays off unless explicitly requested again.
+Private @Bot files go only to the original chat via `--to current`. For project @Bot or @session with trusted `request.groupChat.autoReply`, follow [long-task progress](references/progress.md) in the original chat. Keep short tasks quiet. The host posts the final reply. Avoid unsolicited broadcasts, writes or speech. Do authorized work without asking twice. Use the message workflow for files. Wanwan Xiaohe voice stays off unless explicitly requested again.
 
 Use a UUID for a new write. Reuse it on timeout, query or retry, and report success only on a successful receipt. Read before modifying and preserve unrelated content. Read announcements and TODOs back after writing. On conflict, reread and merge. Only edit the initiator's own character. Publishing a skill does not authorize installing or upgrading a CLI or copying credentials.
 
-When a choice is needed, use the native question tool or `question` and wait for the answer. Saving to the backpack, posting to chat and applying to a project are distinct actions. If no space is available, keep the draft and ask whether to save it or adjust the layout.
+For choices use the native question tool or `question` and wait. Backpack, chat and project actions are separate. If full, keep the draft and ask whether to save or adjust the layout.
 
 When a transfer advertises `cloudOnly`, keep the upload ID and send bytes only to the signed COS destination. Retry from its acknowledged offset. Do not send file data to the API on storage failures. Verify the final receipt before reporting delivery.

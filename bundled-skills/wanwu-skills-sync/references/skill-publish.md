@@ -5,8 +5,9 @@
 1. `context --include skills` 返回当前 session.id、deviceId 和项目技能版本。指定其他设备/会话时加 `--include devices,sessions`，按返回 ID 匹配；只选择用户要求的那个技能。
 2. `catalog --device DEVICE_ID --session SESSION_ID` 列出标准技能目录和所选会话内的 `.codex/skills`、`.claude/skills`、`.agents/skills`、`skills`、`bundled-skills` 以及工作目录本身的 SKILL.md；`--session` 可省略。
 3. 预览前检查技能图标，按下方“专属图标”准备。`preview --device DEVICE_ID --candidate CANDIDATE_ID --version VERSION` 提取并预览。新技能默认 1.0.0，已有技能高于最高已发布版本；用户指定则采用指定版本。核对 SKILL.md、图标、文件列表与校验值。脚本、参考文件一并打包，排除安装回执；符号链接、隐藏配置、密钥及超限内容会拒绝。
-4. 用户已要求同步时，直接 `publish --request PREVIEW_REQUEST_ID`。只有 `published` 才表示成功。服务端上传 COS、回读校验并广播。已有技能只有作者或项目发起者能发新版；不换身份绕过权限。固定旧版本的项目不会自动切到新版，应如实说明。
-5. 报告项目、技能、版本和结果后**结束本轮**。设备等活跃会话结束才更新，不要在本会话内无限等待自己恢复就绪。其他设备各自更新后恢复任务/定时队列。
+4. 用户要求同步时，按来源发布。只有确认由发起人原创或 AI 在本次任务中为发起人新建的技能，才用 `publish --request PREVIEW_REQUEST_ID --origin created`。作者由服务端按任务发起人登记，保持私有。跨设备提取不改变作者。第三方、来源不明或已有技能的普通更新用 `publish --request PREVIEW_REQUEST_ID`，保留已有归属。旧服务不支持原创登记时停止，不能静默降级或通过重发认领。
+5. 只有 `status=published` 表示项目同步成功。检查 `authored`、`market.publishable` 和 `market.version`。项目固定的生效版本可能早于本次上传版本。已有技能需原发布人或项目管理员更新，不切换身份。仅同步时到此结束，不自动共享或上架。用户另有应用提交要求时按[应用市场](app-market.md)核对候选和范围。
+6. 报告项目、技能、版本和结果。设备等活跃会话结束才更新，不要在本会话内无限等待自己恢复就绪。其他设备各自更新后恢复任务/定时队列。
 
 来源离线则提示上线；过期候选重新 catalog；版本冲突刷新 context 后重新 preview。`pending` 不是完成，用 `result --request REQUEST_ID` 查询。若技能只存在于文字，先整理为所选工作目录中独立、含 SKILL.md 的技能目录，不把聊天总结冒充已有文件。
 

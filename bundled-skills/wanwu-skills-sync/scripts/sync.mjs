@@ -10,13 +10,14 @@ import {readNasHttp} from './nas-http-read.mjs';
 import {sceneCommand} from './scene.mjs';
 import {referenceCommand} from './references.mjs';
 const args=process.argv.slice(2),options={},files=[],todoKeys=[];let action;
-const marketActions=['market-list','market-sources','market-detail','market-publish','market-read-draft','market-install','market-status','market-repair','market-update','market-attach','market-uninstall'];
+const marketActions=['market-list','market-sources','market-confirm-author','market-detail','market-publish','market-read-draft','market-install','market-status','market-repair','market-update','market-attach','market-uninstall'];
 const actions=[...marketActions,'security-report','service-install','service-revoke','service-list','service-invoke','service-status','schedule-get','schedule-create','schedule-update','schedule-delete','nas-http-check','nas-http-get','nas-put','nas-get','nas-list','interact','question','credentials-status','credentials-create','credentials-update','credentials-run','work-read','work-roster','work-context','work-note','work-inspect','work-dispatch','work-status','conversation-files','context','catalog','preview','publish','result','chat','voice','audio','chat-status','board','announcement-publish','todo-create','todo-update','todo-delete','operation-status','scene-members','scene-references','scene-context','scene-prepare','scene-preview','scene-apply','scene-save','scene-inventory','scene-status'];
 const uuid=value=>{if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value||''))throw Error('请用 --request UUID 指定操作标识，重试保持相同 / Supply --request UUID; reuse it for retries');return value;};
 async function main(){
 try{
- while(args.length){const item=args.shift();if(item.startsWith('--')){if(item==='--latest'){options.latest=true;continue;}if(item==='--mention-all'){options.mentionAll=true;continue;}if(item==='--autoplay'){options.autoplay=true;continue;}if(!args[0]||args[0].startsWith('--'))throw Error('参数缺少值：'+item);if(item==='--file')files.push(args.shift());else if(item==='--todo-key')todoKeys.push(args.shift());else if(item==='--mention')(options.mentionIds??=[]).push(args.shift());else if(item==='--member')(options.members??=[]).push(args.shift());else if(item==='--prop')(options.props??=[]).push(args.shift());else if(['reason','url','skill','dependency','entry','context','scope','project','runtime','native-session','provider','include','device','device-name','session','candidate','version','request','text','text-file','input','revision','todo','output','kind','workspace','path','destination','layout','asset','canvas-id','canvas-name','auto-size','x','y','query','cursor','limit','wait','office','to'].includes(item.slice(2)))options[item.slice(2)]=args.shift();else throw Error('无法识别参数：'+item);}else if(!action)action=item;else throw Error('无法识别参数：'+item);}
+ while(args.length){const item=args.shift();if(item.startsWith('--')){if(item==='--latest'){options.latest=true;continue;}if(item==='--mention-all'){options.mentionAll=true;continue;}if(item==='--autoplay'){options.autoplay=true;continue;}if(!args[0]||args[0].startsWith('--'))throw Error('参数缺少值：'+item);if(item==='--file')files.push(args.shift());else if(item==='--todo-key')todoKeys.push(args.shift());else if(item==='--mention')(options.mentionIds??=[]).push(args.shift());else if(item==='--member')(options.members??=[]).push(args.shift());else if(item==='--prop')(options.props??=[]).push(args.shift());else if(['reason','url','skill','dependency','entry','context','scope','project','runtime','native-session','provider','include','device','device-name','session','candidate','version','origin','request','text','text-file','input','revision','todo','output','kind','workspace','path','destination','layout','asset','canvas-id','canvas-name','auto-size','x','y','query','cursor','limit','wait','office','to'].includes(item.slice(2)))options[item.slice(2)]=args.shift();else throw Error('无法识别参数：'+item);}else if(!action)action=item;else throw Error('无法识别参数：'+item);}
  if(!actions.includes(action))throw Error('用法：node sync.mjs [--scope REQUEST_ID | --context CONTEXT_FILE] [--project PROJECT] '+actions.join('|'));
+ if(options.origin!==undefined&&(action!=='publish'||!['created','imported'].includes(options.origin)))throw Error('仅 publish 支持 --origin created 或 imported');
  if(options.include&&options.include.split(',').some(v=>!['skills','devices','sessions'].includes(v)))throw Error('--include 支持 skills,devices,sessions');
  if(options.autoplay&&!['audio','chat'].includes(action))throw Error('--autoplay 仅用于 audio 或 chat / Use --autoplay with audio or chat');
  if(options.mentionAll&&action!=='chat')throw Error('--mention-all 仅用于 chat / Use --mention-all with chat');
@@ -34,6 +35,7 @@ try{
   const result=await response.json();if(!response.ok)throw Object.assign(Error(result.error||'同步失败 / Sync failed'),{status:response.status});return result;
  };
  if(options.project){const current=await request({action:'context'});if(![current.project?.id,current.project?.name].includes(options.project))throw Error('不能把当前万物任务切换到另一个项目 / Project differs from the active scope');}
+ if(options.origin==='created'&&!(await request({action:'context'})).capabilities?.skillPublishOrigin)throw Error('请先更新万物服务端，当前版本无法登记创作者 / Update the server to register authorship');
  let result;
  if(action==='security-report'){
   if(!options.scope)throw Error('安全上报必须使用当前任务 --scope，禁止切换原生身份');
@@ -192,7 +194,7 @@ try{
    result=await request({action,id,uploadId,revision,todoId:options.todo,selectedTodoKeys:todoKeys});
   }finally{await closeFiles(handles);if(uploadId)await request({action:'board-upload',method:'DELETE',uploadId}).catch(()=>{});}
  }else if(action==='operation-status')result=await request({action,id:uuid(options.request)});
- else result=await request({action,deviceId:options.device,sessionId:options.session,candidateId:options.candidate,version:options.version,requestId:options.request});
+ else result=await request({action,deviceId:options.device,sessionId:options.session,candidateId:options.candidate,version:options.version,origin:options.origin,requestId:options.request});
  if(options.output&&!['nas-get','nas-http-get'].includes(action)){
   if(!path.isAbsolute(options.output))throw Error('输出文件需要绝对路径 / Use an absolute output path');
   writeFileSync(options.output,JSON.stringify(result,null,2)+'\n',{mode:0o600,flag:constants.O_WRONLY|constants.O_CREAT|constants.O_TRUNC|constants.O_NOFOLLOW});

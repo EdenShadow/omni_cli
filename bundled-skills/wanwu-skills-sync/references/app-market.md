@@ -10,7 +10,11 @@ When an app includes an authored canvas, use the installed `wanwu-canvas` skill'
 
 聊天、任务、NAS 与画布附件权限各自独立。应用发布前用目标观看者核对图片、下载和降级，确认其他项目不能通过打包清单读取来源项目的私有文件。公开上架只使用已获授权且适合公开的素材。
 
-运行 `node scripts/sync.mjs market-sources` 获取可以公开提交的资源。将用户选中的技能和画布 ID 按展示顺序写入 JSON 文件。第一个画布是主页。用户打开应用画布时，宿主会按主页、当前画布的 AI 编辑权限和设备访问权限复用或建立个人编辑会话。在右下角浮窗点置顶的金色会话名称即可开始编辑。项目的密码、成员名单、运行数据和会话内容不属于应用包。发布前检查静态程序、展示图片和说明适合公开。
+运行 `node scripts/sync.mjs market-sources`。只从 `skills` 和 `canvases` 选择可提交的资源。`context --include skills` 中的 `market` 也显示当前用户的发布权限和项目生效版本。`canEdit` 只代表编辑权限。缺少候选时查看 `excludedSkills` 的 `code` 和 `reason`，不猜测 ID，不自动重新上传。
+
+旧版助手同步的技能可能缺少作者。仅管理员可见 `authorConfirmations`，其中 `authorId` 是待核实的历史上传者。必须由管理员明确确认该人是原创作者并要求补登记，才可将对应条目的字段原样写入 JSON 并加 `"confirm":true`，如 `{"name":"example-tool","version":"1.0.0","authorId":"候选中的用户 ID","confirm":true}`。运行 `node scripts/sync.mjs market-confirm-author --input FILE`。登记后只有该创作者可以提交此技能，分享默认关闭。由该用户重新查询 `market-sources`。无候选、来源不明或版本变化时停止核实，不能转移第三方技能。
+
+将用户选中的技能和画布 ID 按展示顺序写入 JSON 文件。第一个画布是主页。用户打开应用画布时，宿主会按主页、当前画布的 AI 编辑权限和设备访问权限复用或建立个人编辑会话。在右下角浮窗点置顶的金色会话名称即可开始编辑。项目的密码、成员名单、运行数据和会话内容不属于应用包。发布前检查静态程序、展示图片和说明适合公开。
 
 绘图前先看[本项目的 Skills 图标规则](skill-publish.md)、[十二款应用图标参考](app-icon-style.webp)和[可编辑的邮箱图标示例](app-icon-example.svg)。应用继承某个技能的品牌且用户希望沿用时，使用已获准发布的那个技能自己的原图。组合多个技能时，为应用的主要用途设计独立图形。
 
@@ -52,3 +56,5 @@ When an app includes an authored canvas, use the installed `wanwu-canvas` skill'
 ```
 
 画布发布清单、元数据 patch 和应用发布计划均接受此字段。省略整个字段可保留已有译文，传入对象时替换整套译文。更新其中一种语言前先读取已有数据。界面随当前语言逐字段选择，缺译时显示原文。原始画布字段是 title、note，应用字段是 name、note。
+
+同一应用在不同项目使用不同内网地址时，分别在各项目安装应用，创建或选择本项目的画布，再用 `market-attach` 绑定。用 `market-status` 核对当前项目的 `extras`，切换到另一项目确认标签页隔离。不要把项目内网地址或登录信息写进公开应用包。
