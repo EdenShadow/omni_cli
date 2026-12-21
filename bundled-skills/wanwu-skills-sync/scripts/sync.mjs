@@ -11,7 +11,7 @@ import {sceneCommand} from './scene.mjs';
 import {referenceCommand} from './references.mjs';
 const args=process.argv.slice(2),options={},files=[],todoKeys=[];let action;
 const marketActions=['market-list','market-sources','market-confirm-author','market-detail','market-publish','market-read-draft','market-install','market-status','market-repair','market-update','market-attach','market-uninstall'];
-const actions=[...marketActions,'security-report','service-install','service-revoke','service-list','service-invoke','service-status','schedule-get','schedule-create','schedule-update','schedule-delete','nas-http-check','nas-http-get','nas-put','nas-get','nas-list','interact','question','credentials-status','credentials-create','credentials-update','credentials-run','work-read','work-roster','work-context','work-note','work-inspect','work-dispatch','work-status','conversation-files','context','catalog','preview','publish','result','chat','voice','audio','chat-status','board','announcement-publish','todo-create','todo-update','todo-delete','operation-status','scene-members','scene-references','scene-context','scene-prepare','scene-preview','scene-apply','scene-save','scene-inventory','scene-status'];
+const actions=['extension-read','extension-save',...marketActions,'security-report','service-install','service-revoke','service-list','service-invoke','service-status','schedule-get','schedule-create','schedule-update','schedule-delete','nas-http-check','nas-http-get','nas-put','nas-get','nas-list','interact','question','credentials-status','credentials-create','credentials-update','credentials-run','work-read','work-roster','work-context','work-note','work-inspect','work-dispatch','work-status','conversation-files','context','catalog','preview','publish','result','chat','voice','audio','chat-status','board','announcement-publish','todo-create','todo-update','todo-delete','operation-status','scene-members','scene-references','scene-context','scene-prepare','scene-preview','scene-apply','scene-save','scene-inventory','scene-status'];
 const uuid=value=>{if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value||''))throw Error('请用 --request UUID 指定操作标识，重试保持相同 / Supply --request UUID; reuse it for retries');return value;};
 async function main(){
 try{
@@ -93,6 +93,10 @@ try{
   if(!plan||typeof plan!=='object'||Array.isArray(plan)||Object.keys(plan).some(k=>!allowed.includes(k)))throw Error('Invalid credential write fields');
   result=await request({...plan,action,skill:options.skill,dependency:options.dependency,requestId,...(creating?{}:{entryId:options.entry,revision:options.revision})});
  }else if(action==='credentials-run'){if(!options.skill||!options.dependency||!options.input)throw Error('Use --skill NAME --dependency ID --input PLAN_JSON');result=await runWithCredentials(request,{skill:options.skill,dependency:options.dependency,entryId:options.entry,contextFile:options.context},JSON.parse(readFileSync(options.input,'utf8')));}
+ else if(action==='extension-read'||action==='extension-save'){
+  const input=JSON.parse(readFileSync(options.input,'utf8'));
+  result=await request({action,name:input.name,revision:input.revision,data:input.data,file:input.file,offset:input.offset});
+ }
  else if(marketActions.includes(action)){
   const input=options.input?JSON.parse(readFileSync(options.input,'utf8')):{};
   for(const field of ['icon','sidebarIcon']){

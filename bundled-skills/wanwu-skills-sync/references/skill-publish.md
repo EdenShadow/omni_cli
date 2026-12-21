@@ -6,7 +6,7 @@
 2. `catalog --device DEVICE_ID --session SESSION_ID` 列出标准技能目录和所选会话内的 `.codex/skills`、`.claude/skills`、`.agents/skills`、`skills`、`bundled-skills` 以及工作目录本身的 SKILL.md；`--session` 可省略。
 3. 预览前检查技能图标，按下方“专属图标”准备。`preview --device DEVICE_ID --candidate CANDIDATE_ID --version VERSION` 提取并预览。新技能默认 1.0.0，已有技能高于最高已发布版本；用户指定则采用指定版本。核对 SKILL.md、图标、文件列表与校验值。脚本、参考文件一并打包，排除安装回执；符号链接、隐藏配置、密钥及超限内容会拒绝。
 4. 用户要求同步时，按来源发布。只有确认由发起人原创或 AI 在本次任务中为发起人新建的技能，才用 `publish --request PREVIEW_REQUEST_ID --origin created`。作者由服务端按任务发起人登记，保持私有。跨设备提取不改变作者。第三方、来源不明或已有技能的普通更新用 `publish --request PREVIEW_REQUEST_ID`，保留已有归属。旧服务不支持原创登记时停止，不能静默降级或通过重发认领。
-5. 只有 `status=published` 表示项目同步成功。检查 `authored`、`market.publishable` 和 `market.version`。项目固定的生效版本可能早于本次上传版本。已有技能需原发布人或项目管理员更新，不切换身份。仅同步时到此结束，不自动共享或上架。用户另有应用提交要求时按[应用市场](app-market.md)核对候选和范围。
+5. 只有 `status=published` 表示项目同步成功。检查 `authored`、`market.publishable` 和 `market.version`。项目固定的生效版本可能早于本次上传版本。已有技能按 `canEdit` 判断，编辑时不变更归属，勿使用 `--origin created`。仅同步时到此结束，不自动共享或上架。用户另有应用提交要求时按[应用市场](app-market.md)核对候选和范围。
 6. 报告项目、技能、版本和结果。设备等活跃会话结束才更新，不要在本会话内无限等待自己恢复就绪。其他设备各自更新后恢复任务/定时队列。
 
 来源离线则提示上线；过期候选重新 catalog；版本冲突刷新 context 后重新 preview。`pending` 不是完成，用 `result --request REQUEST_ID` 查询。若技能只存在于文字，先整理为所选工作目录中独立、含 SKILL.md 的技能目录，不把聊天总结冒充已有文件。
@@ -51,3 +51,5 @@ interface:
 ### 项目界面扩展
 
 用户要求技能附带项目按钮、表单或修改指定 UI 元素时，按 [项目界面扩展](ui-extensions.md) 在技能根目录编写 `wanwu.ui.json`。预览时核对 `ui` 声明；扩展随项目选用的技能版本生效，成员共享，删除技能或切换项目时自动撤销。普通技能不必添加扩展。
+
+万物官方预设只由工程随包更新，快赢 CLI 仅由官方签名渠道更新。未对外分享的项目自建技能、外部分享 ID 导入的副本、文件和 GitHub 导入的技能均可由团队成员编辑。发布本地新版本后停止跟随 GitHub，保留项目固定版本。开启对外分享的源技能由作者维护。安装的应用主体不能自行发布、复制、改源或改版。团队补充资料见[团队扩展](team-extensions.md)。

@@ -67,3 +67,7 @@ For 创梦 MCN use an external homepage https://creator.creativesfish.com/manage
 Creator MCN uses the original upload forms and sending history. Keep the matching Creator workspace signed in before running a conversation upload. Never replay a task for display.
 
 创梦 MCN 在 `/manage_wanwu` 的「发送记录」统一查看发布结果，无需另建或写入发布看板。桌面端支持时使用 `await window.WanwuSite.uploads.history()` 读取当前项目、创梦登录账号与可见 TikTok 账号范围内的记录。旧版客户端回退到个人记录。登录失效需重新登录，禁止复制 Cookie 或用网页脚本代替授权。
+
+`canEditTeam=true` 表示本项目可协作维护团队应用。协作者用 `market-detail` 的 `view=project` 和 `market-sources --input FILE`（文件内容 `{"teamAppId":"应用 UUID"}`）核对已有资源，按返回的名称引用技能，保留原 ID 归属。用 `release=project` 保存。只有发起人可以转为公开或发布已保存版本。仅凭「团队」标签不能认定可编辑，曾公开、旧版历史不明或与共享应用共用的资源可能受保护。
+
+共享应用由发起人在原项目更新。安装项目可手动升级，管理员可在应用详情开启跟随已审核的后续版本。技能或画布增减、外链或声明接口变化时请人工核对升级。安装项目可维护数据与[团队扩展](team-extensions.md)，不可修改、复制或重新上架主体。

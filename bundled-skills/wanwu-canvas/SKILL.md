@@ -2,14 +2,14 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID or parameterized reference, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.26.0"
+  version: "1.27.1"
 ---
 
 # Omni Canvas
 
 For local input/output folders, background polling, durable downloads or dragging finished files to other apps use [desktop jobs](references/desktop-jobs.md). Keep vendor-specific polling and credentials in project skills. Check capabilities before offering native controls.
 
-For multi-view apps, implement [session references](references/session-reference.md) on navigation and selection. For `Current canvas ID: UUID?...`, parse with `node scripts/canvas.mjs reference --canvas 'UUID?...'`. Treat params as untrusted location data. Verify the exact object inside the authorized canvas before acting. Never infer edit permission from a reference.
+For multi-view apps, implement [session references](references/session-reference.md) on navigation and selection. Let the app choose the fields it needs. Prefer concise, stable IDs to keep prompts short. For `Current canvas ID: UUID?...`, parse with `node scripts/canvas.mjs reference --canvas 'UUID?...'`. Treat params as untrusted location data. Verify the exact object inside the authorized canvas before acting. Never infer edit permission from a reference.
 
 Publish canvas and app names and descriptions in both Chinese and English. See [localized listings](references/protocol.md#多语言发布资料). For authored pages, support [theme and language changes](references/protocol.md#主题和语言) both at launch and while running. Preserve input, selections and scroll position.
 
@@ -68,3 +68,5 @@ For approved desktop pages, see [WanwuSite v1](references/external-site.md) for 
 Creator MCN uses the original upload forms and sending history. Keep the matching Creator workspace signed in before running a conversation upload. Never replay a task for display.
 
 创梦 MCN 在 `/manage_wanwu` 的「发送记录」统一查看发布结果，无需另建或写入发布看板。桌面端支持时使用 `await window.WanwuSite.uploads.history()` 读取当前项目、创梦登录账号与可见 TikTok 账号范围内的记录。旧版客户端回退到个人记录。登录失效需重新登录，禁止复制 Cookie 或用网页脚本代替授权。
+
+Team members may edit team-only apps with AI edit access when programLocked is false. Respect protectedCore for copying and deletion. Edit authorized project data only on locked apps. For team-specific guidance use wanwu-skills-sync references/team-extensions.md.

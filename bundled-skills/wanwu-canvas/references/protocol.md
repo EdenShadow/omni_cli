@@ -138,3 +138,5 @@ For approved desktop pages, see [WanwuSite v1](external-site.md) for local file 
 Creator MCN uses the original upload forms and sending history. Keep the matching Creator workspace signed in before running a conversation upload. Never replay a task for display.
 
 创梦 MCN 在 `/manage_wanwu` 的「发送记录」统一查看发布结果，无需另建或写入发布看板。桌面端支持时使用 `await window.WanwuSite.uploads.history()` 读取当前项目、创梦登录账号与可见 TikTok 账号范围内的记录。旧版客户端回退到个人记录。登录失效需重新登录，禁止复制 Cookie 或用网页脚本代替授权。
+
+应用画布的 protectedCore 表示不可复制或单独删除，programLocked 表示不可替换页面、外链、封面、脚本或标题说明。纯团队应用在 programLocked 为 false 且 access.canEditWithAI 为 true 时可协作改程序。曾公开的应用即使转回团队可见仍由作者维护。正常业务数据和会话绑定仍受原权限约束。团队规则与知识由 wanwu-skills-sync 的 extension-read 按需加载。
