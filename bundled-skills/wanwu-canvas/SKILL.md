@@ -2,7 +2,7 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.25.4"
+  version: "1.25.5"
 ---
 
 # Omni Canvas
@@ -62,3 +62,5 @@ When a transfer advertises `cloudOnly`, keep the upload ID and send bytes only t
 For approved desktop pages, see [WanwuSite v1](references/external-site.md) for local file selection, bounded reads, export, clipboard and confirmed background transfers. Do not grant native access through injected scripts.
 
 Creator MCN uses the original upload forms and sending history. Keep the matching Creator workspace signed in before running a conversation upload. Never replay a task for display.
+
+创梦 MCN 在 `/manage_wanwu` 的「发送记录」统一查看发布结果，无需另建或写入发布看板。桌面端支持时使用 `await window.WanwuSite.uploads.history()` 读取当前项目、创梦登录账号与可见 TikTok 账号范围内的记录。旧版客户端回退到个人记录。登录失效需重新登录，禁止复制 Cookie 或用网页脚本代替授权。

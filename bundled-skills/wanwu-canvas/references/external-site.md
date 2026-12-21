@@ -32,3 +32,5 @@ Creator only: uploads.start accepts 1–100 rows {fileId, account, title, durati
 The existing single and batch forms keep control of permissions, AI titles, cover, schedule, commercial disclosure and one platform initialization. For local videos, the approved page transfers the selected File via a same-origin MessageChannel (wanwu.direct.v1), then observes uploads.directStatus(accountId,publishId) or calls directCancel. Only the preload resolves the file path. Check the original publication when a reply is lost. Never start a second publish to display or recover a transfer. A browser without uploads.direct uses the standard form.
 
 The Creator skill requires a signed-in Creator workspace for the same Wanwu project, initiating member and Creator login. Keep the workspace open. Session records appear in the ordinary sending history, keyed by TikTok open_id and task ID. Do not send credentials or integration identifiers to chat.
+
+创梦 MCN 在 `/manage_wanwu` 的「发送记录」统一查看发布结果，无需另建或写入发布看板。桌面端支持时使用 `await window.WanwuSite.uploads.history()` 读取当前项目、创梦登录账号与可见 TikTok 账号范围内的记录。旧版客户端回退到个人记录。登录失效需重新登录，禁止复制 Cookie 或用网页脚本代替授权。

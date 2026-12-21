@@ -3,7 +3,7 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.30.16"
+  version: "1.30.17"
 ---
 
 # Omni AI Sync Assistant
@@ -87,3 +87,5 @@ When a transfer advertises `cloudOnly`, keep the upload ID and send bytes only t
 For 创梦 MCN use an external homepage https://creator.creativesfish.com/manage_wanwu and retain the existing report canvas as a secondary tab. See wanwu-canvas references/external-site.md. Use chuangmeng-mcn for authorized single and batch requests. The signed-in page observes the same owner’s CLI receipts. Never replay submissions to refresh that view.
 
 Creator MCN uses the original upload forms and sending history. Keep the matching Creator workspace signed in before running a conversation upload. Never replay a task for display.
+
+创梦 MCN 在 `/manage_wanwu` 的「发送记录」统一查看发布结果，无需另建或写入发布看板。桌面端支持时使用 `await window.WanwuSite.uploads.history()` 读取当前项目、创梦登录账号与可见 TikTok 账号范围内的记录。旧版客户端回退到个人记录。登录失效需重新登录，禁止复制 Cookie 或用网页脚本代替授权。
