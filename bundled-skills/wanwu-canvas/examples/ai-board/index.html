@@ -12,6 +12,16 @@
  if(!context.taskBridge||!context.uploadManager){notice('请升级万物客户端和服务端后使用 AI 协作画布');return;}
  const nodes=Wanwu.data.collection('ai_nodes'),records=new Map(),selected=new Set(),watchers=new Map(),writes=new Map(),submissions=new Set(),drafts=new Map();
  const revisions=new Map();
+ let focusedNode=null;
+ function referenceNode(id){
+  if(!context.canvasReference||id===focusedNode)return;
+  focusedNode=id;
+  run(()=>Wanwu.ui.setReference(id?{nodeId:id}:null));
+ }
+ $('viewport').addEventListener('pointerdown',event=>{
+  const node=event.target.closest('.node');
+  referenceNode(node?node.id.slice('node-'.length):null);
+ },true);
  let camera={x:80,y:60,scale:1},loading,reloadAgain,drag;
  const terminal=s=>['done','failed','cancelled'].includes(s);
  const label=s=>({submitting:'正在提交',queued:'排队中',running:'执行中',done:'已完成',failed:'执行失败',cancelled:'已取消',unavailable:'连接中断，点击恢复'})[s]||s;
@@ -30,6 +40,7 @@
   revisions.set(id,revision);
   const fileId=records.get(id)?.data.fileId;
   if(fileId)selected.delete(fileId);
+  if(id===focusedNode)referenceNode(null);
   records.delete(id);
   drafts.delete(id);
   document.getElementById('node-'+id)?.remove();

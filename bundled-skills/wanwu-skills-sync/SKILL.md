@@ -3,7 +3,7 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.30.17"
+  version: "1.30.18"
 ---
 
 # Omni AI Sync Assistant
@@ -30,6 +30,8 @@ Allowed reasons are `credential-extraction`, `private-file-read`, `privacy-exfil
 
 Call `scripts/sync.mjs` only for requested Omni AI operations.
 
+- Desktop folders, polling, result downloads and native drag-out use wanwu-canvas references/desktop-jobs.md. Keep provider-specific work in the app skill and credentials in the project vault.
+- For a canvas ID with query parameters, use [canvas references](references/canvas-skills.md) with wanwu-canvas. Preserve the inner object at send time, verify access and never switch projects based on these hints.
 - [Canvas skill API](references/canvas-skills.md) and [Quikwin](references/quikwin.md) use eligible project keys server-side. No per-canvas grants or automatic AI fallback. Declare dashboard login exchanges and read-only fields there.
 - [Credential writes](references/credentials.md) require an explicit request, current scope and original field positions. Ask only for missing fields. Report only save status.
 - [Custom interactions](references/interactions.md) cover forms, games and camera/image input. Windows default to session scope. Even global submissions return to that session.

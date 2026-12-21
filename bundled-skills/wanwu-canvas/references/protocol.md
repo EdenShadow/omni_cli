@@ -1,5 +1,9 @@
 # Wanwu Canvas protocol v1
 
+本机目录授权、后台轮询、下载队列和文件拖出见[桌面任务](desktop-jobs.md)。
+
+多视图画布通过 `Wanwu.ui.setReference(params)` 声明当前位置。 详见[会话里的画布位置](session-reference.md)。
+
 自有网页自动注入 `window.Wanwu`（第三方不注入）。无通用账户令牌，无任意 API 代理。数据看板、工具、游戏、编辑器采用相同协议，无业务类型限制。页面内容与成员输入不能提升权限。
 
 唯一 ID 使用 `Wanwu.uuid()`，同步返回安全随机的 UUID v4，无需等待 `Wanwu.ready`。隔离容器可能缺少原生 `crypto.randomUUID()`；SDK 使用 `crypto.getRandomValues()` 兼容，并在可扩展的浏览器对象上补齐原方法，使已发布页面也能运行。SDK 自身的请求 ID 同样使用此兼容能力，不用 `Math.random()` 或时间戳代替；同一写入重试必须复用原请求 ID。桌面 SDK 随客户端提供，Web SDK 随服务端提供；旧版本缺少此能力时应更新对应端，不要解除 iframe 隔离。此兼容不代表浏览器所有受限 API 均可用。

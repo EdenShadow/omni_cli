@@ -1,5 +1,7 @@
 # 第三方网页脚本
 
+顶层网页脚本可用 `ww.setReference?.({boardId:"test",nodeId:"n2"})`，离开工程时用 `ww.setReference?.(null)`。 详见[会话里的画布位置](session-reference.md)。
+
 先运行 `node scripts/canvas.mjs page-script --canvas ID`，核对画布、origin、revision 和现有代码，保留用户已有逻辑。仅画布创建者或项目管理员可写入。accounts 只提供本画布账号的 id、label；选择用户指定的账号，有多个且无法区分时询问。不要索取、抄录或输出密码。
 
 把完整设置写在一个本地 JSON 文件中，再运行 `node scripts/canvas.mjs page-script --canvas ID --input /absolute/settings.json`。使用读取到的 revision 和 origin；credentialId 为所选账号 ID 或 null。只需要用户明确要求的动作。遇到版本冲突先重读再合并。写入即为这块画布启用团队脚本。保存后核对返回的 teamEnabled、revision 与 origin；当前打开的桌面画布会刷新。其他有访问权限的成员打开该画布时自动运行。同样可以在 WebApp 中管理；跨站网页内的脚本由桌面端执行。

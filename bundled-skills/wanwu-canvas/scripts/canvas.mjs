@@ -10,6 +10,7 @@ import {canPreview,withAssetPreview} from './asset-preview.mjs';
 import {downloadResponse} from './asset-download.mjs';
 import {checkPageAssets} from './page-assets.mjs';
 import {verifyPublicDownloads} from './shared-downloads.mjs';
+import {parseCanvasReference} from './canvas-reference.mjs';
 import {resolveContext} from './runtime.mjs';
 import {openFiles,closeFiles,uploadDirectAsset,fileSha256,upload,commitStateBatch} from './transport.mjs';
 
@@ -18,7 +19,16 @@ const uuid=v=>{if(!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(v||''))thr
 const canvasUuid=v=>{if(!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(v||''))throw Error('Use --canvas with the complete canvas ID copied from Canvas tools');return v.toLowerCase();};
 async function run(){
  while(args.length){const a=args.shift();if(a.startsWith('--')){if(!['scope','context','project','runtime','native-session','provider','include','canvas','request','input','revision','key','mode','file','file-id','preview','output','path','url','cdn','entry','document','cursor'].includes(a.slice(2))||!args.length)throw Error('Invalid option '+a);options[a.slice(2)]=args.shift();}else if(!action)action=a;else throw Error('Unexpected argument');}
- if(!['interact','work-roster','work-dispatch','work-status','context','list','get','live','publish','capture','cover','patch','asset','attach','archive','download','state','update','signal','state-list','page-script','share','edit-access','verify-downloads','delete','usage-summary','usage-requests','collab-snapshot','collab-commit'].includes(action))throw Error('Usage: canvas.mjs context|list|get|live|publish|capture|cover|patch|asset|attach|archive|download|state|update|signal|state-list|page-script|share|edit-access|verify-downloads|delete|usage-summary|usage-requests|collab-snapshot|collab-commit [options]');
+ if(action==='reference'){
+  console.log(JSON.stringify(parseCanvasReference(options.canvas)));
+  return;
+ }
+ const reference=options.canvas?.includes('?')?parseCanvasReference(options.canvas):undefined;
+ if(reference){
+  if(!['get','live'].includes(action))throw Error('Resolve the reference first with canvas.mjs reference. Verify the target and use a bare canvas UUID for this action.');
+  options.canvas=reference.canvasId;
+ }
+ if(!['interact','work-roster','work-dispatch','work-status','context','list','get','live','publish','capture','cover','patch','asset','attach','archive','download','state','update','signal','state-list','page-script','share','edit-access','verify-downloads','delete','usage-summary','usage-requests','collab-snapshot','collab-commit'].includes(action))throw Error('Usage: canvas.mjs reference|context|list|get|live|publish|capture|cover|patch|asset|attach|archive|download|state|update|signal|state-list|page-script|share|edit-access|verify-downloads|delete|usage-summary|usage-requests|collab-snapshot|collab-commit [options]');
  if(options.preview!==undefined&&(!['asset','attach'].includes(action)||!options.file||!['auto','off'].includes(options.preview)))throw Error('Use --preview auto|off with asset or attach --file');
  if(options.path!==undefined&&action!=='archive')throw Error('--path is a relative NAS path for archive');
  if(options.url!==undefined&&action!=='asset')throw Error('--url is a source for asset');
@@ -203,6 +213,7 @@ async function run(){
  // Derive a stable app link even when the remote server predates openUri.
  if(result?.canvas?.id&&['publish'].includes(action))result.canvas.openUri=`wanwu://app/canvas/${canvasUuid(result.canvas.id)}?project=${canvasUuid(result.canvas.projectId||context.project.id)}`;
  if(['get','patch'].includes(action)&&result?.id)result.openUri=`wanwu://app/canvas/${canvasUuid(result.id)}?project=${canvasUuid(result.projectId||context.project.id)}`;
+ if(reference)result={...result,referenceParams:reference.params};
  process.stdout.write(JSON.stringify(result,null,2)+'\n');
 }
 async function main(){

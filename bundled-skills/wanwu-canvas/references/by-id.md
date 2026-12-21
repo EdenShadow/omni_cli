@@ -1,5 +1,7 @@
 # 按画布 ID 读取与修改
 
+收到 `UUID?参数` 时先用 `node scripts/canvas.mjs reference --canvas 'UUID?参数'` 离线拆分。 详见[会话里的画布位置](session-reference.md)。
+
 画布 ID 是系统生成的完整 UUID（36 个字符），在画布内万物图标的浮层底部复制。不要用标题、封面文件 ID、会话 ID 或分享令牌代替。既有画布也有 ID，改名、发布新版本及更换封面都沿用它。
 
 以下命令均从本技能目录运行，可带 `--scope UUID`。先 `node scripts/canvas.mjs context` 确认可信运行时和项目；多项目选择用返回的项目 ID 加 `--project PROJECT_ID`。画布 ID 只定位对象，不授予权限，也不会自动切换项目。403/404 时说明没有访问权限、项目不匹配或画布已删除，核对项目后再试；不要新建同名替代品。

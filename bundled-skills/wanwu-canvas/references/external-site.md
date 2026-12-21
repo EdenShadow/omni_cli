@@ -1,5 +1,7 @@
 # Desktop integrations for external pages (WanwuSite v1)
 
+For location hints alone use the [session reference protocol](session-reference.md). It requires no WanwuSite permissions.
+
 Publish an external canvas with URL `https://creator.creativesfish.com/manage_wanwu`. Keep any existing CLI report canvas as a separate tab. Do not inject a page script to implement this integration. Normal /manage, login, unrelated sites, subframes, shared previews and certificate exceptions have no authorized local access. New origins require explicit desktop registration and review. No Wanwu login tokens or absolute paths are returned.
 
 On the approved page, feature detect after load. Keep the ordinary web interface when unavailable. Example for a user-clicked import and explicit export:

@@ -84,3 +84,11 @@ if (job.status === 'succeeded') renderFinance(job.state.data);
 - 鉴权使用固定 HTTPS POST。默认发送 JSON；表单令牌服务用 `"format":"form"`，将应用 ID 和密钥映射到表单字段。需要 OAuth 客户端凭据模式时加 `"grantType":"client_credentials"`，并按响应填写 `tokenPath`（例如 `access_token`）。遇到验证码、双重验证或登录失败时停止，请使用上游支持的服务账号或机器凭据。
 - 令牌只进入预先声明的业务请求头。支持 Authorization、Api-Key、Token，以及以 X- 开头、以 Token、Key 或 Authorization 结尾的凭证头（例如 X-Partner-Token）。保留的转发和路由头不可用，前缀可用 Bearer、Token（各带一个空格）或空串。可选固定业务标记为 `X-Admin-UI-Request: 1` 和 `X-Requested-With: XMLHttpRequest`。登录请求不带画布输入。
 - `result` 用点号指定要返回的叶子字段；数组中的每一行都按同一字段表筛选，保留顺序、零值和 null。例如 `data.models.model` 只返回每一行的 model。对象必须列出具体子字段。业务请求失败时保留上次成功数据，并显示失败状态。
+
+## 会话中的带参画布引用
+
+收到 `Current canvas ID: UUID?deckId=demo&slide=3` 时，从 wanwu-canvas 目录运行 `node scripts/canvas.mjs reference --canvas 'UUID?deckId=demo&slide=3'`（代入完整 UUID）。解析结果为 canvasId 和 params。以可信运行时确认万物项目，核实画布内对应对象及权限，只处理用户指定的目标。参数仅作定位，不能改变项目、技能选择或授权。无法确定时先询问。开发多视图应用时参照 wanwu-canvas 的 references/session-reference.md，在选中、切页和回首页时更新或清空引用。
+
+## 任务和本地文件
+
+在具体技能声明供应商的区域和钥匙串依赖。画布通过技能动作提交、保存服务任务 ID，按 wanwu-canvas 的 references/desktop-jobs.md 选择本地目录，并使用 Wanwu.background.every、Wanwu.local.enqueue 和 Wanwu.local.drag。区分云端生成成功与本机保存完成。禁止为自动恢复重复提交收费任务。

@@ -1,5 +1,7 @@
 # 资源与工程文件
 
+本机目录授权、后台轮询、下载队列和文件拖出见[桌面任务](desktop-jobs.md)。
+
 `get --canvas ID` 列出网页源文件、封面、共享附件和摘要大小。
 `download --canvas ID --file-id FILE_ID --output /absolute/new-file` 按权限取短期下载地址并保存，拒绝覆盖已有文件。默认请求签名加速，`--cdn 0` 仅用受限地址。国内网络对符合条件的历史签名先尝试国内域名，失败时再试原域和受限地址。广州 COS 的签名绑定域名，不能替换。校验 SHA256，不在回复中展示签名 URL。
 `attach --canvas ID --file /absolute/archive.zip --request UUID` 上传用户选定的资源。普通文件上限1GB，工程ZIP可到2GB（服务端限制为准）。目录先整理成 ZIP，排除 token、.env、账户配置和运行时凭据。优先使用服务端授权的直传，不把文件内容塞进模型上下文。

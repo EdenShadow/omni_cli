@@ -1,5 +1,9 @@
 # 画布内 @ 会话、附件与 AI 任务
 
+本机目录授权、后台轮询、下载队列和文件拖出见[桌面任务](desktop-jobs.md)。
+
+在万物会话输入框中引用当前工程和选中节点，见 `Wanwu.ui.setReference(params)`。 详见[会话里的画布位置](session-reference.md)。
+
 适用于无限画布、素材工作台、流程节点或其他需要调用设备 AI 的自有网页。需要客户端和服务端均升级到 1.2.322 的画布协议扩展。先检查 `(await Wanwu.ready).taskBridge` 和 `uploadManager`；不支持时提示升级，不能模拟完成。旧的 `sessions.run(id,prompt,uuid)` 仍兼容。
 
 ## 选择和绑定
