@@ -15,3 +15,5 @@
 ### Creator MCN desktop integration
 
 For approved desktop pages, see [WanwuSite v1](external-site.md) for local file selection, bounded reads, export, clipboard and confirmed background transfers. Do not grant native access through injected scripts.
+
+Creator MCN uses the original upload forms and sending history. Keep the matching Creator workspace signed in before running a conversation upload. Never replay a task for display.

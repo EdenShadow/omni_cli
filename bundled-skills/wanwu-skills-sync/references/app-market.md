@@ -63,3 +63,5 @@ When an app includes an authored canvas, use the installed `wanwu-canvas` skill'
 ### Creator MCN desktop integration
 
 For 创梦 MCN use an external homepage https://creator.creativesfish.com/manage_wanwu and retain the existing report canvas as a secondary tab. See wanwu-canvas references/external-site.md. Use chuangmeng-mcn for authorized single and batch requests. The signed-in page observes the same owner’s CLI receipts. Never replay submissions to refresh that view.
+
+Creator MCN uses the original upload forms and sending history. Keep the matching Creator workspace signed in before running a conversation upload. Never replay a task for display.

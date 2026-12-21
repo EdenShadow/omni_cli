@@ -2,7 +2,7 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.25.3"
+  version: "1.25.4"
 ---
 
 # Omni Canvas
@@ -60,3 +60,5 @@ When a transfer advertises `cloudOnly`, keep the upload ID and send bytes only t
 ### Creator MCN desktop integration
 
 For approved desktop pages, see [WanwuSite v1](references/external-site.md) for local file selection, bounded reads, export, clipboard and confirmed background transfers. Do not grant native access through injected scripts.
+
+Creator MCN uses the original upload forms and sending history. Keep the matching Creator workspace signed in before running a conversation upload. Never replay a task for display.
