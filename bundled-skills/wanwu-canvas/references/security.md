@@ -10,3 +10,8 @@
 - 权限：前端校验用于交互，不能代替服务端成员、画布可见性/编辑权、目标会话和设备访问检查。异步上传、下载或复制完成后仍须重新验证权限。分享页不能获得宿主设备能力或其他会话内容。
 
 对改动涉及的边界执行恶意用例：跨项目/跨用户 ID、过期/重放请求、路径穿越、`javascript:` URL、SQL 字符串、原型键、伪造 frame/channel、错误大小/哈希、上传完成后改写临时对象、运行时死循环与超限输出。只报告实际验证的结果，不把说明文档当作服务端防护已经生效的证据。
+
+
+### Creator MCN desktop integration
+
+For approved desktop pages, see [WanwuSite v1](external-site.md) for local file selection, bounded reads, export, clipboard and confirmed background transfers. Do not grant native access through injected scripts.

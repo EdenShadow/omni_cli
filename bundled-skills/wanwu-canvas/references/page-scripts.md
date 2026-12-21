@@ -16,3 +16,8 @@
 - `await ww.waitFor(selector, timeoutMs)` 等待动态元素并返回元素或 null，默认 10 秒，上限 30 秒。
 - `await ww.fillLogin()` 等待常见账号与密码输入框，填入当前选中的密码箱账号并提交同源登录表单；也可按目标网页传 CSS 选择器 username、password、submit。仅限 HTTPS。没有登录表单时安静跳过，已登录页面不会重复提交。单页应用按需等待真正可操作的控件。
 - 网页脚本随项目成员访问权限保存，公开分享页不执行。不硬编码账号、令牌或密码，不向其他网站转发页面数据。只有用户明确要求移除时才传空 source 和 null credentialId。
+
+
+### Creator MCN desktop integration
+
+For approved desktop pages, see [WanwuSite v1](external-site.md) for local file selection, bounded reads, export, clipboard and confirmed background transfers. Do not grant native access through injected scripts.

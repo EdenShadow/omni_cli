@@ -125,3 +125,8 @@ const unsubscribe = env?.subscribe(renderLabels)
 ```
 
 画布发布清单、元数据 patch 和应用发布计划均接受此字段。省略整个字段可保留已有译文，传入对象时替换整套译文。更新其中一种语言前先读取已有数据。界面随当前语言逐字段选择，缺译时显示原文。原始画布字段是 title、note，应用字段是 name、note。
+
+
+### Creator MCN desktop integration
+
+For approved desktop pages, see [WanwuSite v1](external-site.md) for local file selection, bounded reads, export, clipboard and confirmed background transfers. Do not grant native access through injected scripts.

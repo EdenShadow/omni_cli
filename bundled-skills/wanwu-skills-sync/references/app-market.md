@@ -58,3 +58,8 @@ When an app includes an authored canvas, use the installed `wanwu-canvas` skill'
 画布发布清单、元数据 patch 和应用发布计划均接受此字段。省略整个字段可保留已有译文，传入对象时替换整套译文。更新其中一种语言前先读取已有数据。界面随当前语言逐字段选择，缺译时显示原文。原始画布字段是 title、note，应用字段是 name、note。
 
 同一应用在不同项目使用不同内网地址时，分别在各项目安装应用，创建或选择本项目的画布，再用 `market-attach` 绑定。用 `market-status` 核对当前项目的 `extras`，切换到另一项目确认标签页隔离。不要把项目内网地址或登录信息写进公开应用包。
+
+
+### Creator MCN desktop integration
+
+For 创梦 MCN use an external homepage https://creator.creativesfish.com/manage_wanwu and retain the existing report canvas as a secondary tab. See wanwu-canvas references/external-site.md. Use chuangmeng-mcn for authorized single and batch requests. The signed-in page observes the same owner’s CLI receipts. Never replay submissions to refresh that view.
