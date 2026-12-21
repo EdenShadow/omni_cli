@@ -71,3 +71,26 @@ Creator MCN uses the original upload forms and sending history. Keep the matchin
 `canEditTeam=true` 表示本项目可协作维护团队应用。协作者用 `market-detail` 的 `view=project` 和 `market-sources --input FILE`（文件内容 `{"teamAppId":"应用 UUID"}`）核对已有资源，按返回的名称引用技能，保留原 ID 归属。用 `release=project` 保存。只有发起人可以转为公开或发布已保存版本。仅凭「团队」标签不能认定可编辑，曾公开、旧版历史不明或与共享应用共用的资源可能受保护。
 
 共享应用由发起人在原项目更新。安装项目可手动升级，管理员可在应用详情开启跟随已审核的后续版本。技能或画布增减、外链或声明接口变化时请人工核对升级。安装项目可维护数据与[团队扩展](team-extensions.md)，不可修改、复制或重新上架主体。
+
+## View messages
+
+需要给当前发起人已打开的页面定位时，用万物画布技能的 `view-message`。例如写入 JSON 文件 `{"topic":"slides.focus","data":{"slide":3}}` 后执行
+
+```sh
+node /absolute/wanwu-canvas/scripts/canvas.mjs view-message --scope SCOPE --canvas CANVAS_ID --request UUID --input /absolute/view.json
+```
+
+原生会话使用已确认的 `--project`。仅当 `context.capabilities.canvasViewMessages` 可用时调用。普通画布用 `Wanwu.on('view.message', handle)`。第三方网页只接收指定来源的消息，万物桌面端通过当前文档自身的窗口转交，浏览器版通过万物父窗口发送。网页需要自行实现接收逻辑，例如
+
+```js
+window.addEventListener('message', e => {
+  const desktop = window.parent === window
+  if (e.source !== window.parent || e.origin !== (desktop ? location.origin : trustedWanwuOrigin)) return
+  const m = e.data
+  if (m?.type !== 'wanwu.canvas.view.v1' || m.source !== 'skill' || m.topic !== 'slides.focus') return
+  if (Number.isSafeInteger(m.data?.slide) && m.data.slide > 0 && m.data.slide <= slides.length)
+    selectSlide(m.data.slide)
+})
+```
+
+配置固定的 `trustedWanwuOrigin`。消息只发给本项目内发起人当前在线的对应画布，多个设备可能同时收到。按 requestId 去重，回执只表示服务端接受。消息不保存，恢复页面要读取真实状态。参数按不可信数据处理，仅用于展示和导航，禁止传入凭据、执行代码、自动提交或替代权限校验。创梦会话任务由创梦服务端登记后自动发送 `creator.post`，技能无需手动模拟通知或再次发布。

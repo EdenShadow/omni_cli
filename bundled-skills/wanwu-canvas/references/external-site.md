@@ -36,3 +36,26 @@ The existing single and batch forms keep control of permissions, AI titles, cove
 The Creator skill requires a signed-in Creator workspace for the same Wanwu project, initiating member and Creator login. Keep the workspace open. Session records appear in the ordinary sending history, keyed by TikTok open_id and task ID. Do not send credentials or integration identifiers to chat.
 
 创梦 MCN 在 `/manage_wanwu` 的「发送记录」统一查看发布结果，无需另建或写入发布看板。桌面端支持时使用 `await window.WanwuSite.uploads.history()` 读取当前项目、创梦登录账号与可见 TikTok 账号范围内的记录。旧版客户端回退到个人记录。登录失效需重新登录，禁止复制 Cookie 或用网页脚本代替授权。
+
+## View messages
+
+需要给当前发起人已打开的页面定位时，用万物画布技能的 `view-message`。例如写入 JSON 文件 `{"topic":"slides.focus","data":{"slide":3}}` 后执行
+
+```sh
+node /absolute/wanwu-canvas/scripts/canvas.mjs view-message --scope SCOPE --canvas CANVAS_ID --request UUID --input /absolute/view.json
+```
+
+原生会话使用已确认的 `--project`。仅当 `context.capabilities.canvasViewMessages` 可用时调用。普通画布用 `Wanwu.on('view.message', handle)`。第三方网页只接收指定来源的消息，万物桌面端通过当前文档自身的窗口转交，浏览器版通过万物父窗口发送。网页需要自行实现接收逻辑，例如
+
+```js
+window.addEventListener('message', e => {
+  const desktop = window.parent === window
+  if (e.source !== window.parent || e.origin !== (desktop ? location.origin : trustedWanwuOrigin)) return
+  const m = e.data
+  if (m?.type !== 'wanwu.canvas.view.v1' || m.source !== 'skill' || m.topic !== 'slides.focus') return
+  if (Number.isSafeInteger(m.data?.slide) && m.data.slide > 0 && m.data.slide <= slides.length)
+    selectSlide(m.data.slide)
+})
+```
+
+配置固定的 `trustedWanwuOrigin`。消息只发给本项目内发起人当前在线的对应画布，多个设备可能同时收到。按 requestId 去重，回执只表示服务端接受。消息不保存，恢复页面要读取真实状态。参数按不可信数据处理，仅用于展示和导航，禁止传入凭据、执行代码、自动提交或替代权限校验。创梦会话任务由创梦服务端登记后自动发送 `creator.post`，技能无需手动模拟通知或再次发布。

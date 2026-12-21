@@ -28,7 +28,7 @@ async function run(){
   if(!['get','live'].includes(action))throw Error('Resolve the reference first with canvas.mjs reference. Verify the target and use a bare canvas UUID for this action.');
   options.canvas=reference.canvasId;
  }
- if(!['interact','work-roster','work-dispatch','work-status','context','list','get','live','publish','capture','cover','patch','asset','attach','archive','download','state','update','signal','state-list','page-script','share','edit-access','verify-downloads','delete','usage-summary','usage-requests','collab-snapshot','collab-commit'].includes(action))throw Error('Usage: canvas.mjs reference|context|list|get|live|publish|capture|cover|patch|asset|attach|archive|download|state|update|signal|state-list|page-script|share|edit-access|verify-downloads|delete|usage-summary|usage-requests|collab-snapshot|collab-commit [options]');
+ if(!['interact','work-roster','work-dispatch','work-status','context','list','get','live','publish','capture','cover','patch','asset','attach','archive','download','state','update','signal','view-message','state-list','page-script','share','edit-access','verify-downloads','delete','usage-summary','usage-requests','collab-snapshot','collab-commit'].includes(action))throw Error('Usage: canvas.mjs reference|context|list|get|live|publish|capture|cover|patch|asset|attach|archive|download|state|update|signal|view-message|state-list|page-script|share|edit-access|verify-downloads|delete|usage-summary|usage-requests|collab-snapshot|collab-commit [options]');
  if(options.preview!==undefined&&(!['asset','attach'].includes(action)||!options.file||!['auto','off'].includes(options.preview)))throw Error('Use --preview auto|off with asset or attach --file');
  if(options.path!==undefined&&action!=='archive')throw Error('--path is a relative NAS path for archive');
  if(options.url!==undefined&&action!=='asset')throw Error('--url is a source for asset');
@@ -39,7 +39,7 @@ async function run(){
   console.log(JSON.stringify(cdnReference(options.url)));
   return;
  }
- const needsCanvas=['get','live','capture','cover','patch','asset','attach','archive','download','state','update','signal','state-list','page-script','share','edit-access','verify-downloads','delete','collab-snapshot','collab-commit'].includes(action);
+ const needsCanvas=['get','live','capture','cover','patch','asset','attach','archive','download','state','update','signal','view-message','state-list','page-script','share','edit-access','verify-downloads','delete','collab-snapshot','collab-commit'].includes(action);
  const canvasId=options.canvas!==undefined||needsCanvas?canvasUuid(options.canvas):undefined;
  const resolved=await resolveContext(options);if(resolved.selection){process.stdout.write(JSON.stringify(resolved.selection,null,2)+'\n');return;}
  const u=new URL(resolved.context.url);if(u.protocol!=='http:'||u.hostname!=='127.0.0.1'||u.pathname!=='/skills'||u.username||u.password||u.search)throw Error('Invalid runtime endpoint');
@@ -145,6 +145,11 @@ async function run(){
  else if(action==='collab-snapshot')result=await request({action:'canvas-collab-snapshot',canvasId,document:options.document||'main',cursor:options.cursor||''});
  else if(action==='collab-commit')result=await request({action:'canvas-collab-commit',canvasId,document:options.document||'main',batch:{...input(),requestId:uuid(options.request)}});
  else if(action==='update')result=await commitStateBatch(request,canvasId,{...input(),requestId:uuid(options.request)});
+ else if(action==='view-message'){
+  if(!context.capabilities?.canvasViewMessages)throw Error('Update the Omni server for view messages');
+  const {topic,data}=input();
+  result=await request({action:'canvas-view-message',canvasId,topic,data,requestId:uuid(options.request)});
+ }
  else if(action==='signal')result=await request({...input(),action:'canvas-broadcast',canvasId,requestId:uuid(options.request)});
  else if(action==='patch')result=await request({...input(),action:'canvas-patch',canvasId,requestId:uuid(options.request)});
  else if(action==='share'){
