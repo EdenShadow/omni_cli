@@ -100,3 +100,9 @@ window.addEventListener('message', e => {
 只在已授权的创梦入口中使用。先检查 `window.WanwuSite?.uploads?.setConcurrency`，由原页面在用户确认后保存设置，拿到服务端回执后再执行 `await window.WanwuSite.uploads.setConcurrency(owner, config.concurrency, config.revision)`。不要从会话或其他网页构造版本号。旧客户端仍有本机 3 路限制，提示更新客户端。
 
 例如设置 5，同一项目、同一成员和创梦账号的新版桌面直传、会话单发和批量合计最多同时上传 5 个不同 TikTok 账号的视频。范围 1–30，默认 3。同号串行、平台退避、单批更小的上限仍然生效。调高会补充等待任务，调低只影响后续调度。保留初次发布确认和查重，刷新只接续原任务。
+
+## Task receipts
+
+万物桌面 1.3.0 起，创梦通过 WanwuSite.context() 的 viewer.id、projectId、canvasId 记录任务归属。会话单发和批量任务使用签名关联的提交人。禁止按当前登录昵称、网页查看人或 TikTok 账号猜测万物收件人。
+
+例如一批 5 个任务成功 4 个、额度拒绝 1 个，提交人的私信中有 5 条结果，仅失败项触发提醒。处理中、等待重试和短暂断网保持安静。连续 6 小时无有效进度且没有结果时只提醒一次。点击回执优先打开已安装应用的「发送记录」，按 records/任务ID 定位。技能无需发公屏消息或重复提交。协议示例见 wanwu-canvas 的 references/external-site.md。

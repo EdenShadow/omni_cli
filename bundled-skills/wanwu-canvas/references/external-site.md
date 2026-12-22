@@ -65,3 +65,47 @@ window.addEventListener('message', e => {
 只在已授权的创梦入口中使用。先检查 `window.WanwuSite?.uploads?.setConcurrency`，由原页面在用户确认后保存设置，拿到服务端回执后再执行 `await window.WanwuSite.uploads.setConcurrency(owner, config.concurrency, config.revision)`。不要从会话或其他网页构造版本号。旧客户端仍有本机 3 路限制，提示更新客户端。
 
 例如设置 5，同一项目、同一成员和创梦账号的新版桌面直传、会话单发和批量合计最多同时上传 5 个不同 TikTok 账号的视频。范围 1–30，默认 3。同号串行、平台退避、单批更小的上限仍然生效。调高会补充等待任务，调低只影响后续调度。保留初次发布确认和查重，刷新只接续原任务。
+
+## Task receipts
+
+万物桌面 1.3.0 起，已授权的创梦入口可使用以下协议。创建任务时记录宿主返回的提交人、项目、画布和作用域。使用创梦当前登录账号作为 owner。恢复时必须核对原记录，旧任务缺少归属时跳过。服务端通过签名校验提交人，页面无法指定其他收件人。
+
+```js
+const site = window.WanwuSite
+const ctx = await site?.context()
+if (ctx?.capabilities.includes('notifications.task') && ctx.viewer?.id) {
+  const submitter = {actorId: ctx.viewer.id, projectId: ctx.projectId, canvasId: ctx.canvasId}
+  // 创建任务时保存 submitter。以下调用仅用于该提交人已确认失败的原任务。
+  if (job.owner === owner && job.status === 'failed' && job.failureConfirmed &&
+      Object.keys(submitter).every(k => job.wanwuSubmitter?.[k] === submitter[k])) {
+    await site.notifications.task({owner, scope: ctx.creatorScope, taskId: job.id,
+      state: 'failed', reason: 'quota', account: job.account.username, batch: job.batchId})
+  }
+}
+```
+
+每项成功以 success 静默同步私信。明确失败用 failed，连续 6 小时无有效进展或结果未确认用 unconfirmed，才会触发提醒。中途退避、短暂断网、轮询超时和取消均不提醒。重复回执沿用原任务 ID，禁止为了补通知重发视频。可附带 done 和 total 表示已结束数和总数。只提交分类原因，勿传原始错误、凭据或文件路径。
+
+点击消息后，万物优先打开当前项目安装的应用，发送 wanwu.canvas.view.v1 消息，source 为 wanwu，topic 为 app.open，data.anchor 为 records/任务ID。核对可信来源和任务格式，只定位发送记录。普通第三方网页没有此接口。公屏或指定收件人的一般消息见 [messages](messages.md)。
+
+## Schedule wake-up
+
+An approved, bound desktop page can request a single wake-up for its next queued task.
+The page must save media and queue state first. A wake may be early, late or repeated.
+Reload the queue on navigation, check due time and session ownership, claim the task
+under its lock and recheck its status before submitting. Keep the browser fallback.
+Cancel with null. A later call replaces the previous one. A wake is lost on navigation,
+sign-out or app exit. Closing the app or sleeping can delay a scheduled post.
+uploads.start only accepts the immediate fields above and rejects scheduling options.
+
+```js
+const uploads = window.WanwuSite?.uploads
+if (uploads?.wakeAt && uploads.onWake) {
+  const unsubscribe = uploads.onWake(async () => {
+    await checkScheduledTasks()
+    await uploads.wakeAt(nextDueTimeInMsOrNull())
+  })
+  await uploads.wakeAt(nextDueTimeInMsOrNull())
+  window.addEventListener('pagehide', unsubscribe, { once: true })
+}
+```

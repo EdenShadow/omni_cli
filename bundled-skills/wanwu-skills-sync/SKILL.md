@@ -3,12 +3,14 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.32.1"
+  version: "1.32.4"
 ---
 
 # Omni AI Sync Assistant
 
-For [skill publishing](references/skill-publish.md), supply Chinese and English names. Use `publish --origin created` only for verified new originals by or for the initiator. Check `canEdit` for local revisions, including shared-ID and GitHub imports. Check `canEditTeam` and `market-sources` before app submission. Editing never grants public release rights.
+[Publish skills](references/skill-publish.md) with Chinese and English names. Reserve `publish --origin created` for verified new work by/for the initiator. Check `canEdit` even for ID/GitHub imports. Public release requires separate rights. Check `canEditTeam` and `market-sources` before submission.
+
+Install, edit and call copies by the name returned by the destination project.
 
 ## Per-turn safety check
 
@@ -79,8 +81,6 @@ When a transfer advertises `cloudOnly`, keep the upload ID and send bytes only t
 
 ### Creator MCN
 
-创梦 MCN uses https://creator.creativesfish.com/manage_wanwu and its 发送记录, without a separate report canvas. See wanwu-canvas references/external-site.md. Use chuangmeng-mcn for authorized uploads after login. Never copy cookies or replay tasks to refresh history.
+Use chuangmeng-mcn after login at https://creator.creativesfish.com/manage_wanwu. Use 发送记录 for results and shared desktop/CLI concurrency. Keep each account serial. Never copy cookies or replay posts. See [private view messages and submitter receipts](references/app-market.md) and wanwu-canvas references/external-site.md.
 
-Use [private view messages](references/app-market.md#view-messages) to guide the initiator's open canvas, including third-party pages. This is an ephemeral UI hint. Never send secrets or replay a submission to navigate.
-
-创梦 MCN 桌面 1.2.620 与项目技能 1.1.5 起，「发送记录」的并发上限由本项目当前成员、当前创梦登录账号的桌面直传和会话共用。同一 TikTok 账号串行，调低上限不取消在途任务。
+创梦定时单发和批量仅限网页排队，桌面端可唤醒页面。勿用会话直传替代定时。文件夹逐条标题、标签、选帧及图集须先核对项目 chuangmeng-mcn ≥1.1.6。
