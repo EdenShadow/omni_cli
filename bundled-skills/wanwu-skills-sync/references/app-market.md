@@ -10,7 +10,22 @@ When an app includes an authored canvas, use the installed `wanwu-canvas` skill'
 
 聊天、任务、NAS 与画布附件权限各自独立。应用发布前用目标观看者核对图片、下载和降级，确认其他项目不能通过打包清单读取来源项目的私有文件。公开上架只使用已获授权且适合公开的素材。
 
-运行 `node scripts/sync.mjs market-sources`。只从 `skills` 和 `canvases` 选择可提交的资源。`context --include skills` 中的 `market` 也显示当前用户的发布权限和项目生效版本。`canEdit` 只代表编辑权限。缺少候选时查看 `excludedSkills` 的 `code` 和 `reason`，不猜测 ID，不自动重新上传。
+## 更新已有公开应用
+
+1. 在当前会话运行 `node scripts/sync.mjs market-list --input FILE`，输入如 `{"tab":"new","query":"应用名"}`。核对同一应用 ID 与 `mine:true`。作者在任何项目都可更新原应用，无需切换项目或安装。安装副本的 `canEdit:false`、`market.publishable:false` 只限制项目技能操作，`updateAppIds` 提示可更新的原应用。不要另建同名应用。
+2. 用 `market-detail` 输入 `{"id":"应用 UUID","view":"project"}`。读到 `fromApp:true` 时，以返回的最新版本和技能、画布清单为准（也可用 `market-sources` 传 `{"appId":"应用 UUID"}`）。不要从当前项目的同名技能、旧安装或本地缓存拼包。没有该标记时，沿用下方项目资源流程。
+3. 按需读取应用包内文件。给上一步输入加 `"version":2,"skill":"example-tool"` 列出文件，再加 `"path":"scripts/main.mjs"` 读取文本。画布用 `"canvas":"画布 UUID"` 代替 skill。version 取最新应用版本号，和技能版本号分别核对。
+4. 用 `market-publish --input FILE` 提交同一 ID、完整保留清单和修改文件的完整文本。未改动的文件由服务端保留。技能更改须提升版本，同步修改包内对应版本声明。删除技能文件时才传 `text:null`。画布可以替换已有页面文件或更新外链。禁止加入项目钥匙串、团队扩展或业务数据。以下仅为保存修改的示例，实际使用查询到的值。
+
+~~~json
+{"id":"应用 UUID","name":"示例应用","version":2,"reuseIcon":true,"skillIds":["example-tool"],"canvasIds":[],"edits":{"skills":[{"name":"example-tool","version":"1.1.2","files":[{"path":"scripts/main.mjs","text":"export const ready = true;"}]}]},"release":"project"}
+~~~
+
+`fromApp:true` 时，`release:"project"` 保存原应用的草稿，各项目安装不变。只有用户明确要求上架时才用 `release:"market"` 或下方的 publishSaved。版本冲突时重新读取并核对差异。提交后用 market-detail 核对同一 ID、版本及改动，区分市场发布与项目安装。
+
+## 选用项目资源
+
+新应用或从原项目选取资源时，运行 `node scripts/sync.mjs market-sources`。只从 `skills` 和 `canvases` 选择可提交的资源。`context --include skills` 中的 `market` 也显示当前用户的发布权限和项目生效版本。`canEdit` 只代表编辑权限。缺少候选时查看 `excludedSkills` 的 `code` 和 `reason`，不猜测 ID，不自动重新上传。
 
 旧版助手同步的技能可能缺少作者。仅管理员可见 `authorConfirmations`，其中 `authorId` 是待核实的历史上传者。必须由管理员明确确认该人是原创作者并要求补登记，才可将对应条目的字段原样写入 JSON 并加 `"confirm":true`，如 `{"name":"example-tool","version":"1.0.0","authorId":"候选中的用户 ID","confirm":true}`。运行 `node scripts/sync.mjs market-confirm-author --input FILE`。登记后只有该创作者可以提交此技能，分享默认关闭。由该用户重新查询 `market-sources`。无候选、来源不明或版本变化时停止核实，不能转移第三方技能。
 
@@ -44,7 +59,7 @@ When an app includes an authored canvas, use the installed `wanwu-canvas` skill'
 
 所有自有应用页，包括主画布和后续生成的标签页，都遵循万物画布协议。在页面中用 `Wanwu.environment?.subscribe(({theme, language}) => …)` 接收初值和变更，或用 `Wanwu.environment?.get()` 读取快照。主题为 `light` 或 `dark`，语言为 `zh-CN` 或 `en`。根元素的 `data-wanwu-theme` 可用于 CSS。为旧宿主提供默认配色和文案，切换时局部更新界面，验证四种组合并保留输入和标签状态。
 
-打开应用需要当前用户可访问本项目安装的主页画布。通过 AI 更新或扩展应用时检查发起人对主页和目标画布的编辑权限。收到权限拒绝时告知用户联系画布创建者。发布市场新版后该版本回到待审核，推荐也需重新设置。仅保存项目版时市场中的已发布版本及其审核状态保持有效。
+打开应用需要当前用户可访问本项目安装的主页画布。通过 AI 直接修改项目画布或团队扩展时检查发起人对主页和目标画布的编辑权限。收到权限拒绝时告知用户联系画布创建者。发布市场新版后该版本回到待审核，推荐也需重新设置。仅保存项目版时市场中的已发布版本及其审核状态保持有效。
 
 
 ## 多语言发布资料
@@ -70,7 +85,7 @@ Creator MCN uses the original upload forms and sending history. Keep the matchin
 
 `canEditTeam=true` 表示本项目可协作维护团队应用。协作者用 `market-detail` 的 `view=project` 和 `market-sources --input FILE`（文件内容 `{"teamAppId":"应用 UUID"}`）核对已有资源，按返回的名称引用技能，保留原 ID 归属。用 `release=project` 保存。只有发起人可以转为公开或发布已保存版本。仅凭「团队」标签不能认定可编辑，曾公开、旧版历史不明或与共享应用共用的资源可能受保护。
 
-共享应用由发起人在原项目更新。安装项目可手动升级，管理员可在应用详情开启跟随已审核的后续版本。技能或画布增减、外链或声明接口变化时请人工核对升级。安装项目可维护数据与[团队扩展](team-extensions.md)，不可修改、复制或重新上架主体。
+公开应用由作者账号在任意项目更新，应用 ID 和版本历史保持不变。安装项目可手动升级，管理员可在应用详情开启跟随已审核的后续版本。技能或画布增减、外链或声明接口变化时请人工核对升级。安装项目可维护数据与[团队扩展](team-extensions.md)。安装权限不授予修改、复制或重新上架主体的权利。
 
 ## View messages
 

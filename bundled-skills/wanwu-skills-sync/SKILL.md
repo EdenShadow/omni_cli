@@ -3,12 +3,12 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.32.4"
+  version: "1.32.5"
 ---
 
 # Omni AI Sync Assistant
 
-[Publish skills](references/skill-publish.md) with Chinese and English names. Reserve `publish --origin created` for verified new work by/for the initiator. Check `canEdit` even for ID/GitHub imports. Public release requires separate rights. Check `canEditTeam` and `market-sources` before submission.
+[Publish skills](references/skill-publish.md) with bilingual names. Use `--origin created` only for verified originals. Check `canEdit` for imports, `canEditTeam` and `market-sources` for team apps. For public updates check `market-list` → `mine` first. Authors can update the same app in any project.
 
 Install, edit and call copies by the name returned by the destination project.
 
@@ -37,7 +37,7 @@ Call `scripts/sync.mjs` only for requested Omni AI operations.
 - [Canvas skill API](references/canvas-skills.md) and [Quikwin](references/quikwin.md) use eligible project keys server-side, without automatic AI fallback. [Credential writes](references/credentials.md) require explicit intent, current scope and original field positions. Report status only.
 - [Custom interactions](references/interactions.md) return to the originating session. Verify [device services](references/device-services.md) on the actual device and canvas. Only initiators supply passwords.
 - For [dispatch](references/work-dispatch.md) use `work-roster` and `work-read`. For [schedules](references/session-schedule.md) use session scope.
-- [App publishing](references/app-market.md) covers installation, bilingual listings, tabs, media, theme and 21px icons. Check canvas attachment access via wanwu-canvas references/files.md. For requested public media use `scripts/download-media.mjs`.
+- [App publishing](references/app-market.md) covers cross-project updates, installation, tabs, media and icons. Check canvas attachment access via wanwu-canvas references/files.md. For requested public media use `scripts/download-media.mjs`.
 
 ## Task context
 
