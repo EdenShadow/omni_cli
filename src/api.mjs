@@ -3,15 +3,12 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const {version}=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
 export const DEFAULT_ENDPOINT='https://43-154-101-190.sslip.io';
-let currentStore;
-export const networkEndpoint=()=>currentStore?.endpoint||DEFAULT_ENDPOINT;
 export function endpoint(value){
   const u=new URL(value);
   if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||!(u.protocol==='https:'||u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('Use an HTTPS server origin (HTTP is allowed only for local development)');
   return u.origin;
 }
 export function createRequest(store,fetcher=fetch,{signal,onUpdateRequired}={}){
-  currentStore=store;
   const client=randomUUID();
   return async function request(p,method='GET',body,device=false,raw=false,readSignal,progress){
     if(!readSignal&&method==='GET'&&!raw&&/^\/api\/(?:sessions\/[^/]+\/(?:history|commands|events|outputs)|bridge\/sessions|commands\/[^/]+\/visibility)(?:\?|$)/.test(p))

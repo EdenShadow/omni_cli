@@ -5,7 +5,7 @@ import {once} from 'node:events';
 import {installCliNetwork} from '../src/network.mjs';
 import {createRequest} from '../src/api.mjs';
 
-test('configured endpoint uses direct, falls back on refusal, respects NO_PROXY', {timeout:10000}, async t=>{
+test('configured API respects proxy and NO_PROXY before sending even when direct is reachable', {timeout:10000}, async t=>{
   const listen=async server=>{
     server.listen(0,'127.0.0.1');
     await once(server,'listening');
@@ -30,12 +30,13 @@ test('configured endpoint uses direct, falls back on refusal, respects NO_PROXY'
   t.after(close);
   const request=createRequest({endpoint});
   const path='/api/sessions/one/history';
-  assert.deepEqual(await request(path),{direct:true});
-  assert.equal(tunnels,0);
-  origin.closeAllConnections();
-  await new Promise(resolve=>origin.close(resolve));
   assert.deepEqual(await request(path),{proxy:true});
+  assert.equal(tunnels,1);
   process.env.no_proxy='127.0.0.1';
-  await assert.rejects(request(path));
+  assert.deepEqual(await request(path),{direct:true});
+  assert.equal(tunnels,1);
+  process.env.no_proxy='';
+  process.env.http_proxy='http://127.0.0.1:1';
+  await assert.rejects(request(path,'POST',{message:'test'}));
   assert.equal(tunnels,1);
 });

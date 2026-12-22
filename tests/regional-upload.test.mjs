@@ -9,7 +9,7 @@ test('regional folder part follows the reserved HK grant and rejects changed hos
  const url=hkOrigin+'/chat/files/incoming/'+id+'/0?uploadId=test&partNumber=1&q-signature=mock';
  let sent=0;
  const send=async target=>{
-  assert.equal(routeFor(target),'storage');
+  assert.equal(routeFor(target),'system');
   assert.equal(target.href,url);sent++;
   return new Response(null);
  };
