@@ -85,7 +85,7 @@ Creator MCN uses the original upload forms and sending history. Keep the matchin
 
 `canEditTeam=true` 表示本项目可协作维护团队应用。协作者用 `market-detail` 的 `view=project` 和 `market-sources --input FILE`（文件内容 `{"teamAppId":"应用 UUID"}`）核对已有资源，按返回的名称引用技能，保留原 ID 归属。用 `release=project` 保存。只有发起人可以转为公开或发布已保存版本。仅凭「团队」标签不能认定可编辑，曾公开、旧版历史不明或与共享应用共用的资源可能受保护。
 
-公开应用由作者账号在任意项目更新，应用 ID 和版本历史保持不变。安装项目可手动升级，管理员可在应用详情开启跟随已审核的后续版本。技能或画布增减、外链或声明接口变化时请人工核对升级。安装项目可维护数据与[团队扩展](team-extensions.md)。安装权限不授予修改、复制或重新上架主体的权利。
+公开应用由作者账号在任意项目更新，应用 ID 和版本历史保持不变。新旧安装默认自动更新已审核且兼容的版本。管理员可在应用详情关闭。手动升级保留开关，卸载重装恢复默认。固定版本或本地内容冲突时跳过自动更新。技能或画布增减、外链或声明接口变化时请人工核对升级。安装项目可维护数据与[团队扩展](team-extensions.md)。安装权限不授予修改、复制或重新上架主体的权利。
 
 ## View messages
 
