@@ -28,6 +28,8 @@
     "LICENSE"
   ],
   "scripts": {
+    "version:next": "node scripts/release-version.mjs next",
+    "version:bump": "node scripts/release-version.mjs bump",
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/check.mjs",
     "start": "node bin/omni.mjs start",

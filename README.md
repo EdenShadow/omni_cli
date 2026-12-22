@@ -451,6 +451,8 @@ CLI 程序升级与团队技能更新是两条独立流程。当前没有 CLI �
 
 ## 开发、测试与反馈
 
+维护者发版时，Omni 独立编号，末段和中段满 100 进位，例如 `0.3.99 → 0.4.0`、`1.99.99 → 2.0.0`。运行 `npm run version:next` 预览，运行 `npm run version:bump` 同步更新包和锁文件。明确指定目标版本时可直接运行 `npm run version:bump -- 2.0.0`，后续从新版本继续递增。
+
 ```sh
 npm ci --ignore-scripts
 npm run check
