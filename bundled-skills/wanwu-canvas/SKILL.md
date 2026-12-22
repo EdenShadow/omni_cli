@@ -2,7 +2,7 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID or parameterized reference, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.28.0"
+  version: "1.28.1"
 ---
 
 # Omni Canvas
@@ -72,3 +72,5 @@ Creator MCN uses the original upload forms and sending history. Keep the matchin
 Team members may edit team-only apps with AI edit access when programLocked is false. Respect protectedCore for copying and deletion. Edit authorized project data only on locked apps. For team-specific guidance use wanwu-skills-sync references/team-extensions.md.
 
 Use [private view messages](references/external-site.md#view-messages) to guide the initiator's open canvas, including third-party pages. This is an ephemeral UI hint. Never send secrets or replay a submission to navigate.
+
+创梦 MCN 桌面 1.2.620 与项目技能 1.1.5 起，「发送记录」的并发上限由本项目当前成员、当前创梦登录账号的桌面直传和会话共用。同一 TikTok 账号串行，调低上限不取消在途任务。

@@ -94,3 +94,9 @@ window.addEventListener('message', e => {
 ```
 
 配置固定的 `trustedWanwuOrigin`。消息只发给本项目内发起人当前在线的对应画布，多个设备可能同时收到。按 requestId 去重，回执只表示服务端接受。消息不保存，恢复页面要读取真实状态。参数按不可信数据处理，仅用于展示和导航，禁止传入凭据、执行代码、自动提交或替代权限校验。创梦会话任务由创梦服务端登记后自动发送 `creator.post`，技能无需手动模拟通知或再次发布。
+
+## 创梦并发设置
+
+只在已授权的创梦入口中使用。先检查 `window.WanwuSite?.uploads?.setConcurrency`，由原页面在用户确认后保存设置，拿到服务端回执后再执行 `await window.WanwuSite.uploads.setConcurrency(owner, config.concurrency, config.revision)`。不要从会话或其他网页构造版本号。旧客户端仍有本机 3 路限制，提示更新客户端。
+
+例如设置 5，同一项目、同一成员和创梦账号的新版桌面直传、会话单发和批量合计最多同时上传 5 个不同 TikTok 账号的视频。范围 1–30，默认 3。同号串行、平台退避、单批更小的上限仍然生效。调高会补充等待任务，调低只影响后续调度。保留初次发布确认和查重，刷新只接续原任务。
