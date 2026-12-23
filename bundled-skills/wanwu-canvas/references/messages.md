@@ -35,6 +35,25 @@ await Wanwu.notifications.send('你负责的检查项需要确认。', {
 
 推送正文最多 240 字，默认发给当前查看者。订阅了任务提醒的 Web 浏览器和在线桌面端可接收，分别遵循通知预览或免打扰设置。返回 `status: 'accepted'` 表示已受理。单独推送不会生成聊天记录。同步助手消息沿用项目加密聊天，公屏与私聊按各自的会话范围展示。推送和聊天各自每分钟最多一条。每种方式和收件范围首次使用时都由宿主展示预览请求授权。成就事件可选个人提醒或主动分享到公屏，按玩家选择触发。
 
+## 从私信返回业务记录
+
+新版万物根据同步助手私信的来源显示画布卡片。点击卡片或对应推送时，优先打开当前项目唯一关联的已安装应用。没有唯一应用时打开原画布。旧客户端可读正文，摘要里保留必要的结果信息。私信使用聊天通知设置，免打扰、系统权限和当前阅读状态仍然生效。不要为同一事件再发独立推送。
+
+在自有画布初始化时注册监听。把私信的 `requestId` 与业务记录一起保存，点击后按 `message/<requestId>` 定位。记录可能在另一台设备上，找不到时给出提示。事件只用于导航，不能据此提交任务、转发消息或解除访问限制。
+
+```js
+Wanwu.on('app.open', async ({anchor}) => {
+  const id = /^message\/([a-f0-9-]{36})$/i.exec(anchor)?.[1];
+  if (!id) return;
+  await queueReady;
+  const batch = batches.find(item => item.id === id);
+  if (batch) showBatch(batch);
+  else showMissingBatch();
+});
+// 批次完成后，只向原提交人发一次。batch.id 是创建批次时生成的 UUID。
+await Wanwu.assistant.send(summary, {requestId: batch.id, recipientId: batch.owner});
+```
+
 ## 任务提交人和私信
 
 自有画布在任务提交时记录 (await Wanwu.ready).viewer.id、项目和画布 ID，按该任务的原始提交人发送私信。恢复时不能把当前查看人当作提交人。公屏、私信和独立通知分别遵循上面的授权流程。已授权的创梦外部应用使用[任务回执](external-site.md#task-receipts)，成功静默记入私信，明确失败或连续 6 小时未确认才提醒。不要再额外发送一份。

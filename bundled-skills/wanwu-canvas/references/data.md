@@ -21,6 +21,21 @@ await todos.remove(record.id); // 软删除，其他成员和后续列表不再�
 - 超时意味着结果未确认，不等于未保存。创建时先生成并保留 ID；不确定时 `get(id)` 核实，避免重复提交。写入成功再显示“已保存”；失败保留草稿和可重试入口。离线不要伪称云端已保存。
 - For a live collection, subscribe before the initial list. Merge `{id, record, deleted, revision}` into the visible view. On `{reset:true}`, reconcile the active collection once. Dispose of the listener on teardown. A manual view reads on entry and explicit refresh.
 
+## 团队内部数据
+
+仅供当前项目中有画布访问权的成员使用的记录，保存在以 `teamOnly_` 开头的集合中。先验证服务端能力，缺少时提示升级。普通集合会随画布链接提供给访客，不能作为降级方案。示例只读取模板。
+
+```js
+const ctx = await Wanwu.ready
+if (ctx.shared || !ctx.project?.id || !ctx.capabilities?.includes('state.team-collections.v1')) {
+  throw Error('请在支持团队数据的项目画布内打开')
+}
+const templates = Wanwu.data.collection('teamOnly_templates')
+const items = await templates.list()
+```
+
+对应的 `data.teamOnly_` 状态键在外链的列表、单条读取、写入和订阅中均不可用。项目成员可以读写这些记录，钥匙串、个人队列、草稿和本机路径仍须分开存放。不要把内部数据复制到广播、公开封面或应用包。
+
 ## 加载与交互性能
 
 Use the [performance guide](performance.md) to select a refresh mode, preserve partial results and measure network and rendering costs independently.

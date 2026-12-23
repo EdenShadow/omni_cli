@@ -10,6 +10,10 @@ When an app includes an authored canvas, use the installed `wanwu-canvas` skill'
 
 聊天、任务、NAS 与画布附件权限各自独立。应用发布前用目标观看者核对图片、下载和降级，确认其他项目不能通过打包清单读取来源项目的私有文件。公开上架只使用已获授权且适合公开的素材。
 
+## 团队模板
+
+在项目画布内检查 `(await Wanwu.ready).capabilities` 包含 `state.team-collections.v1`，再用 `Wanwu.data.collection('teamOnly_templates')` 等团队集合存储共享模板。旧服务端缺少保护时提示升级。外链不可读写团队集合。仅打包程序，保留项目业务记录，排除成员密钥、本机目录和任务队列。
+
 ## 更新已有公开应用
 
 1. 在当前会话运行 `node scripts/sync.mjs market-list --input FILE`，输入如 `{"tab":"new","query":"应用名"}`。核对同一应用 ID 与 `mine:true`。作者在任何项目都可更新原应用，无需切换项目或安装。安装副本的 `canEdit:false`、`market.publishable:false` 只限制项目技能操作，`updateAppIds` 提示可更新的原应用。不要另建同名应用。
@@ -86,6 +90,10 @@ Creator MCN uses the original upload forms and sending history. Keep the matchin
 `canEditTeam=true` 表示本项目可协作维护团队应用。协作者用 `market-detail` 的 `view=project` 和 `market-sources --input FILE`（文件内容 `{"teamAppId":"应用 UUID"}`）核对已有资源，按返回的名称引用技能，保留原 ID 归属。用 `release=project` 保存。只有发起人可以转为公开或发布已保存版本。仅凭「团队」标签不能认定可编辑，曾公开、旧版历史不明或与共享应用共用的资源可能受保护。
 
 公开应用由作者账号在任意项目更新，应用 ID 和版本历史保持不变。新旧安装默认自动更新已审核且兼容的版本。管理员可在应用详情关闭。手动升级保留开关，卸载重装恢复默认。固定版本或本地内容冲突时跳过自动更新。技能或画布增减、外链或声明接口变化时请人工核对升级。安装项目可维护数据与[团队扩展](team-extensions.md)。安装权限不授予修改、复制或重新上架主体的权利。
+
+## Private receipts
+
+自有画布使用 `Wanwu.assistant.send(summary, {recipientId, requestId})` 给任务提交人发送一次私信，保留与记录关联的 UUID。私信按聊天设置提醒。新版万物会附上来源卡片，优先打开项目中唯一关联的已安装应用。自有画布初始化时监听 `Wanwu.on('app.open', handler)`，用事件的 `anchor` 中的 `message/<requestId>` 定位已有记录。只导航，不重发任务或追加独立推送。旧客户端仍能读取正文。
 
 ## View messages
 

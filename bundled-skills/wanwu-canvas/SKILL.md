@@ -2,10 +2,12 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID or parameterized reference, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.28.7"
+  version: "1.28.8"
 ---
 
 # Omni Canvas
+
+For [team-only data](references/data.md), check `state.team-collections.v1` before using a `teamOnly_` collection. Never copy internal data to a link-visible collection.
 
 For local input/output folders, background polling, durable downloads or dragging finished files to other apps use [desktop jobs](references/desktop-jobs.md). Keep vendor-specific polling and credentials in project skills. Check capabilities before offering native controls. Request a display path only for a visible local output label.
 
@@ -53,7 +55,7 @@ Act within this request. Do not automatically create, overwrite, delete or broad
 - For multiple sessions updating one canvas, aggregation or a live dashboard, see [live updates](references/live-updates.md). Use atomic batches, stable request IDs and subscriptions. Preserve permissions. Do not republish HTML for every update or treat broadcasts as a ledger.
 - For Claude/GPT/DSH token usage, request records or team reports read [usage](references/usage.md). Use authorized `usage-summary`, `usage-requests` or `Wanwu.usage` and retain scope, missing values and redaction. Token volume is not a quality score.
 - For collaborative drawing, AI cursors, SVG or diagrams read [collaboration](references/collaboration.md). Use `Wanwu.collab` or session `collaborate()` with server-provided project identity. Send transient cursors and strokes over the temporary channel, and commit finished objects atomically using CAS. Confirm the target before editing. Never publish an unsolicited demo to a real project.
-- For achievements, project chat or DMs read [messages and notifications](references/messages.md). Use `Wanwu.notifications.push` for standalone notifications, `Wanwu.assistant.send` for the sync assistant, `recipientId` for private delivery, and `Wanwu.chat.send` for a message in the user's identity. Check host capabilities and event/recipient authorization, and reuse the request ID on retries of the same delivery.
+- For achievements, project chat or DMs read [messages and notifications](references/messages.md). Use `Wanwu.notifications.push` for standalone notifications, `Wanwu.assistant.send` for the sync assistant, `recipientId` for private delivery, and `Wanwu.chat.send` for a message in the user's identity. Check host capabilities and event/recipient authorization, and reuse the request ID on retries of the same delivery. Private assistant receipts link to the source canvas. Handle `app.open` to locate the original record. Keep one reminder per event.
 - For weekly TODOs see the [persistent planner example](examples/weekly-todo/index.html). Adapt the design and verify writes, reads after refresh and cross-member sync. Pages can be tools, dashboards, games or other web apps. Prefer responsive layouts and disclose incompatibilities. The protocol grants no general account or system access. Run workflow tasks via authorized bound sessions. Do not install, upgrade or reset a CLI.
 - Generate object and operation IDs with `Wanwu.uuid()`. If the isolated container lacks `crypto.randomUUID()`, keep isolation and avoid timestamp/random substitutes. See [protocol compatibility](references/protocol.md).
 - If the launcher covers controls, use `Wanwu.ui.setLauncherPosition()` to choose free space by desktop/mobile layout and recalculate on view changes. See [launcher positions](references/launcher.md). Otherwise keep the bottom-right default and allow dragging.
