@@ -91,7 +91,7 @@ if (job.status === 'succeeded') renderFinance(job.state.data);
 
 ## 任务和本地文件
 
-在具体技能声明供应商的区域和钥匙串依赖。画布通过技能动作提交、保存服务任务 ID，按 wanwu-canvas 的 references/desktop-jobs.md 选择本地目录，并使用 Wanwu.background.every、Wanwu.local.enqueue 和 Wanwu.local.drag。区分云端生成成功与本机保存完成。禁止为自动恢复重复提交收费任务。
+在具体技能声明供应商的区域和钥匙串依赖。画布通过技能动作提交、保存服务任务 ID，按 wanwu-canvas 的 references/desktop-jobs.md 选择本地目录，并使用 Wanwu.background.every、Wanwu.local.enqueue 和 Wanwu.local.drag。需要显示保存位置时，输出目录选择和拖入可请求 `displayPath:true`。授权后只在本机显示 `folder.displayPath || folder.name`，保存任务用 `folder.id`，私信和技能调用不传本地路径。区分云端生成成功与本机保存完成。禁止为自动恢复重复提交收费任务。
 
 画布数据与程序分开。团队应用按 programLocked 和画布 AI 编辑权限检查。外部市场安装应用的程序、外链和脚本受保护。调整团队规则、说明和知识文件见[团队扩展](team-extensions.md)，不得将资料当作权限。
 
@@ -105,3 +105,5 @@ if (job.status === 'succeeded') renderFinance(job.state.data);
 - `records` 是最多 512 条扁平记录的数组，值可以是字符串、数字、布尔或 null。参数整体不超过 192 KiB。示例 fields 为 `[{"name":"model","type":"pathId","required":true},{"name":"inputs","type":"records","required":true}]`，业务参数为 `{model:"120",inputs:[{text:"Hello"}]}`。
 - `attachment` 必填且单独使用，凭据仅注入请求头。在用户确认素材可作为画布附件后上传，传入当前画布的附件 UUID，例如 `{file:attachment.id}`。该动作通过 multipart/form-data 发送媒体，单文件沿用画布附件的 1 GiB 上限，目标服务可另有限制。不接收本机路径或外部网址。传输较慢时使用 `Wanwu.skills.status(requestId)` 查询原回执，仍在运行时不要重新上传。
 - 保留请求 UUID。超时或 needs_review 先查原订单，避免重复计费。长时间任务应在本机记录提交人和供应商任务号，关闭后重新打开继续查询。
+
+For app queue requests use the installed app skill and wanwu-canvas inbox commands. Check the target and receipt. Never use a shared view message to start billable work. For example, use inbox-list to resolve the current user’s desktop, inbox-add with one explicit submission UUID, and inbox-status with the same UUID. See wanwu-canvas/references/desktop-jobs.md.

@@ -14,11 +14,16 @@ if (caps.localFiles) {
     if (f) renderMedia((await Wanwu.local.list(f.id)).items)
   }
   chooseOutput.onclick = async () => {
-    const f = await Wanwu.local.pickFolder('output', {child:'成品'})
-    if (f) outputFolderId = f.id
+    const f = await Wanwu.local.pickFolder('output', {child:'成品', displayPath:true})
+    if (f) {
+      outputFolderId = f.id
+      outputLabel.textContent = f.displayPath || f.name
+    }
   }
 }
 ```
+
+仅在需要向用户展示保存位置时传入可选的 `displayPath:true`。桌面端会在输出授权框里说明画布将获得完整路径。用户允许后，选择结果和同一授权的 `folders()` 项可含 `displayPath`，包含最终子目录。输入目录不返回此字段。旧端和旧授权回退显示 `name`，需要完整路径时请用户重新选择并授权。重开时按保存的 id 从 `folders()` 获取最新显示值。路径只用于本机界面，不存入草稿、共享数据、任务参数、通知或日志。
 
 省略 child 直接选已有目录。child 只能是单层子目录名。1.3.5 起输出可以复用已存在的真实子目录，不能是符号链接。`folders()` 返回本机已授权目录的 id、name 和 mode。`revoke(folderId)` 停止此目录任务并清除记录，保留磁盘文件。输入目录只列第一层常见音视频、图片、字幕和 PDF，最多 5000 项，检查 truncated。忽略隐藏文件、符号链接和硬链接。重新打开画布后先 list。按需调用 `read(folderId,fileId,offset)`，返回 {bytes:Uint8Array,size}，每次最多 1 MiB，按实际 bytes.length 前移。素材只在用户明确要求时上传，不批量扫描个人目录。
 
@@ -50,6 +55,14 @@ function bindResult(row, item) {
 
 ## 本地草稿和拖入目录
 
-当 `(await Wanwu.ready).localState` 为真，可在 drop 回调中同步调用 `Wanwu.local.dropFolder(event,{child:'成品'})`。只接受一个真实目录，由系统确认输出授权。普通点击仍用 pickFolder。
+当 `(await Wanwu.ready).localState` 为真，可在 drop 回调中同步调用 `Wanwu.local.dropFolder(event,{child:'成品',displayPath:true})`。只接受一个真实目录，由系统确认输出授权。普通点击仍用 pickFolder。
 
 `const {version,data}=await Wanwu.local.load()` 读取本机账号、项目、画布和内容版本隔离的草稿。初始为 0 和 null。`const next=await Wanwu.local.save(version,{jobs})` 使用 next.version 继续，冲突时停止写入并重新读取，不能覆盖另一窗口的任务。限制为 1 MiB JSON。不要存密钥或素材正文。该接口只保存数据，不会在页面关闭后执行页面脚本。
+
+### Private desktop task handoff
+
+For a signed-in user's open desktop queue, check `(await Wanwu.ready).canvasInbox` and `Wanwu.inbox?.sync`. Keep the tag open. Store a random `target` UUID under the local account, project, canvas and content revision. Register with `Wanwu.inbox.sync({target,context,receipts:[]})` and poll from `Wanwu.background.every` every 6–30 seconds. Refresh context on changes and on `{register:true}`. Targets expire after 75 seconds. Context is for discovery. Only include schema, capability flags and current selections (64 KB maximum). Never include drafts, secrets, paths or signed links. Do not automatically call `ui.setReference` for app defaults. Reserve visible references for the user's deliberate selection.
+
+From the authorized session run `node scripts/canvas.mjs inbox-list --canvas UUID`. Match the app and current device. Ask which target if ambiguous. Resolve the user's request against the published schema. The user's explicit instructions take precedence over current selections. Only after the user requests execution, send `node scripts/canvas.mjs inbox-add --canvas UUID --input /absolute/job.json --request REQUEST_UUID --mode submit` with `{"revision":3,"target":"TARGET_UUID","data":{"rows":["example"]}}`. Use the returned revision and target. Maximum data size is 192 KB. Poll `inbox-status --canvas UUID --request REQUEST_UUID` and reuse the original request ID after any timeout. Waiting means pending delivery. After 120 seconds without a receipt the result is unconfirmed. Check the original queue before taking any further action.
+
+A sync response may contain `item:{requestId,data}`. Validate against local allowed inputs and permissions. Persist the request ID atomically with the batch before running it. Return receipts on the next sync as `[{requestId,state:"accepted",result:{batchId,total}}]` and later `finished` with counts, or `rejected` with an error code. Retry lost receipts, never repeat a charged operation. Keep each receipt under 2 KB. The host scopes delivery by member, project, canvas, version and target. Never treat a view message, a shared state change or a project broadcast as authorization to spend.
