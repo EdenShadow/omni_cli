@@ -13,7 +13,7 @@ import {loadState,lock} from './state.mjs';
 import {createRequest,DEFAULT_ENDPOINT,endpoint} from './api.mjs';
 import {canvasCommand} from './canvas-command.mjs';
 import {projectAccess, projectAccessHelp} from './project-access.mjs';
-import {accountRequest} from './account-request.mjs';
+import {accountRequest,startAccountRenewal} from './account-request.mjs';
 import {catalogCommand} from './catalog-command.mjs';
 import {chatCommand} from './chat-command.mjs';
 import {runtimeOrderCommand,runtimeOrderHelp} from './runtime-order.mjs';
@@ -140,7 +140,7 @@ async function run(state,once=false){
     // A maintenance command must not claim queued AI work while syncing skills.
     bridge.pump=async()=>{};bridge.workbench.pump=async()=>{};bridge.scheduler.tick=async()=>{};
   }
-  const keepAlive=setInterval(()=>{},60000);
+  const stopRenewal=once?null:startAccountRenewal(state,bridge);
   const stop=()=>stopped.resolve();
   process.once('SIGINT',stop);process.once('SIGTERM',stop);
   try{
@@ -159,7 +159,7 @@ async function run(state,once=false){
     console.log('Omni CLI is online and ready for project work and team chat mentions. Press Ctrl+C to stop.');
     await stopped.promise;
     if(updateError)throw updateError;
-  }finally{bridge.stopped=true;bridge.stop();process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);clearInterval(keepAlive);}
+  }finally{stopRenewal?.();bridge.stopped=true;bridge.stop();process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);}
 }
 export async function main(args){
   const command=args[0]||'help';

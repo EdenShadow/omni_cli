@@ -142,6 +142,8 @@ omni start
 
 Press `Ctrl+C` to stop. Your device identity and local files remain available for the next start.
 
+Starting in 0.3.87, `omni start` checks the current account once an hour while the device is online. On servers that support automatic renewal, each successful check extends this login for 30 days. Run `omni login` again if the session expired or was revoked.
+
 ## Devices, projects and sessions
 
 ### Default workspace or import all sessions
