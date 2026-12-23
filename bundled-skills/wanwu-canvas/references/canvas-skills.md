@@ -84,3 +84,12 @@ if (job.status === 'succeeded') renderFinance(job.state.data);
 - 鉴权使用固定 HTTPS POST。默认发送 JSON；表单令牌服务用 `"format":"form"`，将应用 ID 和密钥映射到表单字段。需要 OAuth 客户端凭据模式时加 `"grantType":"client_credentials"`，并按响应填写 `tokenPath`（例如 `access_token`）。遇到验证码、双重验证或登录失败时停止，请使用上游支持的服务账号或机器凭据。
 - 令牌只进入预先声明的业务请求头。支持 Authorization、Api-Key、Token，以及以 X- 开头、以 Token、Key 或 Authorization 结尾的凭证头（例如 X-Partner-Token）。保留的转发和路由头不可用，前缀可用 Bearer、Token（各带一个空格）或空串。可选固定业务标记为 `X-Admin-UI-Request: 1` 和 `X-Requested-With: XMLHttpRequest`。登录请求不带画布输入。
 - `result` 用点号指定要返回的叶子字段；数组中的每一行都按同一字段表筛选，保留顺序、零值和 null。例如 `data.models.model` 只返回每一行的 model。对象必须列出具体子字段。业务请求失败时保留上次成功数据，并显示失败状态。
+
+## 媒体工作流参数（万物 1.3.5 起）
+
+固定 HTTPS 地址的 POST 技能动作支持以下 fields 类型。目标和凭据均由技能声明，画布不得从粘贴的命令复制请求头或执行命令。
+
+- `pathId` 是必填的 1 至 32 位正整数字符串，只允许一个。固定 url 必须以 / 结尾。服务端把数字附加到路径末尾，请求体不含它。保留长编号的字符串形式。
+- `records` 是最多 512 条扁平记录的数组，值可以是字符串、数字、布尔或 null。参数整体不超过 192 KiB。示例 fields 为 `[{"name":"model","type":"pathId","required":true},{"name":"inputs","type":"records","required":true}]`，业务参数为 `{model:"120",inputs:[{text:"Hello"}]}`。
+- `attachment` 必填且单独使用，凭据仅注入请求头。在用户确认素材可作为画布附件后上传，传入当前画布的附件 UUID，例如 `{file:attachment.id}`。该动作通过 multipart/form-data 发送媒体，大小上限 128 MiB，不接收本机路径或外部网址。
+- 保留请求 UUID。超时或 needs_review 先查原订单，避免重复计费。长时间任务应在本机记录提交人和供应商任务号，关闭后重新打开继续查询。

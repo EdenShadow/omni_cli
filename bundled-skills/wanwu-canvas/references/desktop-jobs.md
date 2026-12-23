@@ -20,7 +20,7 @@ if (caps.localFiles) {
 }
 ```
 
-省略 child 直接选已有目录。child 只能是一个尚不存在的子目录名。`folders()` 返回本机已授权目录的 id、name 和 mode。`revoke(folderId)` 停止此目录任务并清除记录，保留磁盘文件。输入目录只列第一层常见音视频、图片、字幕和 PDF，最多 5000 项，检查 truncated。忽略隐藏文件、符号链接和硬链接。重新打开画布后先 list。按需调用 `read(folderId,fileId,offset)`，返回 {bytes:Uint8Array,size}，每次最多 1 MiB，按实际 bytes.length 前移。素材只在用户明确要求时上传，不批量扫描个人目录。
+省略 child 直接选已有目录。child 只能是单层子目录名。1.3.5 起输出可以复用已存在的真实子目录，不能是符号链接。`folders()` 返回本机已授权目录的 id、name 和 mode。`revoke(folderId)` 停止此目录任务并清除记录，保留磁盘文件。输入目录只列第一层常见音视频、图片、字幕和 PDF，最多 5000 项，检查 truncated。忽略隐藏文件、符号链接和硬链接。重新打开画布后先 list。按需调用 `read(folderId,fileId,offset)`，返回 {bytes:Uint8Array,size}，每次最多 1 MiB，按实际 bytes.length 前移。素材只在用户明确要求时上传，不批量扫描个人目录。
 
 ## 后台执行的边界
 
@@ -47,3 +47,9 @@ function bindResult(row, item) {
 ```
 
 结果仅接受公网 HTTPS 直链（默认端口，可带短期签名，不能附加 Cookie 或登录头），单文件最多 4 GiB。一次最多 3 个并行，单画布最多 100 个待处理任务。只显示本机任务。网络失败最多尝试 5 次，`retry(id,newUrl?)` 可换新链接，`cancel(id)` 只停止本地处理，`forget(id)` 只清理终态记录。检查 received、total、error 和 status，写入完成后才显示 completed，同名自动编号，使用返回的 name。Windows 和 Mac 由用户从真实 dragstart 拖出已完成条目到资源管理器、Finder 或支持文件的剪辑软件。目标软件是否接受还取决于其窗口和编解码支持。
+
+## 本地草稿和拖入目录
+
+当 `(await Wanwu.ready).localState` 为真，可在 drop 回调中同步调用 `Wanwu.local.dropFolder(event,{child:'成品'})`。只接受一个真实目录，由系统确认输出授权。普通点击仍用 pickFolder。
+
+`const {version,data}=await Wanwu.local.load()` 读取本机账号、项目、画布和内容版本隔离的草稿。初始为 0 和 null。`const next=await Wanwu.local.save(version,{jobs})` 使用 next.version 继续，冲突时停止写入并重新读取，不能覆盖另一窗口的任务。限制为 1 MiB JSON。不要存密钥或素材正文。该接口只保存数据，不会在页面关闭后执行页面脚本。

@@ -2,7 +2,7 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID or parameterized reference, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.28.4"
+  version: "1.28.5"
 ---
 
 # Omni Canvas
@@ -80,3 +80,5 @@ Use [private view messages](references/external-site.md#view-messages) to guide 
 创梦 MCN 桌面 1.2.620 与项目技能 1.1.5 起，「发送记录」的并发上限由本项目当前成员、当前创梦登录账号的桌面直传和会话共用。同一 TikTok 账号串行，调低上限不取消在途任务。
 
 创梦网页单发和批量定时由页面排队，桌面端可按时间唤醒当前页面核对任务。会话直传不可替代定时。按文件夹逐条写标题、标签、选帧及图集请使用项目技能 chuangmeng-mcn 1.1.6 或更新版，先确认项目实际版本。
+
+多媒体工作流可声明数字路径、参数表和单个画布媒体附件。按[画布技能接口](references/canvas-skills.md)核对目标和授权。

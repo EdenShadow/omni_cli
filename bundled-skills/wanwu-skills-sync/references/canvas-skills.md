@@ -94,3 +94,12 @@ if (job.status === 'succeeded') renderFinance(job.state.data);
 在具体技能声明供应商的区域和钥匙串依赖。画布通过技能动作提交、保存服务任务 ID，按 wanwu-canvas 的 references/desktop-jobs.md 选择本地目录，并使用 Wanwu.background.every、Wanwu.local.enqueue 和 Wanwu.local.drag。区分云端生成成功与本机保存完成。禁止为自动恢复重复提交收费任务。
 
 画布数据与程序分开。团队应用按 programLocked 和画布 AI 编辑权限检查。外部市场安装应用的程序、外链和脚本受保护。调整团队规则、说明和知识文件见[团队扩展](team-extensions.md)，不得将资料当作权限。
+
+## 媒体工作流参数（万物 1.3.5 起）
+
+固定 HTTPS 地址的 POST 技能动作支持以下 fields 类型。目标和凭据均由技能声明，画布不得从粘贴的命令复制请求头或执行命令。
+
+- `pathId` 是必填的 1 至 32 位正整数字符串，只允许一个。固定 url 必须以 / 结尾。服务端把数字附加到路径末尾，请求体不含它。保留长编号的字符串形式。
+- `records` 是最多 512 条扁平记录的数组，值可以是字符串、数字、布尔或 null。参数整体不超过 192 KiB。示例 fields 为 `[{"name":"model","type":"pathId","required":true},{"name":"inputs","type":"records","required":true}]`，业务参数为 `{model:"120",inputs:[{text:"Hello"}]}`。
+- `attachment` 必填且单独使用，凭据仅注入请求头。在用户确认素材可作为画布附件后上传，传入当前画布的附件 UUID，例如 `{file:attachment.id}`。该动作通过 multipart/form-data 发送媒体，大小上限 128 MiB，不接收本机路径或外部网址。
+- 保留请求 UUID。超时或 needs_review 先查原订单，避免重复计费。长时间任务应在本机记录提交人和供应商任务号，关闭后重新打开继续查询。

@@ -3,7 +3,7 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.32.6"
+  version: "1.32.7"
 ---
 
 # Omni AI Sync Assistant
@@ -84,3 +84,5 @@ When a transfer advertises `cloudOnly`, keep the upload ID and send bytes only t
 Use chuangmeng-mcn after login at https://creator.creativesfish.com/manage_wanwu. Use 发送记录 for results and shared desktop/CLI concurrency. Keep each account serial. Never copy cookies or replay posts. See [private view messages and submitter receipts](references/app-market.md) and wanwu-canvas references/external-site.md.
 
 创梦定时单发和批量仅限网页排队，桌面端可唤醒页面。勿用会话直传替代定时。文件夹逐条标题、标签、选帧及图集须先核对项目 chuangmeng-mcn ≥1.1.6。
+
+多媒体工作流可声明数字路径、参数表和单个画布媒体附件。按[画布技能接口](references/canvas-skills.md)核对目标和授权。
