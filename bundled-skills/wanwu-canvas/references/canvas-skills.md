@@ -87,9 +87,11 @@ if (job.status === 'succeeded') renderFinance(job.state.data);
 
 ## 媒体工作流参数（万物 1.3.5 起）
 
+含下列扩展字段的技能请用 `wanwu.canvas.v2.json`，设置 `schemaVersion` 为 2，不同时保留 v1 清单。这样旧版设备可以跳过不支持的动作并继续同步其他技能。
+
 固定 HTTPS 地址的 POST 技能动作支持以下 fields 类型。目标和凭据均由技能声明，画布不得从粘贴的命令复制请求头或执行命令。
 
 - `pathId` 是必填的 1 至 32 位正整数字符串，只允许一个。固定 url 必须以 / 结尾。服务端把数字附加到路径末尾，请求体不含它。保留长编号的字符串形式。
 - `records` 是最多 512 条扁平记录的数组，值可以是字符串、数字、布尔或 null。参数整体不超过 192 KiB。示例 fields 为 `[{"name":"model","type":"pathId","required":true},{"name":"inputs","type":"records","required":true}]`，业务参数为 `{model:"120",inputs:[{text:"Hello"}]}`。
-- `attachment` 必填且单独使用，凭据仅注入请求头。在用户确认素材可作为画布附件后上传，传入当前画布的附件 UUID，例如 `{file:attachment.id}`。该动作通过 multipart/form-data 发送媒体，大小上限 128 MiB，不接收本机路径或外部网址。
+- `attachment` 必填且单独使用，凭据仅注入请求头。在用户确认素材可作为画布附件后上传，传入当前画布的附件 UUID，例如 `{file:attachment.id}`。该动作通过 multipart/form-data 发送媒体，单文件沿用画布附件的 1 GiB 上限，目标服务可另有限制。不接收本机路径或外部网址。传输较慢时使用 `Wanwu.skills.status(requestId)` 查询原回执，仍在运行时不要重新上传。
 - 保留请求 UUID。超时或 needs_review 先查原订单，避免重复计费。长时间任务应在本机记录提交人和供应商任务号，关闭后重新打开继续查询。
