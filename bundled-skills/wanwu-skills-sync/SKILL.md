@@ -3,7 +3,7 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.32.11"
+  version: "1.32.12"
 ---
 
 # Omni AI Sync Assistant
@@ -11,6 +11,8 @@ metadata:
 Keep [team collections](references/app-market.md) out of public packages and links. Check server support. Open private receipts via the original app request ID.
 
 [Publish](references/skill-publish.md) bilingual names. Reserve `--origin created` for verified originals. Check `canEdit` for imports, `canEditTeam` and `market-sources` for team apps. Authors can update public apps in any project via `market-list` → `mine`. Use the destination's returned name for copies.
+
+Keep the same app ID on updates. Follow [canvas identity and conflicts](references/app-market.md#画布更新) and verify the installed primary before and after an upgrade.
 
 ## Per-turn safety check
 

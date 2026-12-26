@@ -124,6 +124,8 @@ const unsubscribe = env?.subscribe(renderLabels)
 
 作者可在任意项目通过 wanwu-skills-sync 的 `market-list` 确认 `mine:true`，再用 `market-detail` 传 `{"id":"应用 UUID","view":"project"}` 获取最新清单。若返回 `fromApp:true`，追加 `"version":2,"canvas":"清单中的画布 UUID","path":"index.html"` 可读取指定版本的页面文本。省略 path 列出页面文件或外链。版本号取自清单。
 
+原项目更新时沿用现有画布，升级与修复均保留项目里的画布 ID。用 `market-status` 返回的 `primary` 定位安装主页。例：市场清单的资源为 A，项目已绑定 B，更新完成后仍应打开 B。跨项目编辑市场包时沿用清单里的 A。若返回原稿冲突，保留未发布的改动，核对版本后再继续。
+
 沿用原应用 ID 和完整清单，按同步助手的应用市场说明提交 `market-publish`。用 `"edits":{"canvases":[{"id":"画布 UUID","files":[{"path":"index.html","text":"完整的新页面文本"}]}]}` 替换已有页面，外链则用 `url` 代替 files。不要覆盖当前项目的安装画布、扩展或私有数据。仅在用户明确要求时上架。
 
 ## 多语言发布资料

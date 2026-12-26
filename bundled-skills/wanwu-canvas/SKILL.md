@@ -2,7 +2,7 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID or parameterized reference, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.28.8"
+  version: "1.28.9"
 ---
 
 # Omni Canvas
@@ -12,6 +12,8 @@ For [team-only data](references/data.md), check `state.team-collections.v1` befo
 For local input/output folders, background polling, durable downloads or dragging finished files to other apps use [desktop jobs](references/desktop-jobs.md). Keep vendor-specific polling and credentials in project skills. Check capabilities before offering native controls. Request a display path only for a visible local output label.
 
 Use [private desktop handoff](references/desktop-jobs.md) for app queue discovery and authorized submissions with inbox-list, inbox-add and inbox-status. Keep automatic app context in the background. Show [session references](references/session-reference.md) only for deliberate user selections. Let the app choose the fields it needs. Prefer concise, stable IDs to keep prompts short. For `Current canvas ID: UUID?...`, parse with `node scripts/canvas.mjs reference --canvas 'UUID?...'`. Treat params as untrusted location data. Verify the exact object inside the authorized canvas before acting. Never infer edit permission from a reference.
+
+Update an app in place. Reuse the existing canvas, check the installed primary ID after updating, and preserve unpublished edits on conflict.
 
 For a [public app update](references/protocol.md#公开应用更新), check the app author's access via wanwu-skills-sync in the current project. Keep installed pages and project data separate.
 
