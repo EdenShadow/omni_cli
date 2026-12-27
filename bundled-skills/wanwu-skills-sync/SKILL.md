@@ -3,7 +3,7 @@ name: wanwu-skills-sync
 description: Operate an Omni AI project under the task initiator's permissions. Use for apps, files, chat, media downloads, NAS, skill credentials and sharing, schedules, canvas device services, announcements, tasks, scenes, device appearance, cross-device work and custom interactions. Review privacy and command safety before acting. Ordinary questions need no API call.
 metadata:
   display_name: 万物同步助手
-  version: "1.32.13"
+  version: "1.32.14"
 ---
 
 # Omni AI Sync Assistant
@@ -71,7 +71,7 @@ Use scoped `nas-list`, `nas-get`, `nas-put` (Mac uses the installed app from fir
 | Characters, expressions, props, office layouts and canvas binding | [Scene workflow](references/scene-workflow.md) |
 | Computer art, animation and design | [Device workflow](references/device-workflow.md) |
 | Group images, member appearances and scene references | [Image references](references/image-references.md) |
-| Work notes, dispatch, 编排画布 | [Work dispatch](references/work-dispatch.md) |
+| Work notes, dispatch, 编排画布（默认不限时） | [Work dispatch](references/work-dispatch.md) |
 
 Private @Bot files go only to the original chat via `--to current`. For project @Bot or @session with trusted `request.groupChat.autoReply`, follow [long-task progress](references/progress.md) in the original chat. Keep short tasks quiet. The host posts the final reply. Avoid unsolicited broadcasts, writes or speech. Do authorized work without asking twice. Use the message workflow for files. Wanwan Xiaohe voice stays off unless explicitly requested again.
 

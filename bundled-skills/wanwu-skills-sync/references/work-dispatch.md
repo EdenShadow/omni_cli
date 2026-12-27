@@ -98,4 +98,4 @@ node scripts/sync.mjs work-read --request BATCH_UUID --wait 60
 
 ## 编排画布
 
-“创建编排”“把剪辑改成三路并行”“两条成功就继续”等需求，在 wanwu-canvas 的 references/orchestration.md 中按画布 ID 编辑 wanwu.flow.json。用 work-roster 匹配设备和会话备注，必要时用 work-context 查询工作区。新基础会话配置 createBase。入口与每个节点可分别指定 provider（Agent）、model（模型 ID）、effort（推理强度），按目标设备的能力配置，默认沿用发起人的会话设置。每个节点分别选择 fork（临时复制，结束后清除）或 queue（常驻排队）。编辑期间不执行派单。收到编排步骤时完成当前节点并在最终回复交付结果和授权共享文件引用，后续派工及汇总私信由万物处理。
+“创建编排”“把剪辑改成三路并行”“两条成功就继续”等需求，在 wanwu-canvas 的 references/orchestration.md 中按画布 ID 编辑 wanwu.flow.json。用 work-roster 匹配设备和会话备注，必要时用 work-context 查询工作区。新基础会话配置 createBase。入口和后续节点默认不限时，只有明确要求限时时才新增 timeoutMinutes。入口与每个节点可分别指定 provider（Agent）、model（模型 ID）、effort（推理强度），按目标设备的能力配置，默认沿用发起人的会话设置。新建中间节点优先用 fork（临时复制，结束后清除）。用户指定常驻排队时用 queue，保留已有模式。编辑期间不执行派单。收到编排步骤时完成当前节点并在最终回复交付结果和授权共享文件引用，后续派工及汇总私信由万物处理。
