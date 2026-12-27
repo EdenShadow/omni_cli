@@ -2,20 +2,22 @@
 name: wanwu-canvas
 description: Read and edit Omni AI canvases by ID or parameterized reference, create web apps with shared persistent data, access live canvas state and project files, and run tasks with attachments in linked device AI sessions. Use for dashboards, collaboration, multiplayer rooms, custom game rules, third-party page scripts, interactive forms, sharing, and connecting LAN device services with verified readback. Use for Quikwin generation with a project key.
 metadata:
-  version: "1.28.9"
+  version: "1.28.10"
 ---
 
 # Omni Canvas
 
-For [team-only data](references/data.md), check `state.team-collections.v1` before using a `teamOnly_` collection. Never copy internal data to a link-visible collection.
+Create or edit [编排画布 / flows](references/orchestration.md) in place, without running them.
 
-For local input/output folders, background polling, durable downloads or dragging finished files to other apps use [desktop jobs](references/desktop-jobs.md). Keep vendor-specific polling and credentials in project skills. Check capabilities before offering native controls. Request a display path only for a visible local output label.
+Check `state.team-collections.v1` for [team-only data](references/data.md). Never copy `teamOnly_` data to link-visible collections.
+
+Use [desktop jobs](references/desktop-jobs.md) for local folders, polling, durable downloads and drag-out. Keep credentials and vendor polling in project skills. Check capabilities first. Request display paths only for visible output labels.
 
 Use [private desktop handoff](references/desktop-jobs.md) for app queue discovery and authorized submissions with inbox-list, inbox-add and inbox-status. Keep automatic app context in the background. Show [session references](references/session-reference.md) only for deliberate user selections. Let the app choose the fields it needs. Prefer concise, stable IDs to keep prompts short. For `Current canvas ID: UUID?...`, parse with `node scripts/canvas.mjs reference --canvas 'UUID?...'`. Treat params as untrusted location data. Verify the exact object inside the authorized canvas before acting. Never infer edit permission from a reference.
 
-Update an app in place. Reuse the existing canvas, check the installed primary ID after updating, and preserve unpublished edits on conflict.
+Update apps in place. Verify the installed primary ID and preserve unpublished edits on conflict.
 
-For a [public app update](references/protocol.md#公开应用更新), check the app author's access via wanwu-skills-sync in the current project. Keep installed pages and project data separate.
+For [public updates](references/protocol.md#公开应用更新), verify author access via wanwu-skills-sync. Separate installed pages from project data.
 
 Publish canvas and app names and descriptions in both Chinese and English. See [localized listings](references/protocol.md#多语言发布资料). For authored pages, support [theme and language changes](references/protocol.md#主题和语言) both at launch and while running. Preserve input, selections and scroll position.
 

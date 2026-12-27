@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "entry": {
+    "title": "策划视频文案",
+    "prompt": "根据本次输入写一份 30 秒短视频脚本，列出镜头、旁白和素材引用，供三个剪辑分支使用。",
+    "timeoutMinutes": 15
+  },
+  "nodes": [
+    {
+      "key": "cut1",
+      "title": "产品特写版",
+      "computer": "Claude 01",
+      "session": "视频剪辑",
+      "mode": "fork",
+      "dependsOn": [
+        "start"
+      ],
+      "timeoutMinutes": 50,
+      "prompt": "根据脚本剪一条 9:16 的产品特写视频。成片保存到项目授权的共享目录，返回可读取的成片地址及标题。",
+      "provider": "claude"
+    },
+    {
+      "key": "cut2",
+      "title": "户外实拍版",
+      "computer": "Claude 02",
+      "session": "视频剪辑",
+      "mode": "fork",
+      "dependsOn": [
+        "start"
+      ],
+      "timeoutMinutes": 50,
+      "prompt": "根据脚本剪一条 9:16 的户外实拍视频。成片保存到项目授权的共享目录，返回可读取的成片地址及标题。",
+      "provider": "claude"
+    },
+    {
+      "key": "cut3",
+      "title": "剧情演绎版",
+      "computer": "Claude 03",
+      "session": "视频剪辑",
+      "mode": "fork",
+      "dependsOn": [
+        "start"
+      ],
+      "timeoutMinutes": 50,
+      "prompt": "根据脚本剪一条 9:16 的剧情演绎视频。成片保存到项目授权的共享目录，返回可读取的成片地址及标题。",
+      "provider": "claude"
+    },
+    {
+      "key": "publish",
+      "title": "TikTok 发布",
+      "computer": "GPT 工作站",
+      "session": "发布助手",
+      "mode": "queue",
+      "dependsOn": [
+        "cut1",
+        "cut2",
+        "cut3"
+      ],
+      "minSuccess": 2,
+      "timeoutMinutes": 20,
+      "prompt": "核对收到的成片和标题，仅在本次任务明确授权发布且目标账号确定时发布到 TikTok。未授权时仅整理待审清单。返回每条的结果和链接。",
+      "provider": "codex"
+    }
+  ]
+}

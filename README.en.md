@@ -142,6 +142,8 @@ omni start
 
 Press `Ctrl+C` to stop. Your device identity and local files remain available for the next start.
 
+Omni CLI 0.3.88 supports Wanwu canvas flows. Select a flow from the @ menu in an authorized chat. Each step can specify an agent, model and reasoning effort. Queue work in a persistent chat or use a temporary copy that Wanwu removes on completion, failure, timeout or cancellation. For file handoffs, use a shared location accessible to the next device.
+
 Starting in 0.3.87, `omni start` checks the current account once an hour while the device is online. On servers that support automatic renewal, each successful check extends this login for 30 days. Run `omni login` again if the session expired or was revoked.
 
 ## Devices, projects and sessions
